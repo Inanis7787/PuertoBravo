@@ -7971,6 +7971,7 @@
 "juego/menus_actualizar.py"
 ],
 "Buscando componentes en {v}": [
+"juego/menus_componentes.py",
 "juego/menus_componentes.py"
 ],
 "Buscar a quien la ha perdido y devolvérsela entera": [
@@ -8962,6 +8963,9 @@
 ],
 "Cambio del líquido de frenos": [
 "data/datos/vida.json"
+],
+"Cambios en el mod, al día con la versión {juego} del juego.": [
+"juego/componentes.py"
 ],
 "Cambios sin guardar": [
 "editor/ventana.py"
@@ -15082,6 +15086,9 @@
 "De la mercancía guardada, cuánto se llevan, por ciento": [
 "editor/esquema.py"
 ],
+"De la más nueva a la más antigua": [
+"juego/menus_componentes.py"
+],
 "De la playa al chiringuito y vuelta.": [
 "data/datos/vida.json"
 ],
@@ -19483,6 +19490,9 @@
 "El manual y las demás guías en {idioma}, puestas al día sin esperar a una versión nueva del juego.": [
 "juego/componentes.py"
 ],
+"El manual y las guías, puestos al día con la versión {juego} del juego.": [
+"juego/componentes.py"
+],
 "El mar da y el mar quita.": [
 "juego/respuestas_datos1.py"
 ],
@@ -21553,6 +21563,9 @@
 ],
 "En esta sesión no hay registro: no se ha podido escribir en la carpeta data.": [
 "juego/menus_registro.py"
+],
+"En este estante no queda nada que caduque hoy. Intro vuelve.": [
+"juego/dependiente.py"
 ],
 "En este grupo no hay nada ahora mismo. Prueba con otro grupo o con Todos los lugares.": [
 "juego/menus_juego.py"
@@ -24217,6 +24230,9 @@
 ],
 "Este botón pasa a hacer esto, y el cambio se guarda al momento.": [
 "juego/menus_extra.py"
+],
+"Este componente no trae notas de sus versiones.": [
+"juego/menus_componentes.py"
 ],
 "Este control": [
 "editor/accesibilidad/ayuda.py"
@@ -29933,6 +29949,9 @@
 "Intro abre la lista para volver a poner a alguien en Vida social.": [
 "juego/menus_adultos.py"
 ],
+"Intro abre las versiones del componente elegido. F1 dice lo que trae la última": [
+"juego/menus_componentes.py"
+],
 "Intro abre lo que puedes hacer con esta banda: darle un golpe a su escondite o pactar una tregua. Su fuerza crece cada día; cuando es bastante, prepara un asalto. Con informantes de nivel 2 ves la cifra exacta.": [
 "juego/reconquista.py"
 ],
@@ -29943,6 +29962,9 @@
 "juego/misvehiculos.py"
 ],
 "Intro abre los componentes de esta categoría: puedes instalar solo esos, todos o uno a uno.": [
+"juego/menus_componentes.py"
+],
+"Intro abre todas sus versiones.": [
 "juego/menus_componentes.py"
 ],
 "Intro abre tu trabajo: el contrato que tienes, tu jefe, el siguiente puesto y la dimisión.": [
@@ -29988,6 +30010,9 @@
 "juego/golpes.py"
 ],
 "Intro coge un artículo; flecha izquierda lo devuelve": [
+"juego/dependiente.py"
+],
+"Intro coloca la caja en esta sección. Si no es la suya, cuenta como error.": [
 "juego/dependiente.py"
 ],
 "Intro compra una unidad y te la llevas encima": [
@@ -35743,6 +35768,9 @@
 "Lo que traes de serie.": [
 "data/datos/armas.json"
 ],
+"Lo que trajo esta versión del componente. Intro lo repite.": [
+"juego/menus_componentes.py"
+],
 "Lo que tú digas.": [
 "juego/respuestas.py"
 ],
@@ -39558,6 +39586,9 @@
 "Música de fondo que cambia con la situación. Se calla sola cuando pones la radio en un vehículo y vuelve cuando la apagas o te bajas.": [
 "juego/menus_juego.py"
 ],
+"Música nueva o cambiada.": [
+"juego/componentes.py"
+],
 "Música {int} por ciento": [
 "juego/partida.py"
 ],
@@ -40671,6 +40702,9 @@
 "No hay coches que vender": [
 "editor/esquema_locales.py"
 ],
+"No hay componentes publicados.": [
+"juego/menus_componentes.py"
+],
 "No hay de qué.": [
 "juego/respuestas_datos2.py"
 ],
@@ -41403,6 +41437,7 @@
 "juego/reconexion.py"
 ],
 "No se pudo consultar la lista de componentes.": [
+"juego/menus_componentes.py",
 "juego/menus_componentes.py"
 ],
 "No se pudo copiar al portapapeles.": [
@@ -42378,7 +42413,18 @@
 "data/datos/vida.json"
 ],
 "Novedades de esta versión": [
-"juego/menus_juego.py"
+"juego/menus_juego.py",
+"editor/esquema.py"
+],
+"Novedades de los componentes": [
+"juego/menus_actualizar.py",
+"juego/menus_componentes.py"
+],
+"Novedades de los componentes: {n}": [
+"juego/menus_componentes.py"
+],
+"Novedades: {t}": [
+"juego/menus_componentes.py"
 ],
 "Noventa y pico. Vale. Los Vigías te escuchan.": [
 "data/mods/bahia_del_ocaso.json"
@@ -46494,6 +46540,9 @@
 "Primera manzana, de sur a norte": [
 "editor/esquema.py"
 ],
+"Primera versión publicada.": [
+"juego/componentes.py"
+],
 "Primera válvula: la Desaladora. Tienes dos minutos y medio.": [
 "data/mods/bahia_del_ocaso.json"
 ],
@@ -46715,6 +46764,9 @@
 ],
 "Programa": [
 "juego/registro.py"
+],
+"Programas de radio nuevos o cambiados.": [
+"juego/componentes.py"
 ],
 "Promocionar la discoteca": [
 "juego/menus_imperio.py",
@@ -47977,6 +48029,12 @@
 "Qué es. Un atraco de los de siempre, a un banco, a un local con caja o a un proveedor, lo puedes preparar antes si tienes a gente de tu banda al lado. No es obligatorio: sin prepararlo, el atraco es el de siempre.": [
 "juego/golpes.py"
 ],
+"Qué ha traído cada versión de cada componente publicado, lo tengas o no: un idioma, unas voces, un pack de sonidos o un mod. Intro abre uno y lees sus versiones, de la más nueva a la más antigua. Hace falta conexión.": [
+"juego/menus_actualizar.py"
+],
+"Qué ha traído cada versión de cada componente, lo tengas o no: Intro abre uno y lees sus versiones, de la más nueva a la más antigua.": [
+"juego/menus_componentes.py"
+],
 "Qué hace": [
 "editor/esquema.py"
 ],
@@ -48076,6 +48134,9 @@
 "juego/menus_honrado.py"
 ],
 "Qué tiene que hacer el jugador": [
+"editor/esquema.py"
+],
+"Qué trae esta versión del mod respecto a la anterior. Si el mod se publica como componente, el juego lo dice antes de instalarlo y en Opciones, Actualizaciones, Novedades de los componentes. Vacío: no se dice nada propio.": [
 "editor/esquema.py"
 ],
 "Qué vende además de comida": [
@@ -53425,6 +53486,9 @@
 "Sonidos de los lugares": [
 "juego/catalogo_sonidos.py"
 ],
+"Sonidos nuevos o cambiados, al día con la versión {juego} del juego.": [
+"juego/componentes.py"
+],
 "Sonríe: «Me lo llevo».": [
 "data/datos/vida.json"
 ],
@@ -55869,6 +55933,9 @@
 "Texto que se dice al empezar el paso": [
 "editor/esquema.py"
 ],
+"Textos nuevos y corregidos, al día con la versión {juego} del juego, y sus guías puestas al día.": [
+"juego/componentes.py"
+],
 "Thread ": [
 "juego/registro.py"
 ],
@@ -56390,6 +56457,9 @@
 ],
 "Todas al precio de hoy.": [
 "juego/menus_imperio.py"
+],
+"Todas las cajas del pedido están en su sección. Intro vuelve.": [
+"juego/dependiente.py"
 ],
 "Todas las cuentas que han entrado alguna vez: si administran, si están vetadas y cuándo se las vio. La tecla Aplicaciones abre las acciones sobre la cuenta elegida. Con el servidor parado no se pueden ver.": [
 "panel_servidor/ventana.py"
@@ -62213,6 +62283,12 @@
 "Versión no válida: {texto!r}": [
 "juego/actualizador.py"
 ],
+"Versión {v}, con el juego {juego}: {texto}": [
+"juego/componentes.py"
+],
+"Versión {v}: {texto}": [
+"juego/componentes.py"
+],
 "Vertedor ilegal": [
 "data/datos/misiones_extra2.json",
 "data/datos/misiones_extra2.json"
@@ -62551,6 +62627,9 @@
 "Voces en las escenas": [
 "juego/menus_juego.py"
 ],
+"Voces nuevas o corregidas, al día con la versión {juego} del juego.": [
+"juego/componentes.py"
+],
 "Voces sin palabras, pasos de otros y el perro.": [
 "juego/catalogo_sonidos.py"
 ],
@@ -62666,6 +62745,8 @@
 "juego/menus_charla.py",
 "juego/menus_charla.py",
 "juego/menus_charla.py",
+"juego/menus_componentes.py",
+"juego/menus_componentes.py",
 "juego/menus_componentes.py",
 "juego/menus_componentes.py",
 "juego/menus_componentes.py",
@@ -68075,6 +68156,9 @@
 "lo robado": [
 "juego/dependiente.py"
 ],
+"lo tienes al día": [
+"juego/menus_componentes.py"
+],
 "localidad": [
 "juego/trabajos.py"
 ],
@@ -68559,6 +68643,9 @@
 ],
 "no llegó a cerrarse y sigue en marcha": [
 "juego/actualizador.py"
+],
+"no lo tienes": [
+"juego/menus_componentes.py"
 ],
 "no puede quedar vacía": [
 "servidor/opciones.py"
@@ -69927,6 +70014,9 @@
 ],
 "tienes hijos|tus hijos|tu hijo|tu hija|tienes ninos|los ninos|los crios|tus nietos": [
 "juego/respuestas_datos1.py"
+],
+"tienes la versión {v}": [
+"juego/menus_componentes.py"
 ],
 "tienes miedo|me da miedo|que miedo|de noche|por la noche|la noche|es peligroso de noche|sales de noche|a oscuras|la madrugada": [
 "juego/respuestas_datos2.py"
@@ -72511,6 +72601,9 @@
 "{nombre} no tiene ningún hueco libre hoy ni mañana": [
 "juego/encuentros.py"
 ],
+"{nombre} no trae notas de sus versiones.": [
+"juego/menus_componentes.py"
+],
 "{nombre} olfatea el aire y no encuentra nada por aquí.": [
 "juego/extras3.py"
 ],
@@ -73290,6 +73383,9 @@
 ],
 "{nombre}: no la tienes": [
 "juego/ocio.py"
+],
+"{nombre}: novedades de cada versión": [
+"juego/menus_componentes.py"
 ],
 "{nombre}: ocho horas de trabajo y {cobro} euros. Son las {hora_txt}.": [
 "juego/vida.py"
@@ -74927,6 +75023,9 @@
 "juego/menus_componentes.py"
 ],
 "{tipo}: {nombre}, nuevo, {tamano}": [
+"juego/menus_componentes.py"
+],
+"{tipo}: {nombre}, versión {version}, {estado}": [
 "juego/menus_componentes.py"
 ],
 "{tipo}: {n} para instalar o actualizar, {tamano}": [

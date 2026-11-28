@@ -413,7 +413,9 @@ def rencor_txt(e):
     d = e.get("dueno", tr("el dueño"))
     if r <= 0:
         return tr("nadie lo reclama")
-    return tr("{dueno} no te lo perdona") if r >= 60 else tr("{dueno} te guarda rencor") if r >= 25 else tr("{dueno} casi lo ha olvidado")
+    frase = tr("{dueno} no te lo perdona") if r >= 60 else tr("{dueno} te guarda rencor") if r >= 25 else tr("{dueno} casi lo ha olvidado")
+    texto = frase.format(dueno=d)
+    return texto[:1].upper() + texto[1:]
 
 
 def estado_txt(p, l, e):
@@ -436,7 +438,7 @@ def estado_txt(p, l, e):
         partes.append(tr("hace de tapadera"))
     if sum((e.get("alijo") or {}).values()):
         partes.append(tr("guardas {n} unidades de mercancía").format(n=sum(e["alijo"].values())))
-    return ". ".join(partes) + "."
+    return ". ".join(x[:1].upper() + x[1:] for x in partes if x)          # sin punto final: el menú añade el suyo
 
 
 # ====================================================================== cada medianoche
@@ -1234,7 +1236,7 @@ def opciones_lugar(p, l, menu):
     c = clase_de(p, l)
     if c is not None and l.id not in j.propiedades:
         if es_tomado(p, l):
-            extra.insert(0, Opcion(lambda: tr("Tu local: ") + (tr("te paga tributo") if estado(p, l)["modo"] == "tributo" else tr("lo llevas tú")), lambda: menu_local(p, l),
+            extra.insert(0, Opcion(lambda: tr("Tu local: ") + (tr("te paga tributo") if (estado(p, l) or {}).get("modo") == "tributo" else tr("lo llevas tú")), lambda: menu_local(p, l),
                                    ayuda=tr("Lo has tomado. Aquí lo diriges, lo llevas en persona, lo defiendes y lo usas de tapadera.")))
         elif p.en_servidor:
             extra.append(Opcion(tr("Quedarte con el local: no se puede en un servidor"), lambda: p.app.decir(motivo_no(p, l), True), ayuda=motivo_no(p, l)))

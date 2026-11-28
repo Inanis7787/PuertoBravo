@@ -67,6 +67,8 @@ ESQUEMAS = {
         c("autor", tr("Autor")),
         c("version", tr("Versión"), defecto="1.0"),
         c("descripcion", tr("Descripción"), "largo", tr("Qué añade o cambia este mod.")),
+        c("novedades", tr("Novedades de esta versión"), "largo", tr("Qué trae esta versión del mod respecto a la anterior. Si el mod se publica como componente, "
+                                                                 "el juego lo dice antes de instalarlo y en Opciones, Actualizaciones, Novedades de los componentes. Vacío: no se dice nada propio.")),
     ]},
     "lugar": {"titulo": tr("Lugar"), "resumen": lambda d: f"{d.get('nombre', '?')} ({d.get('tipo', '?')}, {d.get('mapa', 'puerto_bravo')})", "campos": [
         c("id", tr("Identificador"), req=True, ayuda=tr("Nombre interno, único, sin espacios ni tildes. Si coincide con un lugar del juego, lo sustituye.")),

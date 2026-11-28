@@ -743,7 +743,7 @@ NUEVOS = ("punteria_tono", "punteria_centro", "billar_tacada", "billar_tronera",
 def test_los_sonidos_nuevos_estan_en_todas_partes():
     from juego import catalogo_sonidos, sintesis
     S = sintesis._ocio()
-    assert set(S) == set(NUEVOS)
+    assert set(NUEVOS) <= set(S)                       # en _ocio() van también los de los vehículos y del mostrador, que se unieron después
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for s in NUEVOS:
         assert s in catalogo_sonidos.FICHAS, s

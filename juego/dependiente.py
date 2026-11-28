@@ -839,7 +839,7 @@ class PantallaTurno(sistemas.Interior):
         def ops():
             tarea = t.tarea("caduca", ident)
             if not tarea:
-                return [Opcion(tr("Ya está revisado"), lambda: app.cerrar(m))]
+                return [Opcion(tr("Ya está revisado"), lambda: app.cerrar(m), ayuda=tr("En este estante no queda nada que caduque hoy. Intro vuelve."))]
             return [Opcion(t.lote_txt(lote), (lambda k=k: (app.decir(t.retirar(ident, k), True), m.refrescar(False) if t.tarea("caduca", ident) else app.cerrar(m))), callado=True,
                            ayuda=tr("Intro lo retira del estante. Retira solo lo que caduca hoy o ya ha caducado.")) for k, lote in enumerate(tarea["lotes"])]
         m = Menu(app, tr("Las fechas del estante"), ops, intro=tr("Intro retira el que elijas"))
@@ -857,7 +857,8 @@ class PantallaTurno(sistemas.Interior):
         def caja(k):
             def f():
                 sub = Menu(app, tr("¿Dónde va {cosa}?").format(cosa=t.arts[tarea["cajas"][k]][1]["nombre"].lower()),
-                           [Opcion(s["nombre"], (lambda sid=s["id"]: (app.cerrar(sub), app.decir(t.colocar(k, sid), True), m.refrescar(False) if t.tarea("pedido") else app.cerrar(m))), callado=True)
+                           [Opcion(s["nombre"], (lambda sid=s["id"]: (app.cerrar(sub), app.decir(t.colocar(k, sid), True), m.refrescar(False) if t.tarea("pedido") else app.cerrar(m))), callado=True,
+                                   ayuda=tr("Intro coloca la caja en esta sección. Si no es la suya, cuenta como error."))
                             for s, _ in t.secciones])
                 app.abrir(sub)
             return f
@@ -865,7 +866,7 @@ class PantallaTurno(sistemas.Interior):
         def ops():
             tt = t.tarea("pedido")
             if not tt:
-                return [Opcion(tr("Pedido colocado"), lambda: app.cerrar(m))]
+                return [Opcion(tr("Pedido colocado"), lambda: app.cerrar(m), ayuda=tr("Todas las cajas del pedido están en su sección. Intro vuelve."))]
             return [Opcion(tr("Caja de {cosa}").format(cosa=t.arts[aid][1]["nombre"].lower()), caja(k), ayuda=tr("Intro y eliges a qué sección va. Si te equivocas, cuenta como error."))
                     for k, aid in enumerate(tt["cajas"])]
         m = Menu(app, tr("El pedido del almacén"), ops, intro=tr("Cada caja, a su sección"))
