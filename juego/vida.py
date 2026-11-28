@@ -282,7 +282,8 @@ class Vida:
         self.mez.puerta_interior = (l.x + 2 * dx / norma, l.y + 2 * dy / norma)
         self.mez.entorno = "nave" if l.tipo in ("taller", "desguace", "gimnasio") else "interior"
         if self.lluvia:
-            self.lluvia_interior = self.mez.sonar(self.mez.capa("lluvia_chapa", "lluvia"), bucle=True, cat="interfaz", vol=.23)
+            from .acustica import lluvia
+            self.lluvia_interior = self.mez.sonar(lluvia(False, None, bajo_techo=True), bucle=True, cat="interfaz", vol=.23)
             self.lluvia_interior.grupo = "ambiente"
             self.lluvia_interior.velo = .65
         self.hilo_musical(l)

@@ -61,23 +61,19 @@ def test_pasos_del_acompanante_siguen_su_posicion_y_su_ritmo(robot, monkeypatch)
     p, _, a = _paseo(robot)
     x, y = p.pos()
     pasos = []
-    monkeypatch.setattr(p, "son", lambda sonido, **kw: pasos.append((sonido, kw["xy"])))
-    monkeypatch.setattr(p.mundo, "superficie", lambda x, y: "arena")
-    monkeypatch.setattr(p.mundo, "sobre_vias", lambda x, y: False)
-    for pie in (0, 1):
-        monkeypatch.setitem(p.mez.sonidos, f"paso_arena{pie}", True)
+    monkeypatch.setattr(p, "son", lambda sonido, **kw: pasos.append((sonido, kw["xy"], kw["tono"])))
     a["x"] = x + 20
     sistemas.paso_acompanante(p, .03)
     rapido = a["t_paso"]
-    assert pasos[0] == ("paso_arena1", (a["x"], a["y"]))
-    assert pasos[1][1] == pasos[0][1]
+    # un solo sonido por paso, el de los demás, desde donde está: nunca dos pasos a la vez ni los tuyos
+    assert pasos == [("paso_npc", (a["x"], a["y"]), pasos[0][2])]
     a.update(x=x + 5, t_paso=0)
     sistemas.paso_acompanante(p, .03)
-    assert pasos[2] == ("paso_arena0", (a["x"], a["y"]))
-    assert a["t_paso"] > rapido
+    assert pasos[1][:2] == ("paso_npc", (a["x"], a["y"])) and pasos[1][2] == pasos[0][2]     # su tono es siempre el suyo
+    assert a["t_paso"] > rapido                                                                # cerca, el paso se calma
     a.update(x=x, y=y, t_paso=0)
     sistemas.paso_acompanante(p, .03)
-    assert len(pasos) == 4
+    assert len(pasos) == 2                                                                     # quieto, no suena
 
 
 def test_el_acompanante_no_se_baja_del_coche_en_marcha(robot):

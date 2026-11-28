@@ -2563,6 +2563,9 @@
 "A %s ya le has atracado hace un momento. No lleva más encima.": [
 "servidor/nucleo.py"
 ],
+"A buena velocidad, las ruedas pasan de un suelo a otro y los muelles lo notan. No es el bordillo: ese avisa de que te sales de la calzada.": [
+"juego/catalogo_sonidos.py"
+],
 "A cada bando se le suma o se le resta un número al azar hasta este.": [
 "editor/esquema.py"
 ],
@@ -3243,6 +3246,15 @@
 ],
 "Acompaña a la redactora desde el periódico hasta el ayuntamiento.": [
 "data/datos/misiones_extra2.json"
+],
+"Acompaña a tus pasos con botas: un golpe grave y pesado.": [
+"juego/catalogo_sonidos.py"
+],
+"Acompaña a tus pasos con zapatillas, sandalias o chanclas: un roce suave de goma.": [
+"juego/catalogo_sonidos.py"
+],
+"Acompaña a tus pasos con zapatos de vestir, mocasines, tacones, botines o zuecos: un taconeo seco.": [
+"juego/catalogo_sonidos.py"
 ],
 "Acompaña al señor al Hospital de la Bahía.": [
 "data/mods/bahia_del_ocaso.json"
@@ -4077,6 +4089,9 @@
 ],
 "Alguien se hace el héroe": [
 "editor/esquema_golpes.py"
+],
+"Alguien se ríe entre la gente que tienes cerca.": [
+"juego/catalogo_sonidos.py"
 ],
 "Alguien se te ha adelantado.": [
 "servidor/nucleo.py"
@@ -7722,6 +7737,9 @@
 "Cambio de emisora": [
 "juego/catalogo_sonidos.py"
 ],
+"Cambio de marcha": [
+"juego/catalogo_sonidos.py"
+],
 "Cambio de puntería": [
 "editor/esquema.py",
 "editor/esquema.py"
@@ -8565,6 +8583,9 @@
 ],
 "Chaqueta y pantalón a juego, camisa planchada.": [
 "data/datos/vida.json"
+],
+"Charla de un local": [
+"juego/catalogo_sonidos.py"
 ],
 "Charlar un rato": [
 "juego/menus_adultos.py"
@@ -20529,6 +20550,9 @@
 "Estás dentro de tu casa. Flechas izquierda y derecha para ir de una habitación a otra, Intro para usar la habitación en la que estás y Escape para salir. Sin salir, la M abre el móvil, la V dice cómo estás y la T la hora.": [
 "juego/sistemas.py"
 ],
+"Estás dentro de un local y fuera llueve: las gotas golpean el tejado.": [
+"juego/catalogo_sonidos.py"
+],
 "Estás despegando: espera a estar en el aire.": [
 "juego/vuelo.py"
 ],
@@ -28309,6 +28333,18 @@
 "Lluvia": [
 "juego/catalogo_sonidos.py"
 ],
+"Lluvia en los charcos": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia sobre el asfalto": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia sobre el techo del coche": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia sobre el tejado": [
+"juego/catalogo_sonidos.py"
+],
 "Llévalo a Autos Platino en tres minutos y casi intacto.": [
 "data/mods/motor_y_asfalto.json"
 ],
@@ -29786,6 +29822,9 @@
 ],
 "Los hermanos Lobo me deben una cosa que no se devuelve con dinero. Y alguien les ha ido con el cuento.": [
 "data/mods/el_diablo.json"
+],
+"Los impactos cercanos apagan brevemente los sonidos del mundo. Las voces y las señales de orientación siguen claras.": [
+"juego/menus_juego.py"
 ],
 "Los impuestos y las facturas están desactivados.": [
 "juego/honrado.py"
@@ -32370,6 +32409,9 @@
 ],
 "Música de fondo que cambia con la situación. Se calla sola cuando pones la radio en un vehículo y vuelve cuando la apagas o te bajas.": [
 "juego/menus_juego.py"
+],
+"Música de un local": [
+"juego/catalogo_sonidos.py"
 ],
 "Música {int} por ciento": [
 "juego/partida.py"
@@ -35301,6 +35343,9 @@
 "juego/calle.py",
 "data/datos/vida.json"
 ],
+"Oído amortiguado tras disparos y explosiones": [
+"juego/menus_juego.py"
+],
 "PASO ": [
 "juego/actualizador.py",
 "juego/actualizador.py"
@@ -36437,6 +36482,12 @@
 ],
 "Pasas esa cantidad del efectivo a tu cuenta, si la llevas encima. Con dinero negro, el banco solo admite cada día hasta cierta cantidad sin preguntar.": [
 "juego/menus_lugares.py"
+],
+"Pasas junto a la puerta de un bar, un restaurante o un casino abierto: se oye la gente de dentro.": [
+"juego/catalogo_sonidos.py"
+],
+"Pasas junto a la puerta de una discoteca o un club abierto: se oye su música, más clara cuanto más te acercas. No es la señal del lugar.": [
+"juego/catalogo_sonidos.py"
 ],
 "Pasas junto a una localidad": [
 "editor/esquema_vuelo.py"
@@ -40432,6 +40483,9 @@
 "Ring del pabellón": [
 "data/datos/mapas/arena.json"
 ],
+"Risa": [
+"juego/catalogo_sonidos.py"
+],
 "Ritmo que le gusta siempre en la noche paso a paso": [
 "editor/esquema.py"
 ],
@@ -43758,6 +43812,15 @@
 "Sudadera grande, pantalón ancho y logotipos bien visibles.": [
 "data/datos/vida.json"
 ],
+"Suela blanda": [
+"juego/catalogo_sonidos.py"
+],
+"Suela de bota": [
+"juego/catalogo_sonidos.py"
+],
+"Suela dura": [
+"juego/catalogo_sonidos.py"
+],
 "Sueldo de cada guardaespaldas, cada medianoche": [
 "data/datos/vida.json"
 ],
@@ -43886,6 +43949,9 @@
 "data/datos/mapas/cala_brava.json",
 "data/datos/mapas/fuentefria.json",
 "data/datos/mapas/san_lucero.json"
+],
+"Suspensión": [
+"juego/catalogo_sonidos.py"
 ],
 "Suspensión y parachoques reforzados": [
 "data/datos/vida.json"
@@ -46965,6 +47031,9 @@
 "Tu tía tiene que estar reventando de orgullo. Y yo también, qué caramba.": [
 "data/datos/misiones_honrada.json"
 ],
+"Tu vehículo cambia de marcha al acelerar o al frenar: el golpe de la palanca.": [
+"juego/catalogo_sonidos.py"
+],
 "Tu versión del juego no es la misma que la del anfitrión.": [
 "juego/red.py"
 ],
@@ -48278,6 +48347,12 @@
 ],
 "Una cantimplora abollada con un aljibe grabado. En el Cauce, quien la lleva es de fiar.": [
 "data/mods/bahia_del_ocaso.json"
+],
+"Una capa floja sobre la lluvia: llueve sobre la calzada, la acera o una plaza.": [
+"juego/catalogo_sonidos.py"
+],
+"Una capa floja sobre la lluvia: llueve sobre tierra, césped o arena y se forman charcos.": [
+"juego/catalogo_sonidos.py"
 ],
 "Una caracola con un cordel. No sirve para nada, pero da conversación.": [
 "data/mods/costa_dorada.json"
@@ -49828,6 +49903,9 @@
 "Vas en un grupo. Lo lleva ": [
 "juego/menus_enlinea.py"
 ],
+"Vas en un vehículo cerrado y llueve: las gotas tamborilean en el techo.": [
+"juego/catalogo_sonidos.py"
+],
 "Vas en {nombre}. Cuando te bajes, con Mayúsculas L sabrás dónde lo has dejado.": [
 "juego/partida.py"
 ],
@@ -50740,6 +50818,12 @@
 "Volumen de avisos y balizas": [
 "juego/menus_juego.py"
 ],
+"Volumen de combate": [
+"juego/menus_juego.py"
+],
+"Volumen de diálogo grabado": [
+"juego/menus_juego.py"
+],
 "Volumen de efectos": [
 "juego/menus_juego.py"
 ],
@@ -50759,6 +50843,9 @@
 "juego/menus_juego.py"
 ],
 "Volumen de las señales de ayuda": [
+"juego/menus_juego.py"
+],
+"Volumen de vehículos": [
 "juego/menus_juego.py"
 ],
 "Volumen del ambiente": [

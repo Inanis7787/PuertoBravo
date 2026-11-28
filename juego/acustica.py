@@ -1,7 +1,73 @@
-"""Propagación horizontal por las calles y las puertas del mapa."""
-import math
+"""Propagación horizontal por las calles y las puertas del mapa.
 
+Las tablas (grupos de la mezcla, ecos, lluvia, suelas, locales que se oyen desde la calle) están en
+data/datos/acustica.json. Todos los sonidos que nombran son de serie y vienen en todos los packs. Las señales de
+orientación (catalogo_sonidos.es_orientacion) y las de «protegidos» no se tapan, no se apagan con el oído amortiguado
+y no bajan en la mezcla: de ellas depende orientarse sin ver."""
+import json
+import math
+import os
+
+from . import rutas
 from .mundo import ACERA, B
+
+_DATOS = {}
+
+
+def datos():
+    """Las tablas de acustica.json, leídas una vez."""
+    if not _DATOS:
+        try:
+            with open(os.path.join(rutas.DATOS, "acustica.json"), encoding="utf-8") as f:
+                _DATOS.update(json.load(f))
+        except (OSError, ValueError):
+            pass
+    return _DATOS
+
+
+def protegido(nombre):
+    """Una señal de orientación: suena siempre igual, sin acústica ni mezcla que la cambie."""
+    from .catalogo_sonidos import es_orientacion
+    return es_orientacion(nombre) or nombre in datos().get("protegidos", ())
+
+
+def grupo_sonoro(nombre, categoria):
+    for grupo, prefijos in datos().get("grupos", {}).items():
+        if nombre.startswith(tuple(prefijos)):
+            return grupo
+    return categoria
+
+
+def eco(sala):
+    """(demora en segundos, nivel) del eco de un disparo en ese tipo de sitio, o None."""
+    e = datos().get("ecos", {}).get(sala)
+    return tuple(e) if e else None
+
+
+def lluvia(cabina, suelo, bajo_techo=False):
+    t = datos().get("lluvia", {})
+    if bajo_techo:
+        return t.get("bajo_techo", "lluvia_chapa")
+    if cabina:
+        return t.get("cabina", "lluvia_cabina")
+    return t.get("suelo_duro", "lluvia_suelo") if suelo in t.get("suelos_duros", ()) else t.get("suelo_blando", "lluvia_charco")
+
+
+def suela(tipo):
+    s = datos().get("suelas", {})
+    return s.get(tipo or "blanda", s.get("blanda", "suela_blanda"))
+
+
+def fuga_local(lugar):
+    """El sonido que sale por la puerta de un local, o None si ese local no se oye desde la calle. Un lugar de los
+    datos puede pedir música («musica»: true, como la discoteca) o quitársela («sin_musica»: true)."""
+    t = datos().get("fuga_locales", {})
+    musical = lugar.tipo in t.get("musica", ()) or lugar.id in t.get("lugares_con_musica", ()) or lugar.get("musica")
+    if musical and not lugar.get("sin_musica"):
+        return t.get("musica_sonido", "musica_local")
+    if musical or lugar.tipo in t.get("charla", ()):
+        return t.get("charla_sonido", "charla")
+    return None
 
 
 def pared(mundo, a, b):

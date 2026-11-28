@@ -164,6 +164,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.amb_nombre = None
         self.noche_canal = None
         self.lluvia_canal = None
+        self.lluvia_capa = None
         self.latido_canal = None
         self.lluvia = False
         self.plazas_activas = {}
@@ -364,8 +365,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 self.mez.combate_hasta = ahora + 1.2
             if self.cfg["eco_lugares"] and len(self.reflejos) < 8:
                 sala = self.mez.entorno
-                cola = {"callejon": (.080, .29), "nave": (.125, .34), "industrial": (.105, .22),
-                        "interior": (.042, .16), "calle": (.075, .11), "montana": (.24, .15)}.get(sala)
+                from .acustica import eco
+                cola = eco(sala)                                 # (demora, nivel) por tipo de sitio: acustica.json
                 if cola:
                     demora, nivel = cola
                     origen = xy or oyente
@@ -1866,15 +1867,14 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             nombre = f"paso_{s}{self.pie}"
             if nombre not in self.mez.sonidos:
                 nombre = f"paso_acera{self.pie}"
+            # la capa de la suela (vida.json, campo «suela» de cada calzado): un golpe breve que acompaña al paso, no otro paso
+            from .acustica import suela
             from .vestuario import calzado
-            zapato = (calzado(self, j.calzado) or {}).get("id", "")
-            bota = zapato.startswith("botas_")
-            dura = zapato in ("zuecos", "tacones", "zapatos_vestir", "botines")
-            capa = "suela_bota" if bota else "suela_dura" if dura else "suela_blanda"
+            tipo = (calzado(self, j.calzado) or {}).get("suela", "blanda")
             pan = (-.15 if self.pie else .15) if self.cfg["pasos_alternos"] else 0.
             peso = .12 if j.agachado else .32 if correr else .22
-            self.son(self.mez.capa(capa, "paso_npc"), vol=peso, pan=pan,
-                     tono=(.91 if bota else 1.08 if dura else 1.) * (1.08 if correr else 1.))
+            self.son(suela(tipo), vol=peso, pan=pan,
+                     tono=(.91 if tipo == "bota" else 1.08 if tipo == "dura" else 1.) * (1.08 if correr else 1.))
             self.son(nombre, vol=0.35 if j.agachado else 0.6, tono=random.uniform(0.93, 1.07), pan=(-0.15 if self.pie else 0.15) if self.cfg["pasos_alternos"] else 0.0)
 
     def interactuar(self):
@@ -2291,17 +2291,18 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 activos.add(l.id)
                 if l.id not in self.canales_lugar:
                     self.canales_lugar[l.id] = self.son(l.sonido, xy=(l.x, l.y), bucle=True, ref=3 if alc < 100 else 12, maxd=alc, vol=0.7, cat="ambiente")
-            local_musical = l.tipo == "club" or l.id == "club_neon" or l.get("musica")
-            if d < 24 and (local_musical or l.tipo in ("bar", "comida", "casino", "pizzeria")) and self.lugar_abierto(l):
+            # lo que se oye por la puerta de un local abierto (acustica.json): su música o su charla, nunca la señal del lugar
+            from .acustica import datos as acustica_datos, fuga_local
+            alcance_puerta = acustica_datos().get("fuga_locales", {}).get("distancia", 24)
+            fuga = fuga_local(l) if d < alcance_puerta else None
+            if fuga and self.lugar_abierto(l):
                 from .encuentros import local_abierto
                 if local_abierto(self, l)[0]:
                     clave = "puerta:" + l.id
                     activos.add(clave)
                     if clave not in self.canales_lugar:
-                        musica = local_musical and not l.get("sin_musica")
-                        sonido = self.mez.capa("musica_local", "lugar_club") if musica else self.mez.capa("charla", "multitud")
-                        self.canales_lugar[clave] = self.son(sonido, xy=(l.x, l.y), bucle=True, cat="ambiente",
-                                                            ref=3., maxd=24., vol=.32)
+                        self.canales_lugar[clave] = self.son(fuga, xy=(l.x, l.y), bucle=True, cat="ambiente",
+                                                            ref=3., maxd=float(alcance_puerta), vol=.32)
                     self.canales_lugar[clave].velo = min(.82, .22 + d / 32.)
             if l.id in marcas and d < 80:
                 clave = "m:" + l.id
@@ -2365,22 +2366,22 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.noche_canal = None
         veh = self.j.veh
         cabina = veh and veh.modelo["motor"] not in ("motor_bici", "motor_moto") and not veh.modelo.get("barco") and veh.modelo["id"] != "descapotable"
-        suelo = self.mundo.superficie(x, y)
-        material = "lluvia_charco"
-        if cabina:
-            material = "lluvia_cabina"
-        elif suelo in ("calzada", "acera", "plaza"):
-            material = "lluvia_suelo"
-        son_lluvia = self.mez.capa(material, "lluvia")
-        if self.lluvia_canal and self.lluvia_canal.nombre != son_lluvia:
-            self.lluvia_canal.parar()
-            self.lluvia_canal = None
-        if lluvia and self.lluvia_canal is None and (son_lluvia != "lluvia" or self.mez.pedir("lluvia")):
-            self.lluvia_canal = self.son(son_lluvia, bucle=True, cat="ambiente", vol=.38 if cabina else .55)
-            self.lluvia_canal.velo = .4 if cabina else 0.
+        # la lluvia de siempre (la del pack), apagada dentro de un coche, y encima una capa floja de dónde cae (acustica.json)
+        from .acustica import lluvia as lluvia_sobre
+        capa = lluvia_sobre(cabina, self.mundo.superficie(x, y))
+        if lluvia and self.lluvia_canal is None and self.mez.pedir("lluvia"):
+            self.lluvia_canal = self.son("lluvia", bucle=True, cat="ambiente", vol=0.6)
         elif not lluvia and self.lluvia_canal is not None:
             self.lluvia_canal.parar()
             self.lluvia_canal = None
+        if self.lluvia_canal is not None:
+            self.lluvia_canal.velo = .55 if cabina else 0.
+            self.lluvia_canal.volumen(.42 if cabina else .6)
+        if self.lluvia_capa is not None and (not lluvia or self.lluvia_capa.nombre != capa):
+            self.lluvia_capa.parar()
+            self.lluvia_capa = None
+        if lluvia and self.lluvia_capa is None:
+            self.lluvia_capa = self.son(capa, bucle=True, cat="ambiente", vol=.3)
         self.t_multitud -= dt
         if self.t_multitud <= 0:
             gente = [p for p in self.personas if p.tipo == "civil" and not p.muerto and p.dist(x, y) < 36]
@@ -2392,7 +2393,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 if p.estado == "huye":
                     ruido = "grito"
                 elif azar.random() < .2:
-                    ruido = self.mez.capa("risa", "murmullo")
+                    ruido = "risa"
                 self.son(ruido, xy=(p.x, p.y), cat="ambiente", ref=3., maxd=38., vol=.34, tono=p.tono)
         self.t_azar -= dt
         if self.t_azar <= 0 and techo:
@@ -2585,10 +2586,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         for c in self.canales_lugar.values():
             c.parar()
         self.canales_lugar.clear()
-        for c in (self.amb_canal, self.noche_canal, self.lluvia_canal, self.latido_canal, getattr(self, "rodadura", None)):
+        for c in (self.amb_canal, self.noche_canal, self.lluvia_canal, self.lluvia_capa, self.latido_canal, getattr(self, "rodadura", None)):
             if c:
                 c.parar()
-        self.amb_canal = self.noche_canal = self.lluvia_canal = self.latido_canal = None
+        self.amb_canal = self.noche_canal = self.lluvia_canal = self.lluvia_capa = self.latido_canal = None
         self.amb_nombre = None
         self.rodadura = None
         if self.forzando:

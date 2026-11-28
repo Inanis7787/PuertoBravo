@@ -214,20 +214,12 @@ def cargar(mez, cfg):
     for key in [key for key in mez._var if key[0] in mez.datos_tomas]:
         mez._var.pop(key)
     mez.datos_tomas.clear()
-    mez.capas.clear()
-    if info["pack"]:
-        for nombre, archivo in _archivos(os.path.join(ruta, "capas")).items():
-            try:
-                capa = sintesis.leer_audio(archivo, mono=True, maximo=sintesis.MAX_EFECTO)
-            except Exception:
-                continue
-            if len(capa) > 8:
-                clave = ("capas", nombre)
-                mez.registrar(clave, capa)
-                mez.capas[nombre] = clave
     mez.tomas.clear()
     mez.ultima_toma.clear()
+    from .acustica import protegido
     for nombre in S:
+        if protegido(nombre):                           # una señal de orientación suena siempre igual: sin tomas alternas
+            continue
         origen = ruta if nombre in archivos_pack else carpeta
         directorio = os.path.join(origen, "tomas", nombre)
         if not os.path.isdir(directorio):

@@ -1,5 +1,5 @@
 ﻿"""Integración de las rutas acústicas, el oído del jugador y los canales del mundo."""
-
+import pytest
 
 from juego.acustica import trayectoria
 
@@ -56,8 +56,6 @@ def test_oido_y_mezcla_conservan_la_baliza(robot):
 
 def test_lluvia_del_techo_y_fuga_en_la_puerta(robot):
     p = robot.nueva_partida()
-    p.cfg["pack_sonidos"] = "estudio"
-    p.app.recargar_sonidos()
     p.lluvia = True
     local = next(l for l in p.mundo.lugares.values() if l.tipo in ("bar", "casino", "comida", "club"))
     p._lugares_cercanos(local.x, local.y)
@@ -76,8 +74,6 @@ def test_lluvia_del_techo_y_fuga_en_la_puerta(robot):
 
 def test_cambio_de_marcha_y_lluvia_en_la_cabina(robot):
     p = robot.nueva_partida()
-    p.cfg["pack_sonidos"] = "estudio"
-    p.app.recargar_sonidos()
     v = p.crear_vehiculo("utilitario", *p.pos(), 0, None)
     p._subir(v, False, callar=True)
     v.vel = .29 * v.modelo["vel_max"]
@@ -87,7 +83,7 @@ def test_cambio_de_marcha_y_lluvia_en_la_cabina(robot):
     p._ambiente(.02)
 
     assert v.marcha_audio == 2 and any(c.nombre == "marcha" for c in p.mez.canales)
-    assert p.lluvia_canal.nombre == "lluvia_cabina"
+    assert p.lluvia_capa.nombre == "lluvia_cabina" and p.lluvia_canal.nombre == "lluvia" and p.lluvia_canal.velo > 0
     assert p.rodadura.vol > 0 and v.canal.rate_obj > 0
 
 
@@ -121,8 +117,6 @@ def test_voz_grabada_y_baliza_con_el_mezclador_lleno(app):
 def test_pasos_del_jugador_combinan_terreno_y_calzado(robot):
     import pygame
     p = robot.nueva_partida()
-    p.cfg["pack_sonidos"] = "estudio"
-    p.app.recargar_sonidos()
     p.j.x, p.j.y = 7.5, 30.
     p.j.calzado = "botas de trabajo con puntera"
     p.dist_paso = 2.
@@ -199,3 +193,98 @@ def test_el_motor_entra_y_sale_gradualmente_de_la_sombra(app, monkeypatch):
     salida = [avanzar() for _ in range(60)]
     assert all(actual[0] > previo[0] and actual[1] < previo[1] for previo, actual in zip(salida, salida[1:]))
     assert salida[-1][0] > .99 and salida[-1][1] < .01
+
+
+# ======================================================= lo que pidió la revisión de la PR 51
+CAPAS = ("marcha", "suspension", "suela_bota", "suela_dura", "suela_blanda", "lluvia_suelo", "lluvia_charco",
+         "lluvia_cabina", "lluvia_chapa", "musica_local", "charla", "risa")
+
+
+def test_las_capas_nuevas_son_de_serie_y_vienen_en_todos_los_packs():
+    import os
+    from juego import rutas, sintesis
+    serie = sintesis.generar()
+    for nombre in CAPAS:
+        assert nombre in serie
+        for pack in sorted(os.listdir(rutas.PACKS)):
+            carpeta = os.path.join(rutas.PACKS, pack)
+            if os.path.isfile(os.path.join(carpeta, "pack.json")) or pack == rutas.POR_DEFECTO:
+                assert nombre in sintesis.archivos_de(carpeta), (pack, nombre)
+
+
+def test_ninguna_capa_se_parece_a_una_senal_de_orientacion():
+    import numpy as np
+    from juego import catalogo_sonidos, sintesis
+    S = sintesis.generar()
+    for nombre in CAPAS:
+        assert not catalogo_sonidos.es_orientacion(nombre)
+        for senal in ("bordillo", "intermitente", "lugar_club", "paso_npc", "paso_acera0"):
+            a, b = S[nombre].astype(np.float64), S[senal].astype(np.float64)
+            assert len(a) != len(b) or not np.allclose(a, b), (nombre, senal)
+
+
+@pytest.mark.parametrize("pack", ["", "realista", "retro"])
+def test_marcha_y_suspension_no_usan_el_intermitente_ni_el_bordillo(robot, monkeypatch, pack):
+    p = robot.nueva_partida()
+    p.cfg["pack_sonidos"] = pack
+    p.app.recargar_sonidos()
+    v = p.crear_vehiculo("utilitario", *p.pos(), 0, None)
+    p._subir(v, False, callar=True)
+    suena = []
+    original = p.son
+    monkeypatch.setattr(p, "son", lambda nombre, *a, **kw: (suena.append(nombre), original(nombre, *a, **kw))[1])
+    monkeypatch.setattr(p.mundo, "superficie", lambda x, y: "acera" if (x, y) == (v.x, v.y) else "calzada")
+    p.t = 10.
+    for k in range(1, 5):
+        v.vel = (.2 * k + .04) * v.modelo["vel_max"]
+        p.conducir(.02)
+    assert "marcha" in suena and "suspension" in suena
+    assert "intermitente" not in suena and "bordillo" not in suena
+
+
+def test_las_senales_de_orientacion_no_se_tocan(robot):
+    """Ni el oído amortiguado, ni la sombra de los edificios, ni la mezcla cambian una señal de orientación."""
+    p = robot.nueva_partida()
+    m = p.mez
+    p.cfg["tinnitus"] = True
+    p.app.aplicar_volumenes()
+    x, y = p.pos()
+    canales = {n: p.son(n, xy=(x - 4, y)) for n in ("bordillo", "intermitente", "cruce", "baliza", "lugar_club")}
+    antes = {n: m.mezcla_escena(c) for n, c in canales.items()}
+    p.son("explosion")
+    m.combate_hasta = m.aviso_hasta = 1e12
+    for n, c in canales.items():
+        assert c.protegido and m.mezcla_escena(c) == antes[n] and c.filtro == 0., n
+    p.cfg["tinnitus"] = False
+    p.app.aplicar_volumenes()
+
+
+def test_por_la_puerta_de_un_local_no_suena_su_senal(robot, monkeypatch):
+    from juego import acustica
+    p = robot.nueva_partida()
+    locales = [l for l in p.mundo.lugares.values() if acustica.fuga_local(l)]
+    assert locales
+    for l in locales:
+        assert acustica.fuga_local(l) in ("musica_local", "charla")
+    monkeypatch.setattr(p, "lugar_abierto", lambda l: True)
+    import juego.encuentros as encuentros
+    monkeypatch.setattr(encuentros, "local_abierto", lambda p_, l: (True, ""))
+    for l in locales[:6]:
+        p.canales_lugar.clear()
+        p._lugares_cercanos(l.x, l.y)
+        fuga = p.canales_lugar["puerta:" + l.id]
+        assert fuga.nombre in ("musica_local", "charla") and not fuga.nombre.startswith("lugar_")
+
+
+def test_un_solo_paso_por_pisada(robot, monkeypatch):
+    import pygame
+    p = robot.nueva_partida()
+    p.j.x, p.j.y = 7.5, 30.
+    p.dist_paso = 2.
+    suena = []
+    monkeypatch.setattr(p, "son", lambda nombre, *a, **kw: suena.append(nombre))
+    p.app.teclas.add(pygame.K_UP)
+    p.caminar(.04)
+    pasos = [n for n in suena if n.startswith("paso_")]
+    suelas = [n for n in suena if n.startswith("suela_")]
+    assert len(pasos) == 1 and suelas == ["suela_blanda"] and "paso_npc" not in suena

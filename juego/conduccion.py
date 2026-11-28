@@ -842,13 +842,13 @@ class Conduccion:
             elif relacion < (marcha - 1) * .2 - .035:
                 nueva = max(1, marcha - 1)
             if nueva != marcha:
-                self.son(self.mez.capa("marcha", "intermitente"), vol=.24)
+                self.son("marcha", vol=.24)
             v.marcha_audio = nueva
             rpm = .66 + .55 * relacion + .65 * min(1., max(0., (relacion - (nueva - 1) * .2) * 5))
             antes = self.mundo.superficie(x0, y0)
             ahora = self.mundo.superficie(v.x, v.y)
             if antes != ahora and velocidad > 3 and self.t > getattr(v, "t_suspension", 0.):
-                self.son(self.mez.capa("suspension", "bordillo"), vol=min(.56, velocidad / 40))
+                self.son("suspension", vol=min(.56, velocidad / 40))
                 v.t_suspension = self.t + .35
         if v.canal:
             v.canal.tono(mo["tono"] * sistemas.factor_tono(v) * (rpm + .18 * carga))

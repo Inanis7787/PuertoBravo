@@ -39,16 +39,6 @@ def apagar(x, corte=900.0):
 SENALES = ("baliza", "radar", "tono_", "loc_", "sonar", "lugar_", "semaforo", "cruce", "norte")
 
 
-def grupo_sonoro(nombre, categoria):
-    if nombre.startswith(("disparo_", "bala_", "explosion", "cohete", "golpe", "lanzagranadas")):
-        return "combate"
-    if nombre.startswith(("motor_", "sirena", "tren", "tranvia", "rodadura", "claxon", "helicoptero", "avion", "frenazo", "marcha", "suspension")):
-        return "vehiculos"
-    if nombre.startswith(("_voz_", "voz", "dialogo", "conversacion", "megafono")):
-        return "dialogo"
-    return categoria
-
-
 class Canal:
     """Un sonido en reproducción."""
 
@@ -77,6 +67,7 @@ class Canal:
         self.estereo = False
         self.nuevo = True
         self.senal = False      # es una señal de ayuda (baliza, radar, tono de puntería): tiene su propio volumen
+        self.protegido = False  # señal de orientación: sin oclusión, ni oído amortiguado, ni bajadas de la mezcla
         self.alto = 0.0         # altura sobre el suelo, en metros
         self.aparente = None
         self.transmision = 1.
@@ -136,7 +127,6 @@ class Mezclador:
         self.sonidos = {}
         self.vol_grupos = {"vehiculos": 1., "combate": 1., "dialogo": 1.}
         self.puerta_interior = None
-        self.capas = {}
         self.tomas = {}
         self.datos_tomas = {}
         self.ultima_toma = {}
@@ -290,9 +280,6 @@ class Mezclador:
             self._var[clave] = v
         return v
 
-    def capa(self, nombre, alternativa):
-        return nombre if nombre in self.capas else alternativa
-
     def duracion(self, nombre):
         d = self.sonidos.get(nombre)
         return 0.0 if d is None else len(d) / SR
@@ -316,7 +303,7 @@ class Mezclador:
               ref=5.0, maxd=70.0, cat="efectos", toma=None, reflejo=False):
         c = Canal()
         # Los bucles conservan la misma toma al reanudarse.
-        muestra = self.capas.get(nombre, nombre)
+        muestra = nombre
         if toma is not None and toma in self.tomas.get(nombre, ()):
             muestra = toma
         elif not bucle and nombre in self.tomas:
@@ -330,21 +317,24 @@ class Mezclador:
             c.fin = True
             return c
         registro.sonido(nombre)
+        from .acustica import grupo_sonoro, protegido
         c.senal = nombre.startswith(SENALES)
+        c.protegido = c.senal or protegido(nombre)
         c.reflejo = reflejo
         with self._lock:
             importante = nombre.startswith(("sirena", "explosion", "disparo_", "latido"))
-            limite = 60 if c.senal else 56 if importante else 52
+            limite = 60 if c.protegido else 56 if importante else 52
             ocupados = sum(not v.fin for v in self.canales)
             if ocupados >= limite and not bucle and cat != "interfaz":
-                candidatos = (v for v in self.canales if not v.fin and not v.bucle and not v.senal
-                              and v.cat != "interfaz" and (c.senal or v.cat == "ambiente"))
+                # una señal de orientación nunca se quita para hacer sitio a otra cosa
+                candidatos = (v for v in self.canales if not v.fin and not v.bucle and not v.protegido
+                              and v.cat != "interfaz" and (c.protegido or v.cat == "ambiente"))
                 menor = min(candidatos, key=lambda v: max(v.gl_obj, v.gr_obj), default=None)
-                if menor is None or not (c.senal or importante):
+                if menor is None or not (c.protegido or importante):
                     c.fin = True
                     return c
                 menor.fin = True
-            if c.senal and not bucle and ocupados > 20:
+            if c.protegido and not bucle and ocupados > 20:
                 self.aviso_hasta = time.monotonic() + .35
         c.nombre = nombre
         c.grupo = grupo_sonoro(nombre, cat)
@@ -382,7 +372,8 @@ class Mezclador:
     def mezcla_escena(self, c):
         from .acustica import trayectoria
         xy = c.xy
-        espacial = self.mapa_acustico and xy is not None and not (c.senal or c.reflejo)
+        # las señales de orientación conservan su dirección y su nivel de siempre: no se tapan ni se desvían
+        espacial = self.mapa_acustico and xy is not None and not (c.protegido or c.reflejo)
         if espacial and c.revision != self.instante:
             oyente = self.oyente[:2]
             d = math.dist(oyente, xy)
@@ -424,7 +415,7 @@ class Mezclador:
         if c.grupo == "ambiente" and c.cat == "interfaz":
             g *= self.vols["ambiente"] * self.duck
         c.filtro = max(c.sombra, c.velo)
-        if not c.senal and c.cat != "interfaz" and c.grupo != "dialogo":
+        if not c.protegido and c.cat != "interfaz" and c.grupo != "dialogo":
             ahora = time.monotonic()
             oido = min(1., max(0., self.oido_hasta - ahora) / 2.) if self.tinnitus else 0.
             c.filtro = max(c.filtro, oido * .88)

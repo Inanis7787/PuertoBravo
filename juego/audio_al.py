@@ -275,7 +275,7 @@ class MezcladorAL(Mezclador):
             self.al.alSourcei(c._src, AL_SAMPLE_OFFSET, int(c.pos))
             self.al.alGetError()
         self.al.alSourcef(c._src, AL_ROLLOFF_FACTOR, 0.0)
-        if self._eco_slot and not c.senal and (c.cat == "efectos" or c.eco):
+        if self._eco_slot and (c.cat == "efectos" or c.eco):
             self.al.alSource3i(c._src, AL_AUXILIARY_SEND_FILTER, self._eco_slot, 0, 0)
             self.al.alGetError()
         self._poner(c)

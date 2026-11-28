@@ -879,12 +879,8 @@ class Combate:
                     p.t_paso -= dt
                     if p.t_paso <= 0:
                         p.t_paso = (.3 if p.estado == "huye" else .55) * (.9 + (p.id % 9) * .025)
-                        p.pie_audio = 1 - getattr(p, "pie_audio", 0)
-                        superficie = self.mundo.superficie(p.x, p.y)
-                        paso = f"paso_{superficie}{p.pie_audio}"
-                        if paso in self.mez.sonidos:
-                            self.son(paso, xy=(p.x, p.y), ref=3, maxd=28, vol=.27)
-                        self.son("paso_npc", xy=(p.x, p.y), ref=3, maxd=28, vol=.54, tono=.88 + .035 * (p.id % 8))
+                        # un solo paso, con el ritmo y el tono de cada peatón
+                        self.son("paso_npc", xy=(p.x, p.y), ref=3, maxd=28, vol=0.7, tono=.88 + .035 * (p.id % 8))
                 continue
             # ------------------------------------------------------ hostiles
             if getattr(p, "inofensivo", False):
