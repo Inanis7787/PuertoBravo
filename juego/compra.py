@@ -98,7 +98,7 @@ PRODUCTOS = [
     _pr("pan", tr("Barra de pan"), "panaderia", 1, 2, "despensa", hambre=15, desc=tr("Se come tal cual, y entra en alguna receta. Mañana estará duro.")),
     _pr("croissant", tr("Cruasán"), "panaderia", 1, 2, "despensa", hambre=12, animo=1, desc=tr("Recién hecho. Se come tal cual.")),
     _pr("magdalenas", tr("Magdalenas, media docena"), "panaderia", 2, 5, "despensa", hambre=16, animo=1, desc=tr("Para el desayuno. Se comen tal cual.")),
-    _pr("empanada", tr("Empanada de atún, una porción"), "panaderia", 3, 2, "nevera", hambre=30, salud=5, desc=tr("Para comer sin cocinar, en casa o por la calle.")),
+    _pr("empanada", tr("Empanada de atún, una porción"), "panaderia", 3, 2, "nevera", hambre=24, salud=5, desc=tr("Para comer sin cocinar, en casa o por la calle.")),
     _pr("arroz", tr("Arroz, un paquete"), "despensa", 1),
     _pr("macarrones", tr("Macarrones, un paquete"), "despensa", 1),
     _pr("garbanzos", tr("Garbanzos, un bote"), "despensa", 2),

@@ -348,6 +348,8 @@ EXTRA = {
     "rodadura": ("LOOPS", "rolling", {"bucle": 0.85, "desde": 0.02}),
     "amigo_entra": ("IF", "maximize_004"), "amigo_sale": ("IF", "minimize_004"), "chat": ("IF", "confirmation_002"),
     "gallo": ("BSB", "gallo_0283"), "frenazo": ("BSB", "frenazo_2370", {"dur": 1.2}),
+    # detrás del mostrador y los locales que tomas (issue 55): la campanilla de la puerta y las llaves del local
+    "campanilla_tienda": ("C100", "bell_01", {"dur": 0.9}), "llaves_local": ("@100-cc0-metal-and-wood-sfx", "100-CC0-wood-metal-SFX/keys_01", {"dur": 1.0}),
 }
 # La calle (1.7.1): gritos y quejas con voz de hombre y de mujer, la munición que se recoge y el helicóptero de la policía.
 # El megáfono se queda en todos los packs con el sonido del juego: lo que dice lo lee el lector, y una grabación con palabras estorbaría.

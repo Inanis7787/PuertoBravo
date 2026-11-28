@@ -607,3 +607,18 @@ def test_sonidos_nuevos():
         assert n in claves, n
         assert os.path.exists(os.path.join(rutas.data("sonidos", "por_defecto"), n + ".flac")), n
         assert os.path.exists(os.path.join(rutas.base(), "componentes_extra", "sonidos_genny", "pack", n + ".flac")), n
+
+
+def test_escape_dos_veces_termina_la_jornada(robot):
+    p = _empezar(robot)
+    l = p.lug("ropa_pb")
+    pant = D.jornada_jugada(p, l)
+    assert pant is not None and pant.turno.mo["id"] == "ropa"
+    robot.tecla(pygame.K_ESCAPE)
+    assert pant in robot.app.pila and "otra vez" in robot.dicho()
+    robot.tecla(pygame.K_RIGHT)                                  # otra tecla: sigues
+    robot.tecla(pygame.K_ESCAPE)
+    assert pant in robot.app.pila
+    dinero = p.j.dinero
+    robot.tecla(pygame.K_ESCAPE)
+    assert pant not in robot.app.pila and "nota" in robot.dicho().lower() and p.j.dinero >= dinero

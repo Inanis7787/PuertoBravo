@@ -238,21 +238,22 @@ def tomar(p, l, como, elegir=True):
         p.hon_sospechar(AJ("sospecha_fuerza"))
     elif como == "deuda":
         p.cambiar_ciudadania(-AJ("prestigio_deuda"))
-    p.decir(frase, True)
     if elegir:
-        elegir_modo(p, l)
+        elegir_modo(p, l, antes=frase)                           # se dice delante de la pregunta, sin que la corte
     else:
+        p.decir(frase, True)
         e["modo"] = "tributo"
     return e
 
 
-def elegir_modo(p, l):
+def elegir_modo(p, l, antes=None):
     """Cobrar tributo o quedártelo y llevarlo. Se pregunta al tomarlo y se puede cambiar después."""
     app = p.app
     e = estado(p, l)
 
     def poner(modo):
         def f():
+            e["modo"] = modo                                     # antes de cerrar: así al cerrar no se pone el tributo
             app.cerrar(m)
             cambiar_modo(p, l, modo)
         return f
@@ -261,7 +262,9 @@ def elegir_modo(p, l):
                ayuda=tr("No tienes que hacer nada: cada medianoche te pagan. Es menos de lo que da el local, y con el tiempo se le pasa el rencor antes. Se puede cambiar después, en el local.")),
         Opcion(tr("Quedártelo y llevarlo tú: unos {euros} euros al día").format(euros=ingreso(p, l, dict(e, modo="propio"))), poner("propio"), callado=True,
                ayuda=tr("Es tuyo del todo: das más dinero, pero si nadie lo atiende se resiente. Pones encargado y personal, precios, horario, mejoras, y lo llevas en persona cuando quieras, que es como más se gana."))],
-        escapable=False, intro=tr("F1 explica cada opción"))
+        al_cerrar=lambda: (cambiar_modo(p, l, "tributo") if estado(p, l) and not estado(p, l).get("modo") else None),
+        intro=tr("F1 explica cada opción. Con Escape, de momento te paga tributo"))
+    m.antes = antes.rstrip(".") if antes else None
     app.abrir(m)
 
 
@@ -922,6 +925,7 @@ class TurnoCoches:
         self.ventas = 0
         self.euros = 0
         self.cliente = None
+        self.cerrado = False
 
     def nuevo(self):
         if self.cliente or self.atendidos >= self.n:
@@ -1039,7 +1043,7 @@ def jornada_concesionario(p, l, e):
         return p.decir(AJC.frase("frases_sin_coches"), True)
     t = TurnoCoches(p, l, e)
     e["en_persona"] = p.dia
-    p.decir(AJC.frase("frases_inicio", t.rng, lugar=l.nombre) + " " + t.nuevo(), True)
+    inicio = AJC.frase("frases_inicio", t.rng, lugar=l.nombre) + " " + t.nuevo()
 
     def hacer(f, *a):
         def g():
@@ -1053,7 +1057,11 @@ def jornada_concesionario(p, l, e):
         return g
 
     def fin():
-        app.cerrar(m)
+        if t.cerrado:
+            return
+        t.cerrado = True
+        if m in app.pila:
+            app.cerrar(m)
         p.pasar_horas(AJC("horas"))
         p.dar_dinero(t.euros) if t.euros else None
         e["visto"] = p.dia
@@ -1082,7 +1090,8 @@ def jornada_concesionario(p, l, e):
         lista.append(Opcion(tr("Cerrar ya por hoy"), fin, callado=True, ayuda=tr("Bajas la persiana con lo vendido hasta ahora.")))
         return lista
     m = Menu(app, lambda: (tr("Atiendes a {cliente}: busca algo de hasta {euros} euros").format(cliente=t.cliente["tipo"].get("nombre", ""), euros=t.cliente["presupuesto"])
-                           if t.cliente else tr("Ya no entra nadie más")), ops, escapable=False)
+                           if t.cliente else tr("Ya no entra nadie más")), ops, al_cerrar=fin)      # con Escape, se cierra por hoy
+    m.antes = inicio.rstrip(".")                                 # cómo empieza el día, delante del título
     app.abrir(m)
     return t
 

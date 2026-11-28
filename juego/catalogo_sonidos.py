@@ -251,6 +251,9 @@ SONIDOS = {
         ("cesta", tr("Cesta de la compra"), tr("Echas un producto a la cesta: un golpe sordo y el alambre que tiembla. Más grave, lo devuelves al estante.")),
         ("bolsa", tr("Bolsa"), tr("Has comprado acciones en la bolsa.")),
         ("recoger", tr("Objeto recogido"), tr("Recoges un objeto del suelo.")),
+        ("campanilla_tienda", tr("Campanilla de la puerta de la tienda"), tr("Trabajando detrás del mostrador, entra un cliente: dos golpes de campanita.")),
+        ("escaner_caja", tr("Lector de la caja"), tr("Pasas por caja lo que lleva el cliente: un pitido corto por cada cosa.")),
+        ("reponer", tr("Reponer género"), tr("Repones un estante o colocas un pedido: cajas de cartón que se dejan en el estante y latas que tintinean.")),
     ],
     "avisos": [
         ("menu_mover", tr("Menú, pasar de opción"), tr("Pasas de una opción a otra en un menú.")),
@@ -275,6 +278,8 @@ SONIDOS = {
         ("mision_ok", tr("Misión completada"), tr("Has completado una misión.")),
         ("mision_fallo", tr("Misión fallida"), tr("Has fallado una misión, o has caído.")),
         ("jornada", tr("Jornada de trabajo"), tr("Haces una jornada de trabajo: la sirena de la fábrica y pasan las horas.")),
+        ("cliente_contento", tr("Cliente contento"), tr("Detrás del mostrador, un cliente se va contento: dos notas de marimba que suben.")),
+        ("cliente_enfadado", tr("Cliente enfadado"), tr("Detrás del mostrador, un cliente se va enfadado o sin comprar: un gruñido grave que baja.")),
         ("ascenso", tr("Ascenso"), tr("Subes de rango en un oficio y cobras más, o te ascienden de puesto en tu contrato fijo.")),
         ("despido", tr("Despido"), tr("Te han despedido de tu empleo fijo: un portazo y tres notas que bajan.")),
         ("diploma", tr("Curso terminado"), tr("Has terminado un curso en una academia y sube una habilidad.")),
@@ -290,6 +295,7 @@ SONIDOS = {
     ],
     "territorios": [
         ("territorio", tr("Territorio conquistado"), tr("Un barrio pasa a ser tuyo.")),
+        ("llaves_local", tr("Llaves de un local tomado"), tr("Un local pasa a ser tuyo sin comprarlo: un manojo de llaves y la cerradura que gira.")),
         ("amenaza_barrio", tr("Amenaza sobre un barrio tuyo"), tr("Una banda prepara un asalto a un barrio tuyo, o acaba de empezarlo: tambores graves, cada vez más seguidos, y dos notas tensas. "
          "Mira el móvil, en Territorios.")),
         ("barrio_defendido", tr("Barrio defendido"), tr("Has rechazado un asalto, o has arrasado el escondite de una banda: un redoble y tres notas que suben.")),

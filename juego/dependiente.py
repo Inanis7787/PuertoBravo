@@ -34,7 +34,7 @@ AJ = Ajustes("dependiente", {
     "clientes_min": 4, "clientes_max": 6, "articulos_max": 3, "paciencia": 8, "paciencia_prisa": 4, "opciones": 4,
     "extra_contento": 5, "extra_caja": 15, "nota_buena": 70, "nota_mala": 40, "servicio_extra": 1, "horas": 8, "prob_tarea": 70,
     "prob_queja_precio": 60, "ladron_parar": 65, "ladron_dano": 12, "ladron_policia": 75, "ladron_pista": 70, "descuento_pct": 10,
-    "prestigio_ayuda": 1, "prestigio_ladron": 1, "propina_max": 2, "en_persona_pct": 120, "margen_propio": 40, "genero_tope": 8,
+    "prestigio_ayuda": 1, "prestigio_ladron": 1, "propina_max": 2, "en_persona_pct": 150, "margen_propio": 40, "genero_tope": 8,
     "genero_coste": 45, "charla_minutos": 20,
     "nota_inicio": 60, "nota_contento": 6, "nota_enfado": 8, "nota_error": 4, "nota_tarea": 4, "nota_pendiente": 3, "nota_ladron": 6,
 }, {
@@ -300,8 +300,7 @@ class Turno:
         self._enfado()
         if c["clase"] == "ladron":
             self._ladron_se_va()
-        self._fin_cliente()
-        return frase
+        return (frase + " " + self._fin_cliente()).strip()
 
     def _contento(self):
         self.contentos += 1
@@ -380,8 +379,7 @@ class Turno:
             return tr("Le contestas igual de mal. Se arma una buena en el mostrador.")
         frase = tr("Le pides que se vaya. Se marcha, maldiciendo.")
         self._enfado()
-        self._fin_cliente()
-        return frase
+        return (frase + " " + self._fin_cliente()).strip()
 
     def no_hay(self):
         """Le dices que no os queda de lo que pide. Si es verdad, se va sin comprar; si sí que queda, es un error."""
@@ -395,8 +393,7 @@ class Turno:
         frase = tr("Le dices que no os queda. ") + self._enfado()
         if c["clase"] == "ladron":
             self._ladron_se_va()
-        self._fin_cliente()
-        return frase
+        return (frase + " " + self._fin_cliente()).strip()
 
     def servir(self):
         """Pasas por caja lo que llevas. Si no es lo que pide, lo dice; si lo es, pasa a decir el precio."""
@@ -609,8 +606,7 @@ class Turno:
             frase = tr("Le dejas ir. Se lleva {cosa} sin pagar.").format(cosa=a["nombre"].lower() if a else tr("algo"))
             self._ladron_se_va()
             self.errores += 1
-        self._fin_cliente()
-        return frase
+        return (frase + " " + self._fin_cliente()).strip()
 
     def _ladron_parado(self):
         self.ladrones_parados += 1
@@ -735,6 +731,7 @@ class PantallaTurno(sistemas.Interior):
                              + ([(tr("el almacén"), tr("Cajas apiladas y una carretilla. Aquí llegan los pedidos."), "almacen")] if "pedido" in turno.tareas_ok else []))
         self.i = 0
         self.visto = False
+        self.salir_avisado = False
         self.pared = tr("Pared. No hay más tienda por ese lado.")
 
     def _tecla_pide(self):
@@ -762,21 +759,28 @@ class PantallaTurno(sistemas.Interior):
             inicio=inicio, n=t.n, tecla=self._tecla_pide()), True)
         self._siguiente()
 
-    def _siguiente(self):
+    def _siguiente(self, hablar=True):
         frase = self.turno.nuevo_cliente()
         if self.turno.cliente:
             self.app.son("campanilla_tienda", vol=0.7)
-        if frase:
+        if frase and hablar:
             self.app.decir(frase)
+        return frase
 
     def tecla(self, ev):
         if ev.key in (pygame.K_c, pygame.K_TAB):
             self.app.son("cesta", vol=0.5)
             self.app.decir(self.turno.pide_txt() + " " + self.turno.tareas_txt(), True)
             return
-        if ev.key == pygame.K_ESCAPE:
-            self._preguntar_fin()
+        if ev.key == pygame.K_ESCAPE:                             # una vez avisa; la segunda seguida, terminas
+            if self.salir_avisado:
+                self._terminar()
+            else:
+                self.salir_avisado = True
+                self.app.son("menu_borde")
+                self.app.decir(tr("¿Terminar ya la jornada? Cierras la caja con lo hecho y los clientes que falten cuentan en contra. Pulsa Escape otra vez para terminar, o cualquier otra tecla para seguir."), True)
             return
+        self.salir_avisado = False
         antes = self.i
         super().tecla(ev)
         if self.i != antes and self in self.app.pila:
@@ -870,8 +874,7 @@ class PantallaTurno(sistemas.Interior):
     # ------------------------------------------------------------------ el mostrador
     def _mostrador(self):
         t, app = self.turno, self.app
-        if not t.cliente and t.quedan():
-            self._siguiente()
+        antes = self._siguiente(hablar=False) if not t.cliente and t.quedan() else ""
 
         def hacer(f, *a):
             def g():
@@ -925,17 +928,7 @@ class PantallaTurno(sistemas.Interior):
                                  ayuda=tr("El cambio es lo que te ha dado menos lo que le has cobrado.")) for x in t.opciones_cambio()]
             return lista
         m = Menu(app, lambda: (t.pide_txt() if t.cliente else (tr("No queda nadie por atender") if not t.quedan() else tr("Mostrador vacío"))), ops)
-        app.abrir(m)
-
-    def _preguntar_fin(self):
-        app = self.app
-
-        def fin():
-            app.cerrar(m)
-            self._terminar()
-        m = Menu(app, tr("¿Terminar ya la jornada?"), [Opcion(tr("Seguir trabajando"), lambda: app.cerrar(m)),
-                                                         Opcion(tr("Terminar ahora"), fin, callado=True,
-                                                                ayuda=tr("Cierras la caja con lo que llevas hecho. Los clientes que no hayas atendido cuentan en contra, y cobras la parte que te toca."))])
+        m.antes = antes.rstrip(".") if antes else None          # lo que dice el cliente al entrar, delante del título
         app.abrir(m)
 
     def _terminar(self):
