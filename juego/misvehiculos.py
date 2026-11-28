@@ -157,7 +157,7 @@ class MisVehiculos:
         viejo = viejos[0][1]
         if isinstance(viejo, dict):
             self.mis_lejos.remove(viejo)
-            ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "revision") if k in viejo}
+            ficha = {k: viejo[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in viejo}
             nombre = viejo.get("nombre") or _modelo_nombre(self, viejo["modelo"])
         else:
             ficha, nombre = self._ficha_garaje(viejo), viejo.nombre
@@ -210,6 +210,7 @@ class MisVehiculos:
         ficha = self._ficha_garaje(v)
         ficha["salud"] = float(v.salud_max)
         ficha.pop("pinchada", None)
+        ficha.pop("pinchos", None)
         pend = {"ficha": ficha, "dia": self.dia + 1, "franquicia": self.seguro_franquicia(v.modelo["id"])}
         self.j.seguro_pend = list(getattr(self.j, "seguro_pend", None) or []) + [pend]
         self.decir(tr('La grúa de tu seguro se lleva lo que queda de {nombre}. Mañana te lo devuelven reparado, con sus mejoras, por {franquicia} euros de franquicia.').format(nombre=(v.nombre), franquicia=(pend['franquicia'])))
@@ -660,7 +661,7 @@ class MisVehiculos:
             return False
         if es_ficha:
             self.mis_lejos.remove(cosa)
-            g.append({k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "revision") if k in cosa})
+            g.append({k: cosa[k] for k in ("modelo", "salud", "nombre", "mejoras", "litros", "km", "pinchada", "pinchos", "revision") if k in cosa})
             nombre = cosa.get("nombre") or _modelo_nombre(self, cosa["modelo"])
         else:
             g.append(self._ficha_garaje(cosa))

@@ -24,6 +24,14 @@ EFECTOS = {
     "suspension": 15.0,    # los choques hacen menos daño
     "escape": 30.0,        # el motor suena más bajo y la policía te oye de menos lejos
     "deposito": 30.0,      # caben más litros
+    # más para los vehículos (issue 58, 1.8.0): lo que hace cada una está en tuneo.py
+    "nitro": 12.0,         # un empujón corto con la tecla S: más velocidad punta mientras dura; cada nivel da sus cargas
+    "turbo": 10.0,         # más aceleración y algo más de punta; al soltar el acelerador sopla la válvula
+    "deportivo": 30.0,     # escape deportivo: el motor ruge más y más grave, petardea, y la policía te oye de más lejos
+    "claxon": 0.0,         # el claxon que eliges de oído entre los de los datos (claxones): el nivel es cuál
+    "antibalas": 100.0,    # neumáticos a prueba de balas: los disparos no te revientan una rueda
+    "detector": 50.0,      # detector de radares: avisa de la policía cerca; cada nivel alarga el alcance
+    "oculto": 30.0,        # compartimento oculto: lo que llevas puede pasar un cacheo; cada nivel, más difícil de encontrar
 }
 _SERIE = (("motor", tr("Motor"), 900, tr("Más velocidad punta y más aceleración. Se oye: el motor suena más agudo.")),
           ("frenos", tr("Frenos"), 500, tr("Frena en menos metros.")),
@@ -76,8 +84,16 @@ def nivel(v, cual):
 
 
 def niveles(cual):
-    """Cuántos niveles tiene una mejora."""
+    """Cuántos niveles tiene una mejora. El claxon tiene tantos como claxones a elegir: su nivel es el que llevas."""
+    if cual in MEJORAS and MEJORAS[cual]["efecto"] == "claxon":
+        from . import tuneo
+        return max(1, len(tuneo.CLAXONES))
     return MEJORAS[cual]["niveles"] if cual in MEJORAS else NIVEL_MAX
+
+
+def nivel_efecto(v, cual):
+    """Los niveles que lleva un vehículo en las mejoras con ese efecto."""
+    return sum(int(n) for k, n in getattr(v, "mejoras", {}).items() if n and k in MEJORAS and MEJORAS[k]["efecto"] == cual)
 
 
 def precio(v, cual):
@@ -90,11 +106,11 @@ def efecto(v, cual):
 
 
 def factor_velocidad(v):
-    return 1.0 + efecto(v, "motor")
+    return 1.0 + efecto(v, "motor") + efecto(v, "turbo") / 3.0
 
 
 def factor_aceleracion(v):
-    return 1.0 + efecto(v, "motor") * 12.0 / 7.0
+    return 1.0 + efecto(v, "motor") * 12.0 / 7.0 + efecto(v, "turbo")
 
 
 def factor_frenada(v):
@@ -132,12 +148,12 @@ def factor_golpes(v):
 
 def factor_motor_volumen(v):
     """A qué volumen suena el motor respecto a uno de serie."""
-    return max(0.3, 1.0 - efecto(v, "escape"))
+    return max(0.3, 1.0 - efecto(v, "escape")) * (1.0 + efecto(v, "deportivo"))
 
 
 def factor_oido_policia(v):
     """Desde cuánto te oye la policía respecto a un vehículo de serie: con el escape silenciado, de menos lejos."""
-    return max(0.6, 1.0 - 0.5 * efecto(v, "escape"))
+    return max(0.6, 1.0 - 0.5 * efecto(v, "escape")) * (1.0 + 0.5 * efecto(v, "deportivo"))
 
 
 def factor_deposito(v):
@@ -146,7 +162,10 @@ def factor_deposito(v):
 
 def poner(v, mejoras):
     """Deja el vehículo con las mejoras dadas (al comprarlas o al sacarlo de un garaje)."""
-    mejoras = {k: max(0, min(niveles(k), int(n))) for k, n in dict(mejoras or {}).items() if k in MEJORAS}
+    crudo = dict(mejoras or {})
+    mejoras = {k: max(0, min(niveles(k), int(n))) for k, n in crudo.items() if k in MEJORAS}
+    if crudo.get("nitro_usado"):                                 # las cargas de nitro gastadas van con el vehículo (tuneo.py)
+        mejoras["nitro_usado"] = max(0, int(crudo["nitro_usado"]))
     antes = factor_blindaje(v)
     v.mejoras = mejoras
     base = float(v.modelo["salud"])
@@ -157,7 +176,8 @@ def poner(v, mejoras):
 
 
 def resumen(v):
-    partes = [tr('{lower} nivel {n}').format(lower=(tr(MEJORAS[k]['nombre']).lower()), n=(n)) for k, n in getattr(v, "mejoras", {}).items() if n and k in MEJORAS]
+    from . import tuneo
+    partes = [tuneo.resumen_mejora(v, k, n) for k, n in getattr(v, "mejoras", {}).items() if n and k in MEJORAS]
     return tr("Mejoras: ") + ", ".join(partes) if partes else tr("Sin mejoras")
 
 
@@ -191,9 +211,17 @@ def opciones_taller(p, v, Opcion):
             n = nivel(v, cual)
             return tr('Mejorar {lower}: nivel {n} de {niveles}').format(lower=(tr(MEJORAS[cual]['nombre']).lower()), n=(n), niveles=(niveles(cual))) + (tr('. Subir cuesta {precio} euros').format(precio=(precio(v, cual))) if n < niveles(cual) else tr(". Al máximo"))
         return f
-    return [Opcion(texto(k), comprar(k), ayuda=tr(MEJORAS[k]["desc"]) + tr(" Las mejoras van con este vehículo, que desde la primera queda a tu nombre: no se pierde aunque lo dejes en la calle o cojas otro, "
-                                                              "y se conservan en el garaje. Vale también para los vehículos de trabajo.")) for k in MEJORAS
-            if not v.modelo.get("vuela") or MEJORAS[k].get("aeronaves")]      # a un helicóptero, nada de neumáticos ni frenos (foro, 1.7.6)
+    from . import tuneo
+    ops = []
+    for k in MEJORAS:
+        if v.modelo.get("vuela") and not MEJORAS[k].get("aeronaves"):         # a un helicóptero, nada de neumáticos ni frenos (foro, 1.7.6)
+            continue
+        if MEJORAS[k]["efecto"] in tuneo.ESPECIALES:                           # el claxon se elige de oído, y el nitro se recarga (issue 58)
+            ops += tuneo.opciones_taller(p, v, k, Opcion, comprar(k), texto(k))
+            continue
+        ops.append(Opcion(texto(k), comprar(k), ayuda=tr(MEJORAS[k]["desc"]) + tr(" Las mejoras van con este vehículo, que desde la primera queda a tu nombre: no se pierde aunque lo dejes en la calle o cojas otro, "
+                                                                   "y se conservan en el garaje. Vale también para los vehículos de trabajo.")))
+    return ops
 
 
 # ============================================================ banda propia

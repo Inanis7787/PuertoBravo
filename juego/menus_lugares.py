@@ -53,6 +53,11 @@ def salida(p, l):
         app.son("error")
         app.decir(tr("¡Con la policía pegada no puedes salir a la carretera! Despístalos primero."), True)
         return
+    corte = p.salida_cortada(l)                                  # con el nivel más alto, un control corta la carretera (persecucion.py)
+    if corte:
+        app.son("error")
+        app.decir(corte, True)
+        return
 
     def ir():
         app.cerrar(m)
@@ -157,7 +162,9 @@ def tranvia(p, l):
     ops = [Opcion(tr('Ir a {corto}: {len} {v}, {precio} euros').format(corto=(corto(x)), len=(len(recorrido_tranvia(p, l, x))), v=(tr('parada') if len(recorrido_tranvia(p, l, x)) == 1 else tr('paradas')), precio=(p.precio('tranvia', PRECIO_TRANVIA))), ir(x),
                   ayuda=tr("El tranvía va parando en cada parada y la anuncia. Durante el viaje, con Intro te bajas en la próxima, aunque no sea la que habías elegido. ")
                         + p.mundo.describir(x.x, x.y) + ".") for x in otras]
-    m = _menu(p, l, ops or [Opcion(tr("Esta es la única parada de la línea"), ayuda=tr("El tranvía no tiene otra parada a la que llevarte desde aquí."))],
+    from . import ferrocarril                                    # conducir el tranvía: de conductor, o uno vacío de las cocheras
+    ops = (ops or [Opcion(tr("Esta es la única parada de la línea"), ayuda=tr("El tranvía no tiene otra parada a la que llevarte desde aquí."))]) + ferrocarril.opciones_parada(p, l)
+    m = _menu(p, l, ops,
               intro=tr('El tranvía recorre {nombre}. Hay {len} paradas. Elige en cuál quieres bajarte').format(nombre=(p.mundo.nombre), len=(len(linea))))
 
 
@@ -197,7 +204,9 @@ def tren(p, l):
     intro = tr("El tren llega a todas las localidades a las que se puede ir por tierra")
     if p.mundo.tren_donde():
         intro += tr('. La vía cruza {nombre} por {tren_donde}: cada minuto y medio, más o menos, pasa un tren, y se le oye venir').format(nombre=(p.mundo.nombre), tren_donde=(p.mundo.tren_donde()))
-    m = _menu(p, l, ops or [Opcion(tr("De esta estación no sale ningún tren"), ayuda=tr("Desde esta localidad no se llega por tierra a ninguna otra estación de tren."))], intro=intro)
+    from . import ferrocarril                                    # conducir el tren: de maquinista, mercancías o uno vacío del depósito
+    ops = (ops or [Opcion(tr("De esta estación no sale ningún tren"), ayuda=tr("Desde esta localidad no se llega por tierra a ninguna otra estación de tren."))]) + ferrocarril.opciones_estacion(p, l)
+    m = _menu(p, l, ops, intro=intro)
 
 
 # ------------------------------------------------------------------ aeropuerto: trayectos largos, avionetas y helicópteros
@@ -350,6 +359,8 @@ def embarcadero(p, l):
         lista.append(Opcion(tr('Alquilar una lancha: {precio} euros').format(precio=(p.precio('alquiler_lancha', 60))), alquilar, ayuda=tr("La lancha de alquiler se devuelve sola al atracar en cualquier muelle.")))
         lista.append(Opcion(tr("Robar una embarcación amarrada"), robar, ayuda=tr("Gratis, pero puede que te vean.")))
         lista.append(Opcion(tr("Pescar desde el muelle"), pescar, ayuda=tr("Desde tierra solo pican peces pequeños. Los grandes están mar adentro.")))
+        from . import escuelas
+        lista += escuelas.opciones_embarcadero(p, l)             # la escuela de navegación (issue 58)
         otros = [b for b in j.barcos if b.get("en") != l.id]
         for b in otros:
             e = p.lug(b.get("en"))
@@ -411,6 +422,8 @@ def nautica(p, l):
                 app.decir(tr('¡{nombre} es tuyo! Te espera amarrado en {nombre2}.').format(nombre=(mo['nombre']), nombre2=(emb.nombre)), True)
         return f
     ops = [Opcion(tr('{nombre}: {precio} euros').format(nombre=(mo['nombre']), precio=(mo['precio'])), comprar(mo), ayuda=ficha_vehiculo.ayuda_compra(p, mo)) for mo in p.datos["vehiculos"] if mo.get("barco") and mo.get("precio")]
+    from . import pecios
+    ops.append(pecios.opcion_nautica(p))                         # el equipo de buceo con propulsor (issue 58)
     _menu(p, l, ops, tr("F1 dice cómo es cada embarcación, su ficha técnica y cómo queda frente a la tuya"))
 
 

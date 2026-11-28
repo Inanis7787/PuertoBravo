@@ -40,9 +40,9 @@ def _ajustes_motor(datos):
     c = next((x for x in (datos or {}).get("vehiculos_propios", []) if isinstance(x, dict)), {})
     try:
         return {"parado": float(c.get("motor_parado", 1.0)), "danado": float(c.get("motor_danado_pct", 15)),
-                "fallo_pct": float(c.get("motor_fallo_pct", 50))}
+                "fallo_pct": float(c.get("motor_fallo_pct", 50)), "puente": max(0.0, float(c.get("motor_puente_segundos", 3.0)))}
     except (TypeError, ValueError):
-        return {"parado": 1.0, "danado": 15.0, "fallo_pct": 50.0}
+        return {"parado": 1.0, "danado": 15.0, "fallo_pct": 50.0, "puente": 3.0}
 
 class Conduccion:
     # ------------------------------------------------------------- utilidades
@@ -120,10 +120,22 @@ class Conduccion:
         if self.gasta(v) and self.litros(v) <= 0:
             self.son("motor_seco", cat="interfaz")
             return self.decir(tr("No arranca: no queda combustible."), True)
+        if getattr(v, "arranque_hasta", None) is not None:
+            return self.decir(tr("Ya lo estás arrancando: un momento."), True)
         estado = v.salud / max(1.0, v.salud_max)
         if estado < AJ["danado"] / 100.0 and random.random() * 100 < AJ["fallo_pct"]:
             self.son("motor_seco", cat="interfaz")
             return self.decir(tr("El motor tose y no arranca: está muy dañado. Prueba otra vez, o llévalo al taller."), True)
+        if getattr(v, "puente", False) and AJ["puente"] > 0:     # forzado, sin llave: hay que hacerle el puente (issue 61)
+            v.puente = False
+            v.arranque_hasta = self.t + AJ["puente"]
+            self.son("ganzua", vol=0.5)
+            return self.decir(tr("No hay llave: le haces el puente. Tarda un momento."), True)
+        self._arrancar_ya(v)
+
+    def _arrancar_ya(self, v):
+        v.arranque_hasta = None
+        v.puente = False
         v.motor_apagado = False
         self.son("arranque", vol=0.6)
         self._motor(v, True)
@@ -307,6 +319,9 @@ class Conduccion:
             self.decir(tr("Dejas de forzar la cerradura."), True)
             return
         cerca = [v for v in self.vehiculos if not v.muerto and v.dist(j.x, j.y) <= 5.5 and not getattr(v, "volando", False)]
+        from . import ferrocarril                                # un tranvía parado en su parada o un tren parado en la estación: te lo llevas
+        if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None)):
+            return
         if not cerca:
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return
@@ -339,6 +354,7 @@ class Conduccion:
             self.voz_persona(p, "grito", vol=1.0)
             self.delito(2, tr("robo de vehículo con violencia"))
             v.ocupado = False
+            v.en_marcha = True                                   # se lo quitas a su conductor: el motor sigue en marcha (issue 61)
             self._subir(v, True)
             return
         if v.cerrado:
@@ -391,6 +407,7 @@ class Conduccion:
                 self.delito(0.5, tr("robo de vehículo"))
             if not v.tag:
                 self.moc_botin("guantera")                       # a veces hay algo en la guantera (mochila.py)
+            v.puente = True                                      # forzado: sin llave, arrancarlo a mano lleva un momento (issue 61)
             self._subir(v, True)
 
     def _subir(self, v, robado, callar=False):
@@ -425,12 +442,23 @@ class Conduccion:
         self.oy_rumbo = v.rumbo
         self.ultimo_veh = None
         self.son_puerta(v)
-        if v.modelo.get("motor") != "motor_bici" and not getattr(v, "en_marcha", False):      # en un golpe, el conductor lo tenía arrancado
-            self.son("arranque", vol=0.6)
+        # El motor al subir (issues 48 y 61): en marcha si ya lo estaba (en un golpe, o quitado a su conductor); si no, arranca
+        # solo con la opción «Arrancar el motor al subir», salvo que lo dejaras apagado con Mayúsculas E. Sin motor, nada.
+        sin_motor = v.modelo.get("motor") == "motor_bici" or bool(v.modelo.get("sin_motor"))
+        en_marcha = bool(getattr(v, "en_marcha", False))
+        dejado_apagado = bool(getattr(v, "motor_apagado", False)) and not en_marcha
+        arranca = sin_motor or en_marcha or (self.cfg["motor_al_subir"] and not dejado_apagado)
+        if arranca:
+            if not sin_motor and not en_marcha:
+                self.son("arranque", vol=0.6)
+            v.motor_apagado = False
+            self._motor(v, True)
+        else:
+            v.motor_apagado = True
         v.en_marcha = False
         v.marcha_audio = 1
-        v.motor_apagado = False                                  # al subir, el motor arranca (Mayúsculas E lo apaga: issue 48)
-        self._motor(v, True)
+        v.arranque_hasta = None
+        self.piloto_en_pausa = False
         self.rodadura = self.son("rodadura", bucle=True, vol=0.0)
         self.preparar_conduccion()
         self.sv_subido(v)
@@ -449,6 +477,8 @@ class Conduccion:
             return
         suyo = tr(', tu {nombre}').format(nombre=(v.modelo['nombre'])) if v.nombre != v.modelo["nombre"] and getattr(v, "mio", False) else ""      # con nombre propio: se dice también qué es
         txt = tr('Subes a {nombre}{suyo}. Estado {int} por ciento. Miras al {cardinal}.').format(nombre=(v.nombre), suyo=(suyo), int=(int(100 * v.salud / v.salud_max)), cardinal=(M.cardinal(v.rumbo)))
+        if not arranca:
+            txt += " " + tr('Motor apagado. {tecla} lo arranca.').format(tecla=self.tecla_motor_txt())
         if v.modelo.get("trabajo"):
             txt += tr(" Pulsa J para trabajar con este vehículo.")
         if v.modelo.get("sirena"):
@@ -611,8 +641,12 @@ class Conduccion:
             else:
                 v.rumbo = (v.rumbo + 180) % 360
                 self.decir(tr('Media vuelta. Vas hacia el {cardinal}.').format(cardinal=(M.cardinal(v.rumbo))), True)
+        elif k == pygame.K_s and mayus:
+            self.saltar_del_aparato()                            # saltar en paracaídas del helicóptero o la avioneta (acrobacias.py)
+        elif k == pygame.K_s:
+            self.usar_nitro()                                    # el nitro del taller (tuneo.py)
         elif k == pygame.K_h:
-            self.son(v.modelo.get("claxon", "claxon"), vol=0.8)
+            self.son(self.claxon_de(v), vol=0.8)                 # el claxon que elegiste en el taller, o el suyo
             self.enviar_evento("claxon")
             for p in self.personas:
                 if p.tipo == "civil" and not p.muerto and p.dist(v.x, v.y) < 18 and p.estado == "pasea":
@@ -642,7 +676,12 @@ class Conduccion:
             self.decir(tr('{int} kilómetros por hora.').format(int=(int(abs(v.vel) * 3.6))), True)
         elif k == pygame.K_y and mayus:
             self.cambiar_estilo_piloto()
+        elif k == pygame.K_y and getattr(self, "piloto_en_pausa", False) and self.cfg["piloto_gps"]:
+            self.piloto_en_pausa = False                         # el piloto esperaba tras llegar: sigue hacia el destino nuevo (issue 62)
+            self.decir(tr('El piloto sigue hacia {nombre}.').format(nombre=(self.gps or {}).get("nombre", tr("el destino"))) if self.gps
+                       else tr("Piloto del GPS activado. Marca un destino en el GPS y el coche irá solo."), True)
         elif k == pygame.K_y:
+            self.piloto_en_pausa = False
             self.cfg["piloto_gps"] = not self.cfg["piloto_gps"]
             if not self.cfg["piloto_gps"]:
                 self.decir(tr("Piloto del GPS desactivado."), True)
@@ -676,10 +715,39 @@ class Conduccion:
         return bool(self.cfg["piloto_gps"]) or self.chofer_conduce()
 
     def piloto_completo(self):
-        """¿Conduce el coche solo? Con el piloto del GPS activado, en conducción asistida, en tierra y con un destino marcado."""
+        """¿Conduce el coche solo? Con el piloto del GPS activado, en conducción asistida, en tierra y con un destino marcado.
+        Tras llegar a un destino, si el GPS se pone solo con otro, el piloto espera parado a que se lo digas (issue 62)."""
         v = self.j.veh
         return bool(self.piloto_puesto() and self.gps and v and self.modo_asistido() and self.mundo.tipo != "mar"
-                    and not v.modelo.get("barco") and not v.modelo.get("vuela"))
+                    and not v.modelo.get("barco") and not v.modelo.get("vuela") and not getattr(self, "piloto_en_pausa", False))
+
+    def hace_falta_vuelta(self, v, ruta=None):
+        """¿Queda el siguiente punto de la ruta detrás del vehículo? La misma cuenta para la voz del GPS y para el piloto,
+        que es quien la hace cuando conduce (issue 62): más de 8 metros y más de 120 grados."""
+        ruta = (self.gps or {}).get("ruta") if ruta is None else ruta
+        if not ruta or v is None:
+            return False
+        px, py = ruta[0]
+        return math.hypot(px - v.x, py - v.y) > 8 and abs(M.norm180(M.rumbo_a(px - v.x, py - v.y) - v.rumbo)) > 120
+
+    def pausar_piloto(self, nombre):
+        """Has llegado y el GPS se pone solo con el destino siguiente (el de antes del desvío, el paso siguiente de una misión):
+        el piloto no arranca hacia allí sin preguntar. Se para, dice adónde iría y espera a la tecla del piloto."""
+        v = self.j.veh
+        if v is None or not self.piloto_puesto() or not self.modo_asistido() or v.modelo.get("vuela") or v.modelo.get("barco") or self.chofer_conduce():
+            return False
+        self.piloto_en_pausa = True
+        from . import teclado
+        self.decir(tr('El piloto se para aquí. El siguiente destino es {nombre}: {tecla} sigue con el piloto, o conduce tú.').format(
+            nombre=nombre, tecla=teclado.textos(self.cfg, tr("la Y"))))
+        return True
+
+    def _llegado_a(self, g):
+        """¿Está el vehículo en el destino g, o casi?"""
+        v = self.j.veh
+        if v is None or g is None or g.get("sigue") is not None:
+            return False
+        return math.hypot(g["dest"][0] - v.x, g["dest"][1] - v.y) <= max(16.0, float(g.get("radio") or 16)) * 1.5
 
     def _pilotar(self, v, dt, freno):
         """El piloto lleva los pedales: velocidad de ciudad, despacio al llegar y parado en rojo o con algo delante."""
@@ -712,9 +780,7 @@ class Conduccion:
         objetivo = min(objetivo, self._piloto_curva(v, freno))
         ruta = self.gps.get("ruta") or []
         if ruta and self.modo_asistido():                        # el destino ha quedado atrás (te has pasado, o el que persigues ha girado): media vuelta
-            px, py = ruta[0]
-            lejos = math.hypot(px - v.x, py - v.y)
-            if lejos > 8 and abs(M.norm180(M.rumbo_a(px - v.x, py - v.y) - v.rumbo)) > 120:
+            if self.hace_falta_vuelta(v, ruta):
                 if v.vel > 6:
                     v.vel = max(0.0, v.vel - freno * dt)
                     return
@@ -761,7 +827,7 @@ class Conduccion:
         Es el tope al conducir tú y el objetivo del piloto cuando va a toda velocidad."""
         from . import sistemas
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
-                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion")))
+                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion")) * self.factor_nitro(v))
 
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
@@ -774,8 +840,12 @@ class Conduccion:
         velocidad_anterior, rumbo_anterior = abs(v.vel), v.rumbo
         if mo.get("vuela") and self.vuelo_real():       # volar de verdad: despegue, altura, combustible y aterrizaje (vuelo.py)
             t = self.vuelo_controles(v, dt, t)
+        if self.salto_en_el_aire(v, dt):                # en el aire tras una rampa: sin mandos hasta caer (acrobacias.py)
+            return
         from . import sistemas                          # las mejoras del taller cambian cómo va el vehículo
         freno = mo["freno"] * (sistemas.factor_lluvia(v) if self.lluvia else 1.0) * sistemas.factor_frenada(v) * self.factor_averia_frenos(v)
+        if getattr(v, "arranque_hasta", None) is not None and self.t >= v.arranque_hasta:
+            self._arrancar_ya(v)                                 # el puente de un coche forzado ya está hecho (issue 61)
         apagado = bool(getattr(v, "motor_apagado", False))     # apagado con la llave: ni gasta ni anda (issue 48)
         con_motor = not apagado and self.gastar_combustible(v, dt)
         temerario = False                               # el piloto temerario se salta la frenada automática
@@ -812,6 +882,7 @@ class Conduccion:
                 self.t_frenazo = self.t
                 self.son("frenazo", vol=0.5)
             v.vel -= math.copysign(min(abs(v.vel), freno * 1.7 * dt), v.vel)
+        self.tuneo_paso(v, dt, t)                       # nitro, turbo, escape deportivo y detector (tuneo.py)
         v.vel = min(v.vel, self.velocidad_maxima(v))
         x0, y0 = v.x, v.y
         if self.modo_asistido():
@@ -827,6 +898,7 @@ class Conduccion:
         else:
             self._conducir_libre(v, dt, t)
             self._aviso_semaforo(v)
+        self.saltos_paso(v, x0, y0, dt)                 # las rampas escondidas (acrobacias.py)
         j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
         self.ganar_xp("conduccion", math.hypot(v.x - x0, v.y - y0) / 60.0)
         ruedas = not (mo.get("vuela") or mo.get("barco") or mo["motor"] == "motor_bici")
@@ -1197,7 +1269,7 @@ class Conduccion:
                 if v.sirena:
                     v.sirena.mover(v.x, v.y)
                 continue
-            if v.ia == "heli_policia":                           # el helicóptero de la policía: lo mueve calle.py
+            if v.ia in ("heli_policia", "lancha_policia"):       # el helicóptero de la policía lo mueve calle.py; las lanchas, persecucion.py
                 continue
             if v.ia == "servidor":                               # tráfico común: lo mueve el servidor
                 self.sv_trafico_paso(v, d, dt)

@@ -204,6 +204,9 @@ class Catalogo:
         if ref == "agua":
             from juego.extras import AGUAS
             return list(AGUAS)
+        if ref == "sitio_noche":
+            from .esquema_noches import SITIOS
+            return list(SITIOS)
         if ref == "habilidad":
             return [("conduccion", tr("Conducción")), ("punteria", tr("Puntería")), ("resistencia", tr("Resistencia")), ("pesca", tr("Pesca"))]
         if ref == "vendible":                                    # lo que una tienda puede vender además de comida
@@ -232,11 +235,17 @@ class Catalogo:
             return sorted(out.items(), key=lambda e: e[1].lower())
         tabla = {"modelo": ("vehiculos", b["vehiculos"]), "arma": ("armas", b["armas"]), "mision": ("misiones", b["misiones"]),
                  "tipo_enemigo": ("tipos_enemigo", b.get("tipos_enemigo", [])),
-                 "titulo_estudios": ("titulos", b.get("titulos", [])), "objeto": ("objetos", b.get("objetos", [])),
+                 "titulo_estudios": ("titulos", b.get("titulos", [])), "modelo_tren": ("trenes", b.get("trenes", [])), "objeto": ("objetos", b.get("objetos", [])),
                  "producto": ("productos", b.get("productos", [])), "pasillo": ("pasillos", b.get("pasillos", [])), "tipo_tienda": ("tipos_tienda", b.get("tipos_tienda", [])),
+                 "mostrador": ("mostradores", b.get("mostradores", [])),
                  "carta": ("cartas", b.get("cartas", [])), "suceso": ("sucesos", b.get("sucesos", [])),
+                 "diana": ("dianas", b.get("dianas", [])), "objeto_valor": ("objetos_valor", b.get("objetos_valor", [])),
                  "sustancia": ("sustancias", b["adultos"].get("sustancias", [])), "persona": ("personas", b["adultos"].get("personas", [])),
-                 "actividad": ("actividades", b["adultos"].get("actividades", [])), "regalo": ("regalos", b["adultos"].get("regalos", []))}
+                 "actividad": ("actividades", b["adultos"].get("actividades", [])), "regalo": ("regalos", b["adultos"].get("regalos", [])),
+                 "tipo_noche": ("tipos_noche", b.get("tipos_noche", [])), "articulo_intimo": ("articulos_intimos", b.get("articulos_intimos", [])),
+                 "fantasia": ("fantasias", b.get("fantasias", [])),
+                 "juego_ocio": ("juegos_ocio", b.get("juegos_ocio", [])), "presa_caza": ("presas_caza", b.get("presas_caza", [])),
+                 "licencia_ocio": ("licencias_ocio", b.get("licencias_ocio", []))}
         if ref in tabla:
             clave, lista = tabla[ref]
             campo = "titulo" if ref == "mision" else "nombre"

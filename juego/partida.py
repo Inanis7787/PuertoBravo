@@ -39,15 +39,22 @@ from .contratos import Contratos
 from .reacciones import Reacciones
 from .convivencia import Convivencia
 from .agente import Agente
+from .persecucion import Persecucion
+from .recompensas import Recompensas
 from .alquiler import Alquiler
 from . import desguace
 from .mochila import Mochila
 from .bolsa import Bolsa
 from .capo import Capo
+from .imperio import Imperio
 from .online import Online
 from .enlinea import EnLinea
 from .trabajos import Trabajos
 from .vida import Vida
+from .tuneo import Tuneo
+from .acrobacias import Acrobacias
+from .escuelas import Escuelas
+from .pecios import Pecios
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -91,7 +98,8 @@ def migrar(d):
 
 
 class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
-              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo):
+              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado,
+              Alquiler, Mochila, Bolsa, Capo, Imperio, Persecucion, Recompensas, Tuneo, Acrobacias, Escuelas, Pecios):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -197,6 +205,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.ultimo_veh = None           # el vehículo del que te acabas de bajar: no desaparece aunque te alejes
         self.mis_iniciar()               # tus vehículos: no desaparecen nunca (misvehiculos.py)
         self.calle_iniciar()             # patrullas, ambulancias, rendición y helicóptero (calle.py)
+        self.pol_iniciar()               # controles, pinchos, perros, unidades especiales y la radio de la policía (persecucion.py)
+        self.caza_iniciar()              # el trabajo de cazarrecompensas (recompensas.py)
         self.guerra_iniciar()            # la guerra de barrios en la calle, si el modo está encendido (guerra.py)
         self.reconquista_iniciar()       # las bandas vencidas intentan recuperar tus barrios (reconquista.py)
         self.agente_iniciar()            # el oficio de policía, si el modo está encendido (agente.py)
@@ -204,6 +214,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.honrado_iniciar()           # la vida y sus consecuencias: prestigio, antecedentes, carrera, empresa y banco (honrado.py)
         self.golpes_iniciar()            # los golpes preparados con tu banda (golpes.py)
         self.vuelo_iniciar()             # volar de verdad: secuestros, vuelos comerciales y hangares (vuelo.py)
+        self.tuneo_iniciar()             # nitro, turbo, escape, claxon, detector y compartimento oculto (tuneo.py)
+        self.acrobacias_iniciar()        # saltos con rampa y paracaídas (acrobacias.py)
+        self.escuelas_iniciar()          # retos de las escuelas de vuelo y de navegación (escuelas.py)
+        self.pecios_iniciar()            # buceo con propulsor y pecios (pecios.py)
         if guardado:
             self.cargar_dict(guardado)
         else:
@@ -779,12 +793,15 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.forzando = None
         self.gps = None
         self.guerra_retirada(callar=True)                       # una guerra de barrio no sigue desde otra localidad
+        por_mar = self.pol_por_mar(mapa_id)                     # huyendo por mar con el nivel más alto, la búsqueda sigue (persecucion.py)
         self._fin_persecucion()
         self.calle_cambio_mapa()
         self.reflejos.clear()
         self.mez.mapa_acustico = None
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
+        if por_mar:
+            self.pol_seguir_por_mar(por_mar)
         if v:
             v.x, v.y = x, y
             v.vel = 0.0
@@ -857,6 +874,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self._mayus_sola = False                             # ha habido otra tecla: la Mayúsculas era para una combinación
         j = self.j
         if self.transicion:
+            return
+        if self.caida and self.tecla_caida(ev):                  # en el aire, con el paracaídas (acrobacias.py)
             return
         if k == pygame.K_ESCAPE:
             mj.pausa(self)
@@ -1024,6 +1043,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
 
     def _fin_agua(self):
         self.nadando = self.buceando = False
+        self.propulsor_sonido(False)
         if self.agua_canal is not None:
             self.agua_canal.parar()
             self.agua_canal = None
@@ -1044,7 +1064,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.t_fondo = 5.0
             self.son("salpicadura", vol=0.6, tono=0.7)
             self.agua_canal = self.son("bajo_agua", bucle=True, vol=0.6, cat="ambiente")
-            self.decir(tr("Te sumerges. Aguantas la respiración una media hora de reloj de arena: unos treinta segundos. Con la X vuelves a subir."), True)
+            if self.j.equipo_buceo:                              # con el equipo de buceo con propulsor (pecios.py)
+                from . import pecios
+                self.decir(tr("Te sumerges con las botellas y el propulsor. Tienes aire para unos {s} segundos, y el sonar te lleva a los pecios. Con la X vuelves a subir.").format(s=pecios.AJ.entero("aire_segundos")), True)
+            else:
+                self.decir(tr("Te sumerges. Aguantas la respiración una media hora de reloj de arena: unos treinta segundos. Con la X vuelves a subir."), True)
 
     def nadar(self, dt):
         """Un fotograma en el agua sin barco. Devuelve True si ha cambiado el mapa (te has ahogado o has llegado a tierra)."""
@@ -1057,7 +1081,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         se_mueve = bool(dx or dy)
         if se_mueve:
             n = math.hypot(dx, dy)
-            vel = 1.1 if self.buceando else 1.7
+            from . import pecios
+            vel = (pecios.AJ("vel_propulsor") if self.con_propulsor() else 1.1) if self.buceando else 1.7
             nx, ny = j.x + dx / n * vel * dt, j.y + dy / n * vel * dt
             if self.mundo.transitable(nx, ny):
                 j.x, j.y = nx, ny
@@ -1068,9 +1093,17 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 self.t_brazada = 0.85
                 self.son("brazada", vol=0.3 if self.buceando else 0.7, tono=(0.6 if self.buceando else 1.0) * random.uniform(0.93, 1.07),
                          pan=-0.3 if int(self.t / 0.85) % 2 else 0.3)
-        self.aguante -= (1.1 if se_mueve else 0.35) * dt
+        self.propulsor_sonido(se_mueve)                          # el zumbido del propulsor, buceando con el equipo (pecios.py)
+        if self.con_propulsor():
+            from . import pecios
+            self.aguante -= (1.1 if se_mueve else 0.35) * dt * pecios.AJ("cansancio") / 100.0
+            self.aire -= dt * 100.0 / max(30.0, pecios.AJ("aire_segundos"))
+            self.pecios_paso(dt)
+        else:
+            self.aguante -= (1.1 if se_mueve else 0.35) * dt
         if self.buceando:
-            self.aire -= dt * 100.0 / 30.0
+            if not self.con_propulsor():
+                self.aire -= dt * 100.0 / 30.0
             self.t_fondo -= dt
             if self.t_fondo <= 0:                                # mirando el fondo, a veces aparece algo
                 self.t_fondo = 5.0
@@ -1231,7 +1264,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         elif k == pygame.K_h:
             self.son("grito", vol=0.5)
             self.sv_ruido("grito")
-            if self.dar_alto():                                  # de servicio como policía, la H da el alto
+            if self.dar_alto() or self.caza_alto():              # de servicio como policía, la H da el alto; y a quien buscas por una recompensa
                 return
             for p in self.personas:
                 if p.tipo == "civil" and not p.muerto and p.dist(j.x, j.y) < 15:
@@ -1408,6 +1441,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         antes = (self.gps or {}).get("anterior")
         if antes is None:
             return False
+        if self.piloto_completo() and self._llegado_a(self.gps):
+            self.pausar_piloto(antes["nombre"])                   # llegado al desvío: el piloto no se va solo a lo de antes (issue 62)
         self.gps = antes
         antes["clave"] = None
         self.t_gps = 0.0
@@ -1475,6 +1510,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             if base is not None and math.hypot(base["dest"][0] - x, base["dest"][1] - y) >= 3:      # si es el mismo sitio, no hay desvío que valga
                 g["anterior"] = base
                 g["sobre_auto"] = bool(base["auto"] or base.get("sobre_auto"))      # un desvío de lo que marca la misión o el trabajo
+        if auto and viejo is not None and self.piloto_completo() and self._llegado_a(viejo) and \
+                math.hypot(viejo["dest"][0] - x, viejo["dest"][1] - y) > 30:
+            self.pausar_piloto(nombre)                           # el paso siguiente de una misión o un trabajo: el piloto espera (issue 62)
+        elif not auto:
+            self.piloto_en_pausa = False                         # lo has marcado tú: el piloto va adonde le dices
         self.gps = g
         self.t_gps = 0.0
         self._recalcular_gps()
@@ -1648,8 +1688,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         clave = (int(p1[0]), int(p1[1]), len(ruta))
         total = d1 + sum(math.hypot(ruta[k + 1][0] - ruta[k][0], ruta[k + 1][1] - ruta[k][1]) for k in range(len(ruta) - 1))
         pre = ""
-        if v and abs(M.norm180(r1 - v.rumbo)) > 120 and d1 > 8:
-            pre = tr("Da media vuelta: frena y pulsa U. ")
+        if v and self.hace_falta_vuelta(v, g["ruta"]):          # la misma cuenta que usa el piloto (issue 62)
+            # si conduce el piloto, la media vuelta la da él y lo dice: nada de pedirte que frenes y pulses U
+            pre = "" if self.piloto_completo() else tr("Da media vuelta: frena y pulsa U. ")
         elif not relativo:
             pre = tr('Ve hacia el {cardinal}. ').format(cardinal=(M.cardinal(r1)))
         if ultimo:
@@ -1811,7 +1852,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.forzando = None
             self.decir(tr("Dejas de forzar la cerradura."))
         correr = self.corriendo_ahora()
-        vel = (1.3 if j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia")) if correr else 2.6) * self.mod_velocidad() * self.mod_necesidades()
+        vel = (1.3 if j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia")) if correr else 2.6) * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie()
         n = math.hypot(dx, dy)
         if self.cfg["movimiento"] == "brujula" and not solo:
             j.rumbo = M.rumbo_a(dx, dy)
@@ -1881,7 +1922,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         from . import menus_juego as mj
         j = self.j
         x, y = self.pos()
-        if self.agente_intro():                                  # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado
+        if self.agente_intro() or self.caza_intro():             # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado; o esposar a quien buscas por una recompensa (recompensas.py)
             return
         mar = self.mundo.tipo == "mar"
         if not j.veh or mar:
@@ -2070,7 +2111,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             transporte.paso(self, dt)                           # tranvías por las vías, y los trenes y aviones que se oyen de lejos
         j.stats["tiempo"] += dt
         self._tiempo(dt)
-        if j.veh:
+        if self.caida:
+            self.paso_caida(dt)                                 # en el aire, con el paracaídas (acrobacias.py)
+        elif j.veh:
             self.conducir(dt)
         elif self.mundo.tipo == "mar":
             if self.nadar(dt):
@@ -2083,6 +2126,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_chofer(dt)
         self.actualizar_personas(dt)
         self.actualizar_policia(dt)
+        self.actualizar_persecucion(dt)                          # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
         self.actualizar_combate(dt)
         if self.transicion:
             return
@@ -2097,10 +2141,15 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_atracos(dt)
         self.actualizar_golpe(dt)
         self.actualizar_vuelo(dt)
+        self.actualizar_tuneo(dt)
+        self.actualizar_acrobacias(dt)
+        self.actualizar_reto(dt)
         self.actualizar_reacciones(dt)
         self.actualizar_convivencia(dt)
         self.actualizar_agente(dt)
         self.actualizar_honrado(dt)
+        self.actualizar_imperio(dt)                              # el viaje del contrabando y los pedidos de exportación (imperio.py)
+        self.actualizar_caza(dt)
         self.t_poblar -= dt
         if self.t_poblar <= 0:
             self.t_poblar = 0.6
@@ -2132,6 +2181,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                     break
         alt = self.vuelo_alt()
         self.mez.altura = 0.0 if alt <= 0 else (35.0 if not self.vuelo_real() else min(110.0, 20.0 + alt * 0.15))
+        if self.caida:                                           # cayendo en paracaídas, la calle también se aleja con la altura
+            self.mez.altura = min(110.0, 20.0 + self.caida["alt"] * 0.15)
 
     def _tiempo(self, dt):
         minuto_antes = int(self.reloj)
@@ -2182,6 +2233,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.repartir_ingresos_negocios(total)
         self.cobrar_banco()
         self.ingresos_territorios()
+        from . import locales
+        locales.dia(self)                                        # los locales que has tomado: lo que dan y lo que trama su dueño de antes (issue 55)
         from . import sistemas
         sistemas.paga(self)
         sistemas.sucesos_territorio(self)
@@ -2193,6 +2246,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_alquiler()
         self.dia_seguro()
         self.dia_capo()                                          # tu gente, tus laboratorios, tus casas y el gestor (capo.py)
+        self.dia_imperio()                                       # el taller, el almacén y las discotecas (imperio.py)
         self.dia_pactos()
         self.dia_reconquista()
         self.dia_honrado()

@@ -89,6 +89,8 @@ ACCIONES = {
     "quitar_gps": (tr("cancelar el GPS"), K.K_g, S, False),
     "walkman": (tr("reproductor con auriculares: encender y emisora siguiente"), K.K_r, S, False),
     "rendirse": (tr("rendirte ante la policía: levantar las manos"), K.K_h, S, False),
+    "nitro": (tr("nitro: un empujón corto, si tu vehículo lo lleva"), K.K_s, 0, False),
+    "paracaidas": (tr("paracaídas: saltar del aparato en vuelo o abrirlo en caída libre"), K.K_s, S, False),
     "menu_acciones": (tr("menú de acciones: todo lo que no tiene botón propio, como dar el alto, gritar, atracar, cubrirte, el tiempo lento, los canales de rol o tu perro"), None, 0, False),
 }
 # El botón que, mantenido, convierte a los demás en una segunda función: Vista en Xbox, Crear o Share en PlayStation.
@@ -118,26 +120,31 @@ PALANCAS_AYUDA = {
     "pie": [tr("Palanca izquierda: caminar; empujada a fondo, correr"), tr("Palanca derecha: escáner direccional, dice qué hay hacia donde la muevas")],
     "coche": [tr("Palanca izquierda a los lados: intermitente en conducción asistida, o volante en conducción libre, en barcos y en helicópteros"),
               tr("Palanca derecha a los lados: cambiar de carril para adelantar. Pilotando un helicóptero o una avioneta, a la derecha sube y a la izquierda baja"), tr("Palanca derecha arriba: emisora siguiente"),
-              tr("Palanca derecha abajo: pescar en el mar, o sirena en vehículos de emergencias")],
+              tr("Palanca derecha abajo: pescar en el mar, o sirena en vehículos de emergencias"),
+              tr("Palanca izquierda arriba, de un toque: el nitro, si tu vehículo lo lleva")],
     "menu": [tr("En los menús: cruceta o palanca izquierda para moverte"), tr("A o Equis para elegir"), tr("B o Círculo para volver"),
              tr("Y o Triángulo para la ayuda de la opción"), tr("X o Cuadrado para repetir"), tr("LB y RB, o L1 y R1, para repasar los mensajes anteriores"),
              tr("En la lista de lugares, el botón Vista, Crear o Share cambia el orden: alfabético, o de más cerca a más lejos"),
              tr("En la pantalla de espera de un servidor: A o Equis repite cómo va, B o Círculo deja de esperar, e Y o Triángulo lo explica"),
              tr("En una travesía en vuelo: cruceta arriba y abajo, altitud; cruceta izquierda y derecha, rumbo; X o Cuadrado, piloto automático; A o Equis, cómo va el vuelo; Y o Triángulo, acelerar; "
              "LB o L1, repetir a la torre; RB o R1, o B o Círculo, el menú de vuelo; y el botón Vista, Crear o Share, la ayuda"),
+             tr("En la cabina de un tren o de un tranvía: gatillo derecho o cruceta arriba, más tracción; gatillo izquierdo o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
+             "X o Cuadrado, la bocina; Y o Triángulo, las puertas; RB o R1, la megafonía; LB o L1, el puesto de mando; A o Equis, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
+             "pulsar la palanca derecha, el horario; B o Círculo, el menú de la cabina; y el botón Vista, Crear o Share, la ayuda"),
              tr("Recorriendo una tienda de comida por dentro: X o Cuadrado dice lo que llevas en la cesta. En cada pasillo, A o Equis, o cruceta derecha, echa el producto a la cesta, y cruceta izquierda lo devuelve"),
+             tr("Trabajando detrás del mostrador: X o Cuadrado dice qué pide el cliente, qué llevas y las tareas pendientes. En cada sección, A o Equis, o cruceta derecha, coge un artículo, y cruceta izquierda lo devuelve"),
              tr("Para escribir un texto con el mando: cruceta arriba y abajo recorren las letras, cruceta derecha escribe la letra elegida y cruceta izquierda borra la última. "
              "LB o L1 pone un espacio. RB o R1 cambia entre minúsculas, mayúsculas, números y signos. X o Cuadrado pasa por las frases o los nombres propuestos, si los hay. "
              "Y o Triángulo lee lo escrito. A o Equis acepta y B o Círculo cancela")],
 }
 # Lo que hacen las palancas, dicho como teclas: esas teclas ya tienen su forma de hacerse con el mando.
 PALANCAS = {"pie": {K.K_UP, K.K_DOWN, K.K_LEFT, K.K_RIGHT, K.K_LSHIFT, K.K_w, K.K_a, K.K_s, K.K_d},
-            "coche": {K.K_LEFT, K.K_RIGHT, K.K_a, K.K_d, K.K_p, K.K_r}}
+            "coche": {K.K_LEFT, K.K_RIGHT, K.K_a, K.K_d, K.K_p, K.K_r, K.K_s}}
 C = pygame.KMOD_CTRL
 # El menú de acciones: lo que el mando no tiene en un botón. Se abre con el botón de combinar y el gatillo derecho.
 # (frase, tecla, modificador, dónde vale: pie, coche o ambos, condición, explicación, se queda abierto)
 MENU_ACCIONES = [
-    (tr("Dar el alto a los sospechosos"), K.K_h, 0, "pie", "policia", tr("De servicio como policía, das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
+    (tr("Dar el alto a los sospechosos"), K.K_h, 0, "pie", "policia", tr("De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
     (tr("Gritar para espantar a los peatones"), K.K_h, 0, "pie", "sin_placa", tr("Un grito: los peatones de alrededor se apartan."), False),
     (tr("Hablar en personaje, para quien está cerca"), K.K_F10, S, "ambos", "servidor", tr("En un servidor con canales de rol: lo que dice tu personaje. Lo oye solo quien está cerca."), False),
     (tr("Describir lo que hace tu personaje"), K.K_F10, C, "ambos", "servidor", tr("En un servidor con canales de rol: cuentas una acción, y los que están cerca oyen tu nombre y lo que haces."), False),
@@ -157,6 +164,8 @@ MENU_ACCIONES = [
     (tr("Cómo conduce el piloto del GPS: normal, con prisa, con mucha prisa o temerario"), K.K_y, S, "coche", None,
      tr("Cada pulsación pasa al estilo siguiente. Con prisa corre más y para en rojo; con mucha prisa va a toda velocidad y no para en los semáforos; temerario, además, no frena por el que va delante."), False),
     (tr("Arrancar o apagar el motor"), K.K_e, S, "coche", None, tr("Con el vehículo parado, lo apaga: no gasta combustible ni se oye, para esperar en silencio u oír la radio aparcado. Otra vez, lo arranca."), False),
+    (tr("Paracaídas: saltar del aparato o abrirlo"), K.K_s, S, "ambos", "paracaidas",
+     tr("Volando a buena altura en un helicóptero o una avioneta, saltas: hay que pulsarlo dos veces, porque el aparato se pierde. En caída libre, abre el paracaídas; también lo abre el botón de interactuar."), False),
     (tr("Estado del vehículo"), K.K_w, S, "coche", None, tr("Cómo está el vehículo en el que vas: su estado, sus mejoras, el combustible y las averías."), False),
     (tr("Pescar en el mar, o sirena en vehículos de emergencias"), K.K_p, 0, "ambos", "mar_o_sirena", tr("Cuando oigas que pican, tira del sedal con el botón de atacar o el de interactuar."), False),
     (tr("Objetivo de la misión o del trabajo"), K.K_o, 0, "ambos", None, tr("Dice primero dónde está y hacia dónde va. Si el objetivo se mueve o corre el tiempo, dos pulsaciones seguidas leen la explicación entera."), False),
@@ -189,6 +198,8 @@ SIN_BOTON = {
     "Frenada automática": tr("no es una tecla: es una ayuda de la conducción asistida"),
     "Helicóptero": tr("no es una tecla: explica cómo se pilota. La altura va en la palanca derecha, a los lados, y la travesía tiene sus propios botones"),
     "En el mar": tr("no es una tecla: explica cómo se llevan los barcos"),
+    "Rampas": tr("no es una tecla: explica cómo se hacen los saltos con rampa, que se hacen acelerando"),
+    "En caída libre": tr("no es una tecla: explica el paracaídas, que se abre con el botón de interactuar y se dirige con la palanca izquierda"),
 }
 # Teclas de la ayuda general que solo valen a pie, con el porqué: no hace falta que estén en el mando al volante.
 SOLO_A_PIE = {"Mayúsculas F": tr("al volante esa tecla te baja del vehículo; sacar a otro jugador del suyo se hace a pie")}
@@ -200,7 +211,7 @@ def _condicion(p, cual):
     """¿Tiene sentido ofrecer ahora esa acción del menú de acciones?"""
     j = p.j
     if cual == "policia":
-        return bool(p.de_servicio())
+        return bool(p.de_servicio()) or bool(getattr(p, "caza_obj", None))      # de servicio, o con quien buscas por una recompensa a la vista
     if cual == "sin_placa":
         return not p.de_servicio()
     if cual == "servidor":
@@ -213,6 +224,8 @@ def _condicion(p, cual):
         return bool(j.perro)
     if cual == "libre":
         return not p.modo_asistido()
+    if cual == "paracaidas":
+        return bool(getattr(p, "caida", None)) or (bool(j.veh and j.veh.modelo.get("vuela")) and j.paracaidas > 0)
     if cual == "mar_o_sirena":
         return p.mundo.tipo == "mar" or bool(j.veh and j.veh.modelo.get("sirena"))
     return True
@@ -338,7 +351,8 @@ class Mando:
         """Cómo se dice, en una pantalla del juego, la tecla que hace algo: su nombre o, jugando con mando, el botón
         que hace lo mismo allí, con el nombre de ese mando («el botón X», «el botón Cuadrado»)."""
         if self.habla_botones():
-            b = next((b for b in ORDEN_BOTONES if (tabla or PANTALLA).get(b) == key), None)
+            tabla = tabla or (getattr(self.app.pila[-1], "botones_mando", None) if self.app.pila else None) or PANTALLA
+            b = next((b for b in ORDEN_BOTONES if tabla.get(b) == key), None)
             if b is not None:
                 return _frase_boton(self.tipo, b)
         return tecla
@@ -469,7 +483,7 @@ class Mando:
                 self._tecla(k)
             return
         if ctx == "pantalla":
-            k = PANTALLA.get(b)
+            k = (getattr(self.app.pila[-1], "botones_mando", None) or PANTALLA).get(b)          # una pantalla puede traer sus propios botones, como la cabina del tren
             if k:
                 self._tecla(k)
             return
@@ -576,6 +590,13 @@ class Mando:
                 quiero.add(K.K_d)
             if abs(ry) > abs(rx):
                 n = self._toque("vry", ry, K.K_p, K.K_r)
+            # palanca izquierda arriba, de un toque: el nitro (issue 58)
+            est = self.flick.get("nitro", 0)
+            nuevo = 1 if ly >= 0.8 and ly > abs(lx) else 0 if ly < 0.3 else est
+            if nuevo != est:
+                self.flick["nitro"] = nuevo
+                if nuevo:
+                    self._tecla(K.K_s)
         # botones que se mantienen (acelerar, frenar, disparar...)
         if ctx in ("pie", "coche"):
             for b in self.pulsados:

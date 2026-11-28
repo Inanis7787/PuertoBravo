@@ -43,7 +43,7 @@ def test_no_se_apaga_en_marcha_ni_en_la_bici(robot):
     assert not getattr(b, "motor_apagado", False) and "No tiene motor" in robot.dicho()
 
 
-def test_sin_combustible_no_arranca_y_al_subir_otra_vez_arranca_solo(robot):
+def test_sin_combustible_no_arranca_y_el_que_dejaste_apagado_sigue_apagado(robot):
     p, j, v = _en_coche(robot)
     p.cfg["combustible"] = True
     robot.tecla(pygame.K_e, pygame.KMOD_SHIFT)
@@ -54,6 +54,8 @@ def test_sin_combustible_no_arranca_y_al_subir_otra_vez_arranca_solo(robot):
     v.litros = 20.0
     p.salir_vehiculo(forzado=True)
     p._subir(v, False, callar=True)
+    assert v.motor_apagado and v.canal is None                 # lo dejaste apagado: sigue apagado al volver (issue 61)
+    robot.tecla(pygame.K_e, pygame.KMOD_SHIFT)
     assert not v.motor_apagado and v.canal is not None
 
 

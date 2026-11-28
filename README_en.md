@@ -497,7 +497,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [Daoductrung](https://github.com/Daoductrung): the Vietnamese translation of the game, all of its documentation and the Marisma Negra mod, and the fix so that the mod card and the workshop upgrades are in the game's language.
 - [leoguimaoficial](https://github.com/leoguimaoficial): the complete Brazilian Portuguese translation and its corrections.
 - [dimasya34](https://github.com/dimasya34): the Russian translation of the game, its README and its corrections, the fix for the update installer, which could not run with the game in Russian, and the controller names in Russian.
-- [MichalBrajer123](https://github.com/MichalBrajer123): the Polish translation of the game, its guides and the Marisma Negra mod, with the scene voices in Polish, and the suggestion to start and switch off the vehicle's engine.
+- [MichalBrajer123](https://github.com/MichalBrajer123): the Polish translation of the game, its guides and the Marisma Negra mod, with the scene voices in Polish, and the suggestions to start and switch off the vehicle's engine and to get in with it off; nights with a partner with fantasies, moods and tastes, driving the train and the tram, working as a shop assistant and running your own places, smarter police chases with their radio, more free-time activities, more for vehicles (nitro, tuning, jumps, parachute and challenges) and criminal businesses with their stock market; and the report that the GPS pilot drove off on its own to a new destination.
 - [Inanis7787](https://github.com/Inanis7787): the private scenes with direct language of the adult content, the stories of each person in your social life, interactive dates, phone invitations and calls, and swapping numbers with people in the street.
 
 ### Bug reports and suggestions
@@ -512,7 +512,7 @@ Thanks to everyone who has helped make Puerto Bravo better through GitHub. Whene
 - [UnDuende](https://github.com/UnDuende): the community's Spanish Telegram group.
 - [ebram212131](https://github.com/ebram212131): the request for the game to run on Linux and Mac as well.
 - [matheus-raeski](https://github.com/matheus-raeski): the RP Brasil player server, a roleplay server in Portuguese.
-- [SeanTerry01](https://github.com/SeanTerry01): the report that the Marisma Negra card was in Spanish with the game in English, and the suggestion to translate the game's name.
+- [SeanTerry01](https://github.com/SeanTerry01): the report that the Marisma Negra card was in Spanish with the game in English, the suggestion to translate the game's name and the one to know what each version of a component brings.
 - [Selak998](https://github.com/Selak998): the suggestion of vehicle specifications, to compare them before buying.
 
 ---

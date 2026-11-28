@@ -208,7 +208,8 @@ def encargos_para_servidor(datos):
         if proveedor:
             out["asalto_proveedor"] = int(proveedor["maximo"])
         from .extras2 import MODELOS_ENCARGO
-        valores = [int(v.get("valor", 0) or 0) for v in datos.get("vehiculos") or [] if v.get("id") in MODELOS_ENCARGO]
+        modelos = next((x.get("modelos_encargo") for x in datos.get("desguace") or [] if isinstance(x, dict) and x.get("modelos_encargo")), None) or MODELOS_ENCARGO
+        valores = [int(v.get("valor", 0) or 0) for v in datos.get("vehiculos") or [] if v.get("id") in modelos]
         if valores:
             out["encargo_coche"] = int(max(valores) * 1.5) + 350
     except (KeyError, TypeError, ValueError, AttributeError):

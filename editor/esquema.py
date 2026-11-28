@@ -67,6 +67,8 @@ ESQUEMAS = {
         c("autor", tr("Autor")),
         c("version", tr("Versión"), defecto="1.0"),
         c("descripcion", tr("Descripción"), "largo", tr("Qué añade o cambia este mod.")),
+        c("novedades", tr("Novedades de esta versión"), "largo", tr("Qué trae esta versión del mod respecto a la anterior. Si el mod se publica como componente, "
+                                                                 "el juego lo dice antes de instalarlo y en Opciones, Actualizaciones, Novedades de los componentes. Vacío: no se dice nada propio.")),
     ]},
     "lugar": {"titulo": tr("Lugar"), "resumen": lambda d: f"{d.get('nombre', '?')} ({d.get('tipo', '?')}, {d.get('mapa', 'puerto_bravo')})", "campos": [
         c("id", tr("Identificador"), req=True, ayuda=tr("Nombre interno, único, sin espacios ni tildes. Si coincide con un lugar del juego, lo sustituye.")),
@@ -567,6 +569,9 @@ ESQUEMAS = {
           tr("Un vehículo muy dañado tose y a veces no arranca. Con cero, arranca siempre."), minimo=0, maximo=100, defecto=15, grupo=tr("Motor")),
         c("motor_fallo_pct", tr("Probabilidad de que no arranque, en por ciento"), "entero",
           tr("Cada intento con el vehículo por debajo del estado de arriba falla con esta probabilidad."), minimo=0, maximo=100, defecto=50, grupo=tr("Motor")),
+        c("motor_puente_segundos", tr("Segundos que cuesta arrancar un coche forzado, haciéndole el puente"), "decimal",
+          tr("Con la opción Arrancar el motor al subir quitada, un coche cuya cerradura has forzado no tiene llave: al arrancarlo con Mayúsculas E tarda estos segundos. Con cero, arranca al momento."),
+          minimo=0, maximo=30, defecto=3.0, grupo=tr("Motor")),
         c("seguro_cuota", tr("Cuota diaria del seguro por cada vehículo en la calle, en euros"), "entero",
           tr("El seguro de los vehículos se contrata en el móvil, en Mis vehículos. Cada medianoche cobra esto por cada vehículo de tierra del jugador que esté en la calle; "
           "los del garaje no pagan. Con cero, el seguro sale gratis."), minimo=0, maximo=5000, defecto=12, grupo=tr("Seguro")),
@@ -1541,6 +1546,20 @@ from . import esquema_golpes       # noqa: E402  (los golpes preparados con la b
 esquema_golpes.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_vuelo        # noqa: E402  (volar de verdad: números y frases, aeronaves, mapa del aire y el precio del hangar de un campo)
 esquema_vuelo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_noches       # noqa: E402  (las noches con alguien: tipos, tienda íntima, fantasías, ambientes y gustos de cada persona)
+esquema_noches.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_imperio      # noqa: E402  (los negocios del crimen y lo que añaden a la bolsa, al desguace y a los lugares)
+esquema_imperio.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_policia      # noqa: E402  (persecuciones más listas y cazarrecompensas, issue 56: sus formularios y la gente buscada)
+esquema_policia.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_tren         # noqa: E402  (conducir el tren y el tranvía: números y frases, modelos, líneas y sucesos)
+esquema_tren.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_ocio         # noqa: E402  (el tiempo libre: juegos, rivales, golf, póquer, caballos, caza, licencias y carreras deportivas)
+esquema_ocio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+from . import esquema_vehiculos    # noqa: E402  (más para los vehículos, issue 58: tuneo, claxones, rampas, paracaídas, retos, buceo y pecios)
+esquema_vehiculos.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_locales      # noqa: E402  (trabajar detrás del mostrador y los locales que tomas, issue 55)
+esquema_locales.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

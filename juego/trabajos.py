@@ -232,6 +232,7 @@ class Trabajos:
         if not t["def"].get("xy"):
             i, jj = int(round(x / M.B)), int(round(y / M.B))
             nombre += tr(', cruce de {v} con {v2}').format(v=(self.mundo.calles[jj]), v2=(self.mundo.avenidas[i]))
+        nombre += self.carrera_altura_txt(t)                    # en una carrera aérea, la altura del punto (escuelas.py)
         t["texto"] = tr('Carrera {nombre}: {nombre2}.').format(nombre=(t['def']['nombre']), nombre2=(nombre))
         self.fijar_gps(x, y, nombre, auto=True, radio=14)
 
@@ -395,7 +396,7 @@ class Trabajos:
                 self.terminar_trabajo(tr("Te has bajado del vehículo: carrera abandonada."))
                 return
             px, py = t["puntos"][t["idx"]]
-            if math.hypot(px - x, py - y) <= (25 if t["def"].get("xy") else 14):
+            if math.hypot(px - x, py - y) <= (25 if t["def"].get("xy") else 14) and self.carrera_altura_ok(t):      # en una carrera aérea, a su altura (escuelas.py)
                 t["idx"] += 1
                 self.son("llegada", cat="interfaz")
                 if t["idx"] >= len(t["puntos"]):

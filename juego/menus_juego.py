@@ -516,6 +516,13 @@ def ayuda_teclas(app, contexto):
             if k is not None and teclado.tecla_de(app.cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(app.cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
             ops.append(Opcion(f"{titulos[g]}. {tecla}: {que}.", ayuda=tr("Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclado: cambiar las teclas.")))
+    if contexto == "todo":                                   # la cabina del tren y del tranvía tiene sus propias teclas
+        ops += [Opcion(tr("En la cabina de un tren o de un tranvía. {tecla}: {que}.").format(tecla=tecla, que=que), ayuda=tr("Solo informa. Estas teclas valen dentro de la cabina y no se cambian."))
+                for tecla, que in ayuda.TECLAS_CABINA]
+    if contexto == "todo":                                       # los juegos del tiempo libre (1.8.0): dentro de cada uno, F1 las dice
+        for g, lista in ayuda.TECLAS_OCIO.items():
+            for tecla, que in lista:
+                ops.append(Opcion(f"{ayuda.TITULOS_OCIO.get(g, g)}. {tecla}: {que}.", ayuda=tr("Dentro de cada juego del tiempo libre, F1 dice sus teclas. Con el mando, la cruceta son las flechas, A o Equis es Intro y B o Círculo, Escape.")))
     md = app.mando
     if md.conectado or contexto == "todo":
         lineas = [Opcion(t, ayuda=tr("Lo que hace este botón del mando. Los botones se reasignan en Opciones, Mando.")) for t in md.lineas_ayuda({"pie": ("pie", "menu"), "coche": ("coche", "menu"), "todo": ("pie", "coche", "menu")}[contexto])]
@@ -887,6 +894,7 @@ def opciones(app):
             si_no("correr_alternar", tr("Correr con una pulsación, sin mantener la tecla"),
                   tr("Con sí, una pulsación de Mayúsculas te pone a correr y otra te devuelve al paso, sin tener que mantenerla. Con no, corres mientras la mantienes pulsada.")),
             si_no("frenada_auto", tr("Frenada automática ante el tráfico"), tr("En conducción asistida, el coche frena solo para no chocar con el vehículo de delante. Mantén A para adelantarlo.")),
+            si_no("motor_al_subir", tr("Arrancar el motor al subir"), tr("Con sí, como viene, el motor arranca solo al subir. Con no, subes con el motor apagado y lo arrancas tú con Mayúsculas E; un coche forzado, sin llave, tarda un momento en arrancar porque hay que hacerle el puente. Un vehículo que dejaste apagado sigue apagado al volver, con sí o con no, y uno que le quitas a su conductor sigue en marcha.")),
             si_no("viajes_trayecto", tr("Viajes en taxi y en autobús con trayecto"),
                   tr("Con sí, al coger un taxi o un autobús se oye el viaje durante un rato: el motor, la calzada y la radio. Dura entre doce segundos y un minuto según la distancia, y con Intro llegas ya. Con no, llegas al momento.")),
             si_no("vuelo_real", tr("Vuelo real: altura, y travesías de verdad entre localidades"),
@@ -1014,6 +1022,23 @@ def opciones(app):
                   "Te pierde si te pegas a una fachada unos segundos o entras en un edificio, y no te reconoce si cambias de vehículo sin que te vea. Se le puede derribar con un rifle o un explosivo, "
                   "pero entonces la policía tarda el doble en olvidarte y el helicóptero se paga al ser detenido. Hace el nivel 5 bastante más difícil: por eso viene apagado. "
                   "En un servidor con policía común no sale.")),
+            si_no("controles_pinchos", tr("Controles de carretera y bandas de pinchos"),
+                  tr("Con sí, que es lo de serie, cuando te buscan mucho y vas en un vehículo la policía se adelanta mirando hacia dónde vas: corta la calle por delante con patrullas cruzadas, "
+                  "y lo avisa el juego con los metros y el nombre de la calle; el control suena desde donde está. Puedes desviarte antes de llegar o romperlo a toda velocidad, "
+                  "pero te hace daño y sube la búsqueda. Otras veces una patrulla tira una banda de pinchos en tu carril: cámbiate de carril o gira; si la pisas, revienta una rueda, "
+                  "el coche frena peor y no pasa de media velocidad. Los neumáticos reforzados del taller aguantan mejor. Con no, nada de esto. En un servidor con policía común no sale.")),
+            si_no("perros_policia", tr("Perros policía"),
+                  tr("Con sí, que es lo de serie, si vas a pie y te buscan mucho, la policía suelta un perro: se le oye ladrar y acercarse. Si te alcanza te muerde, vas más despacio un rato "
+                  "y a veces te tira al suelo. Se le despista subiendo a un vehículo, entrando en un edificio, metiéndote en el agua o corriendo lejos hasta que se cansa; "
+                  "si llevas pienso, a veces se para a comérselo. Herirle es delito. En un servidor con policía común no sale.")),
+            si_no("unidades_especiales", tr("Unidades especiales con el nivel de búsqueda más alto"),
+                  tr("Con sí, que es lo de serie, al nivel más alto llegan furgones blindados con agentes muy armados, en el mar te persiguen lanchas de la policía, "
+                  "y la policía corta con controles las carreteras que salen de la localidad: para salir hay que romperlos o despistarlos antes. Con no, el nivel más alto es como antes. "
+                  "En un servidor con policía común no sale.")),
+            si_no("radio_policia", tr("Radio de la policía, con un escáner o en una patrulla robada"),
+                  tr("Con sí, que es lo de serie, si llevas un escáner de frecuencias, que se compra en algunas tiendas y bazares, o vas en un coche de la policía robado, cuando te buscan oyes la radio de la policía: "
+                  "un chasquido de la emisora y el lector dice lo que hablan. Describen tu vehículo y su color o tu ropa, hacia dónde vas y por qué calle, y avisan de los controles, los pinchos, los refuerzos "
+                  "y de cuando te pierden. Sirve para saber dónde te buscan. Funciona también en un servidor en línea, salvo lo que lleva allí el servidor.")),
             si_no("guerra_calle", tr("Modo: guerra de barrios en la calle"),
                   tr("Con no, que es lo de siempre, los barrios se conquistan y se defienden desde el móvil, en Territorios. Con sí, cada barrio de las ciudades es de una banda y los suyos andan por sus calles. "
                   "Un barrio se conquista yendo allí: al tumbar a dos de los suyos, o plantándoles cara desde el móvil cuando ya estás dentro, la banda viene a por ti en tres oleadas. Tu propia banda acude a ayudarte. "
@@ -1203,11 +1228,13 @@ GRUPOS = [(tr("Todos los lugares"), None), (tr("Mis casas y negocios"), "propio"
           (tr("Tiendas y comida"), ("tienda", "comida", "pizzeria", "farmacia", "bar")), (tr("Armerías"), ("armeria",)),
           (tr("Talleres y desguace"), ("taller", "desguace")), (tr("Casas y negocios en venta"), "venta"),
           (tr("Servicios: hospital, comisaría y taxi"), ("hospital", "comisaria", "taxi", "periodico")),
-          (tr("Ocio: casino y carreras"), ("casino", "carrera")), (tr("Monumentos y sitios de interés"), ("monumento",))]
+          (tr("Ocio: casino y carreras"), ("casino", "carrera")), (tr("Tiempo libre: bolera, deporte, apuestas y caza"), ("bolera", "club_deportivo", "apuestas", "coto")),
+          (tr("Monumentos y sitios de interés"), ("monumento",))]
 
 
 GRUPOS += [(tr("Viajes: carreteras, autobuses y embarcaderos"), ("salida", "estacion", "embarcadero", "muelle", "nautica")),
-           (tr("Bancos, gimnasios, cines y otros servicios"), ("banco", "gimnasio", "cine", "hotel", "ropa", "loteria", "empenos", "concesionario", "pescaderia", "taberna", "pesca"))]
+           (tr("Bancos, gimnasios, cines y otros servicios"), ("banco", "gimnasio", "cine", "hotel", "ropa", "loteria", "empenos", "concesionario", "pescaderia", "taberna", "pesca")),
+           (tr("Negocios del crimen: nave, almacén y taller"), ("exportacion", "contrabando", "taller_armas"))]
 
 
 def _salida_txt(app):
@@ -1426,9 +1453,13 @@ def movil(p):
                 g = j.garajes.get(pid, [])
                 ops.append(Opcion(tr('{nombre_lugar}: casa, {len} de {get} vehículos en el garaje').format(nombre_lugar=(p.nombre_lugar(l)), len=(len(g)), get=(l.get('garaje', 0))),
                                   ayuda=tr("Una casa tuya y cuántos vehículos tienes en su garaje. Allí puedes guardar la partida, descansar y meter o sacar vehículos.")))
+        for t in __import__("juego.locales", fromlist=["x"]).propiedades_txt(p):          # los locales que has tomado (issue 55)
+            ops.append(Opcion(t, ayuda=tr("Un local que has tomado sin comprarlo. Para llevarlo, ve a él.")))
         for b in j.barcos:
             e = p.lug(b.get("en"))
             ops.append(Opcion(tr('Barco {get}, amarrado en {v}').format(get=(b.get('nombre', b['modelo'])), v=(p.nombre_lugar(e) if e else tr('puerto'))), ayuda=tr("Uno de tus barcos y el sitio donde está amarrado.")))
+        for t in p.imperio_resumen():                            # los negocios del crimen (imperio.py)
+            ops.append(Opcion(t, ayuda=tr("Un negocio del crimen tuyo y cómo va. Para gestionarlo, ve allí.")))
         ops.append(Opcion(tr('Cuenta del banco: {banco} euros').format(banco=(j.banco)), ayuda=tr("El dinero que tienes en el banco, aparte del que llevas encima. Se ingresa y se saca en los bancos.")))
         if p.negocios_tuyos():
             ops.insert(0, Opcion(lambda: tr('Cómo cobras tus negocios: {cobro_txt}').format(cobro_txt=(p.cobro_txt())), p.cambiar_cobro,
@@ -1579,6 +1610,9 @@ def movil(p):
                   Opcion(tr("Inventario"), inventario, ayuda=tr("Tus armas con su munición, los botiquines, las ganzúas, el blindaje y la mochila.")),
                   Opcion(tr("Propiedades"), propiedades, ayuda=tr("Tus casas, tus negocios con lo que dan al día, tus barcos y lo que tienes en el banco.")),
                   Opcion(tr("Barrios"), barrios, ayuda=tr("Todos los barrios y localidades del juego, con cómo es cada uno y cuáles te faltan por visitar.")),
+                  Opcion(tr("Acrobacias, medallas y buceo"), lambda: menu_acrobacias(p),
+                         ayuda=tr("Los saltos con rampa que llevas hechos y los que te faltan, con una pista de dónde están; tus medallas de las escuelas, tus marcas con el paracaídas, "
+                               "las carreras aéreas y lo que has sacado de los pecios.")),
                   Opcion(tr("Estadísticas"), estadisticas, ayuda=tr("Las cifras de tu partida: misiones, dinero, tiempo jugado, lugares visitados, distancias y más."))]
         return lista
     def ops_y_llamada():
@@ -1667,7 +1701,8 @@ def lugar(p, l):
     from .combustible import tiene_surtidor
     if en_coche and tiene_surtidor(l) and p.gasta(j.veh):
         pass                                                     # en una gasolinera se reposta sin bajarse
-    elif en_coche and l.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren"):
+    elif en_coche and l.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren",
+                                     "exportacion", "escondite"):
         app.decir(tr('{nombre}. Bájate del vehículo con F para entrar.').format(nombre=(l.nombre)), True)
         return
     if en_coche and abs(j.veh.vel) > 3:
@@ -1692,17 +1727,26 @@ def lugar(p, l):
     if l.tipo in ("empleo", "academia", "ong"):
         from . import menus_vida as mv
         f = {"empleo": mv.empleo, "academia": mv.academia, "ong": mv.ong}[l.tipo]
+    if l.tipo in ("exportacion", "contrabando", "taller_armas", "escondite"):          # los negocios del crimen (imperio.py)
+        from . import menus_imperio as mi
+        f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
+    from . import acrobacias
+    if f is None and not en_coche and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
+        f = acrobacias.menu_edificio
     if f is None and p.vida_realista() and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
         return
     if f is None:
+        from . import ocio
+        if not en_coche and ocio.menu_lugar(p, l):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
+            return
         app.decir(f"{l.nombre}. {l.desc}", True)
         return
     if p.acompanante and l.tipo == "casa":                   # llegar juntos a casa: antes de que te reciba nadie (issue 29)
         from . import sistemas
         sistemas.visita_con_acompanante(p, l)
-    if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto"):
+    if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
         p.entrar_interior(l)
     f(p, l)
     if app.pila and app.pila[-1] is p:
@@ -1716,6 +1760,12 @@ def lugar(p, l):
                                          Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True), ayuda=tr("Gratis. Quita la sed, con la vida realista.")))
         from . import menus_capo
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)
+        from . import menus_imperio
+        menus_imperio.opciones_lugar(p, l, app.pila[-1])         # sabotear los camiones o el local de una empresa de la bolsa (imperio.py)
+        if f is not acrobacias.menu_edificio:
+            acrobacias.con_salto(p, l, app.pila[-1], Opcion)     # desde lo alto de un hotel, por ejemplo, se salta en paracaídas
+        from . import locales
+        locales.opciones_lugar(p, l, app.pila[-1])               # trabajar de dependiente, y tomar un local o llevarlo (issue 55)
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
     menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
@@ -1726,6 +1776,46 @@ def lugar(p, l):
     if l.tipo in ("bar", "taberna") and menu_local is not None and app.pila[-1] is menu_local:
         from . import sistemas
         sistemas.con_cartas(p, menu_local, Menu, Opcion)
+    if menu_local is not None and app.pila[-1] is menu_local:
+        from . import ocio
+        ocio.con_ocio(p, l, menu_local)                          # billar, dardos, pulsos, póquer, licencias y la venta de la caza (1.8.0)
+
+
+def menu_acrobacias(p):
+    """El móvil: saltos con rampa, medallas de las escuelas, paracaidismo, carreras aéreas y pecios (issue 58)."""
+    from . import acrobacias, escuelas, pecios
+    app, j = p.app, p.j
+
+    def saltos():
+        ops = [Opcion(r["nombre"] + (tr(": hecho") if r["id"] in j.saltos else tr(". Pista: {pista}").format(pista=r["pista"]) if r["pista"] else tr(": sin hacer")),
+                      ayuda=tr("Un salto con rampa. Los que te faltan dicen dónde buscarlos.")) for r in acrobacias.RAMPAS]
+        app.abrir(Menu(app, p.saltos_txt(), ops or [Opcion(tr("No hay saltos"), ayuda=tr("En estos datos no hay rampas."))]))
+
+    def retos():
+        ops = [Opcion(tr("{nombre}: {m}").format(nombre=r["nombre"], m=escuelas.medalla_txt((j.retos.get(r["id"]) or {}).get("m"))),
+                      ayuda=tr("Un reto de la escuela de vuelo o de la de navegación. Se hacen en los aeropuertos y helipuertos, y en los embarcaderos.")) for r in escuelas.RETOS]
+        app.abrir(Menu(app, p.medallas_txt(), ops or [Opcion(tr("No hay retos"), ayuda=tr("En estos datos no hay retos."))]))
+
+    def dianas():
+        ops = [Opcion(tr("{nombre}: tu mejor marca, {n} puntos").format(nombre=d["nombre"], n=int(j.paracaidismo.get(d["id"], 0))),
+                      ayuda=tr("Una diana para tomar tierra con el paracaídas.")) for d in acrobacias.DIANAS]
+        app.abrir(Menu(app, tr("Paracaídas: llevas {n}").format(n=j.paracaidas), ops or [Opcion(tr("No hay dianas"), ayuda=tr("En estos datos no hay dianas."))]))
+
+    def hallazgos():
+        ops = []
+        for pe in pecios.PECIOS:
+            n = sum(1 for c in pe["cosas"] if pe["id"] + ":" + c["id"] in j.pecios)
+            ops.append(Opcion(tr("{nombre}: {n} de {t}").format(nombre=pe["nombre"], n=n, t=len(pe["cosas"])),
+                              ayuda=", ".join(c["nombre"] for c in pe["cosas"] if pe["id"] + ":" + c["id"] in j.pecios) or tr("Aún no has sacado nada de este pecio.")))
+        app.abrir(Menu(app, p.pecios_txt(), ops or [Opcion(tr("No hay pecios"), ayuda=tr("En estos datos no hay pecios."))]))
+    aire = [c for c in p.datos["carreras"] if c.get("tipo") == "aire"]
+    app.abrir(Menu(app, tr("Acrobacias, medallas y buceo"), [
+        Opcion(lambda: p.saltos_txt(), saltos, ayuda=tr("La lista de los saltos con rampa: los hechos y, de los que faltan, una pista.")),
+        Opcion(lambda: p.medallas_txt(), retos, ayuda=tr("Tu mejor medalla en cada reto de las escuelas.")),
+        Opcion(lambda: tr("Paracaídas: llevas {n}. Saltos hechos: {s}").format(n=j.paracaidas, s=j.stats.get("saltos_paracaidas", 0)), dianas, ayuda=tr("Tus mejores marcas en cada diana.")),
+        Opcion(lambda: tr("Carreras aéreas ganadas: {n} de {t}").format(n=sum(1 for c in aire if c["id"] in j.stats["carreras"]), t=len(aire)), ayuda=tr("Se corren desde los aeropuertos y los helipuertos.")),
+        Opcion(lambda: p.pecios_txt() + (tr(". Tienes el equipo de buceo con propulsor") if j.equipo_buceo else tr(". El equipo de buceo con propulsor se compra en las tiendas náuticas")), hallazgos,
+               ayuda=tr("Lo que has sacado de cada pecio del fondo del mar."))]))
 
 
 def _menu_lugar(p, l, ops, intro=None):
@@ -1831,6 +1921,21 @@ def _comprar_walkman(p):
             p.son("dinero", cat="interfaz")
             p.app.decir(tr('{nombre} comprado. A pie, Mayúsculas R lo enciende y cambia de emisora.').format(nombre=(o['nombre'])), True)
     return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])) + (tr(". Ya lo tienes") if p.j.objetos.get("walkman") else ""), f, ayuda=o.get("desc", ""))
+
+
+def _comprar_escaner(p):
+    """El escáner de frecuencias de la policía (issue 56): con él, cuando te buscan, oyes la radio de la policía."""
+    o = next((x for x in p.datos["objetos"] if x["id"] == "escaner"), {"nombre": tr("Escáner de frecuencias de la policía"), "precio": 450, "desc": ""})
+
+    def f():
+        if p.j.objetos.get("escaner"):
+            p.app.decir(tr("Ya tienes uno. Cuando te busque la policía, oirás lo que dicen."), True)
+        elif p.pagar(o["precio"]):
+            p.j.objetos["escaner"] = 1
+            p.son("dinero", cat="interfaz")
+            p.app.decir(tr('{nombre} comprado. Cuando te busque la policía, oirás su radio: la emisora suena y el juego dice lo que hablan.').format(nombre=(o['nombre']))
+                        + ("" if p.cfg["radio_policia"] else tr(" Ahora mismo la radio de la policía está quitada en Opciones, La calle.")), True)
+    return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])) + (tr(". Ya lo tienes") if p.j.objetos.get("escaner") else ""), f, ayuda=o.get("desc", ""))
 
 
 def _comprar_objeto(p, ident):
@@ -2207,7 +2312,7 @@ def _tienda(p, l):
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
     ops += ([_comprar_objeto(p, "botiquin")] if hay("botiquin") else []) + ([_comprar_objeto(p, "ganzua")] if hay("ganzua") else []) \
-        + ([_comprar_walkman(p)] if hay("walkman") else []) + [o for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])] \
+        + ([_comprar_walkman(p)] if hay("walkman") else []) + ([_comprar_escaner(p)] if hay("escaner") else []) + [o for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])] \
         + ([_comprar_objeto(p, "pienso")] if p.j.perro and hay("pienso") else []) \
         + [__import__("juego.loteria", fromlist=["x"]).opcion_en_local(p, l), Opcion(tr("Atracar la tienda"), atracar, ayuda=tr("Necesitas un arma de fuego en la mano. La policía te buscará, y la tienda te recuerda: durante unos días no te dejan entrar."))]
     m = _menu_lugar(p, l, ops)
@@ -2217,7 +2322,7 @@ def _salud_intima(p):
     """Opciones de farmacias y hospitales del contenido para adultos."""
     if not p.modo_adulto():
         return []
-    art = p.articulos_intimos()[0]
+    art = p.articulo_intimo("preservativos") or p.articulos_intimos()[0]       # la tienda íntima está en los datos (noches.json)
     return [Opcion(lambda: tr('{nombre}: {precio} euros. Llevas {get}').format(nombre=(art['nombre']), precio=(art['precio']), get=(p.j.intimos.get('preservativos', 0))), lambda: p.comprar_articulo(art), ayuda=art["desc"]),
             Opcion(tr('Prueba de salud sexual, gratis. El tratamiento, si hace falta, {precio} euros').format(precio=(p.precio('tratamiento_its', 120))), p.prueba_y_tratamiento,
                    ayuda=tr("La prueba es gratis. Si da positivo, pagas el tratamiento en el acto y te curas en unos días."))]
@@ -2287,12 +2392,13 @@ def _comisaria(p, l):
         if p.pagar(p.precio("soborno_estrella", 400) * j.estrellas):
             p._fin_persecucion()
             p.app.decir(tr("Un sobre cambia de manos y tu expediente desaparece. Ya no te buscan."), True)
-    from . import agente
+    from . import agente, recompensas
     m = _menu_lugar(p, l, lambda: [Opcion(lambda: tr('Pagar un soborno para que dejen de buscarte: {v} euros').format(v=(p.precio('soborno_estrella', 400) * j.estrellas)), sobornar,
                                           ayuda=tr("Pagas por cada nivel de búsqueda que tienes y la policía deja de buscarte al momento. Si no te busca nadie, no pagas.")),
                                    Opcion(lambda: tr('Tu historial: {detenciones} detenciones').format(detenciones=(j.stats['detenciones'])), ayuda=tr("Cuántas veces te han detenido en toda la partida.")),
                                    Opcion(lambda: tr("Antecedentes penales. ") + p.hon_antecedentes_txt(), lambda: __import__("juego.menus_honrado", fromlist=["x"]).menu_antecedentes(p, l),
-                                          ayuda=tr("Lo que consta en tu ficha, cuándo caduca y cómo atenuarlo: servicios a la comunidad o un abogado."))] + agente.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False)))
+                                          ayuda=tr("Lo que consta en tu ficha, cuándo caduca y cómo atenuarlo: servicios a la comunidad o un abogado."))] + agente.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False))
+                    + recompensas.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False)))
 
 
 def _taller(p, l):
@@ -2317,9 +2423,12 @@ def _taller(p, l):
         return int(p.precio("reparacion_base", 40) + (1 - v.salud / v.salud_max) * max(300, v.modelo["valor"]) * 0.3)
 
     def reparar():
-        if v.salud >= v.salud_max:
+        reventada = getattr(v, "reventada", False) and getattr(v, "pinchada", False)
+        if v.salud >= v.salud_max and not reventada:
             app.decir(tr("El vehículo está perfecto."), True)
         elif p.pagar(coste()):
+            if reventada:                                        # una rueda reventada a tiros se cambia al reparar (tuneo.py)
+                v.pinchada = v.reventada = False
             v.salud = v.salud_max
             p.son("reparar", cat="interfaz")
             app.decir(tr("Vehículo reparado al 100 por ciento."), True)
@@ -2333,6 +2442,7 @@ def _taller(p, l):
         if p.pagar(p.precio("pintura", 300)):
             p.son("pintura", cat="interfaz")
             p._fin_persecucion()
+            v.color = None                                       # de otro color: la radio de la policía ya no lo describe igual
             app.decir(tr("Pintura nueva y matrículas nuevas. La policía ya no busca este vehículo."), True)
     from . import realismo as R
     from . import sistemas
@@ -2342,6 +2452,8 @@ def _taller(p, l):
             app.decir(tr("No tiene ninguna rueda pinchada."), True)
         elif p.pagar(int(R.aj("precio_cambio_rueda"))):
             v.pinchada = False
+            v.pinchos = False
+            v.reventada = False
             p.son("reparar", cat="interfaz")
             app.decir(tr("Rueda cambiada. Vuelve a rodar bien."), True)
 
@@ -2368,7 +2480,8 @@ def _taller(p, l):
                Opcion(lambda: tr('Pasar la revisión: {int} euros. Lleva {int2} kilómetros').format(int=(int(R.aj('precio_revision'))), int2=(int(getattr(v, 'km', 0)))) + (tr(". Le toca") if getattr(v, "revision_debida", False) else ""), revision,
                       ayuda=tr("Aceite, frenos y ruedas. Si le toca y no la pasas, los frenos van perdiendo. Arregla también un pinchazo.")),
                Opcion(lambda: tr('Rueda de repuesto: {int} euros. Llevas {get}').format(int=(int(R.aj('precio_rueda'))), get=(j.objetos.get('rueda', 0))), repuesto,
-                      ayuda=tr("Para llevarla encima. Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado."))] if p.averias_activas() else []
+                      ayuda=tr("Para llevarla encima. Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado."))] if p.averias_activas() else         [Opcion(lambda: tr('Cambiar la rueda que reventaron los pinchos de la policía: {int} euros').format(int=(int(R.aj('precio_cambio_rueda')))), rueda,
+                ayuda=tr("Te cambian la rueda que pisó la banda de pinchos y el vehículo vuelve a correr y a frenar como siempre."))] if getattr(v, "pinchos", False) and getattr(v, "pinchada", False) else []
     _menu_lugar(p, l, [Opcion(lambda: (tr('{nombre}, aparcado aquí al lado. ').format(nombre=v.nombre) if aparcado is not None else "")
                               + tr('Reparar {nombre}: {coste} euros. Estado {int} por ciento').format(nombre=(v.nombre), coste=(coste()), int=(int(100 * v.salud / v.salud_max))), reparar,
                               ayuda=tr("Lo dejan al 100 por ciento. Cuanto más dañado está y más vale, más cuesta.")),
@@ -2452,6 +2565,8 @@ def _negocio(p, l):
         ] + ([Opcion(lambda: tr('Recoger la caja: {int} euros').format(int=(int(j.cajas.get(l.id, 0)))), lambda: (p.recoger_caja(l), mm.refrescar(False)),
                      ayuda=tr("Te llevas lo que hay en la caja, con un diez por ciento más por venir en persona. En la caja caben siete días."))] if j.cobro_negocios == "recoger" else [])
             + __import__("juego.menus_honrado", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
+            + __import__("juego.menus_imperio", fromlist=["x"]).opciones_discoteca(p, l, lambda: mm.refrescar(False))
+            + __import__("juego.locales", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
         return
 
@@ -2522,7 +2637,7 @@ def _carrera(p, l):
         return f
     ops = [Opcion(tr('{nombre}: premio de {premio} euros, {tiempo} segundos').format(nombre=(c['nombre']), premio=(c['premio']), tiempo=(c['tiempo'])) + (tr(", ya ganada") if c["id"] in p.j.stats["carreras"] else ""), correr(c),
                   ayuda=tr("Empieza al momento: pasa por los puntos de control antes de que se acabe el tiempo. La primera vez que la ganas cobras el premio entero; las siguientes, un tercio."))
-           for c in p.datos["carreras"] if c.get("mapa", "puerto_bravo") == p.mundo.id]
+           for c in p.datos["carreras"] if c.get("mapa", "puerto_bravo") == p.mundo.id and c.get("tipo") != "aire"]      # las aéreas, en los campos (escuelas.py)
     m = _menu_lugar(p, l, ops or [Opcion(tr("Hoy no hay carreras"), ayuda=tr("En esta localidad no se corre ninguna carrera."))])
 
 
