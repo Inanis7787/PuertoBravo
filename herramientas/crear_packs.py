@@ -348,6 +348,9 @@ EXTRA = {
     "rodadura": ("LOOPS", "rolling", {"bucle": 0.85, "desde": 0.02}),
     "amigo_entra": ("IF", "maximize_004"), "amigo_sale": ("IF", "minimize_004"), "chat": ("IF", "confirmation_002"),
     "gallo": ("BSB", "gallo_0283"), "frenazo": ("BSB", "frenazo_2370", {"dur": 1.2}),
+    # persecuciones más listas (1.8.0, issue 56): la banda de pinchos y el mordisco del perro policía. El control de carretera no tiene
+    # grabación que sirva (motores al ralentí con el aviso luminoso): los packs llevan el sintetizado
+    "pinchos": ("R80", "chain_01", {"dur": 0.9}), "mordisco": ("@dog-snarl-grunt-grumble", "dog_0/dog/dog-snarl", {"dur": 0.8}),
 }
 # La calle (1.7.1): gritos y quejas con voz de hombre y de mujer, la munición que se recoge y el helicóptero de la policía.
 # El megáfono se queda en todos los packs con el sonido del juego: lo que dice lo lee el lector, y una grabación con palabras estorbaría.

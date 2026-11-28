@@ -222,7 +222,10 @@ SONIDOS = {
         ("esposas", tr("Esposas"), tr("Te detienen.")),
         ("celda", tr("Puerta del calabozo"), tr("Te han detenido y te encierran: la puerta del calabozo.")),
         ("multa", tr("Multa"), tr("Te han puesto una multa: el silbato del agente.")),
-        ("emisora", tr("Emisora de la policía"), tr("Cuando trabajas de agente: el chasquido del canal y dos pitidos. Entras de servicio, llega un aviso o termina el turno.")),
+        ("emisora", tr("Emisora de la policía"), tr("El chasquido del canal y dos pitidos. Cuando trabajas de agente: entras de servicio, llega un aviso o termina el turno. "
+                                                    "Y cuando te buscan, con un escáner o en una patrulla robada: la radio de la policía dice algo. Lo que dice se lee a continuación.")),
+        ("control_policia", tr("Control de carretera"), tr("Patrullas cruzadas cortando la calle, con los motores al ralentí y las luces de emergencia: suena desde el control. Desvíate antes de llegar o rómpelo a toda velocidad.")),
+        ("pinchos", tr("Banda de pinchos"), tr("Una patrulla tira una banda de pinchos en tu carril: suena desde donde ha caído. Si la pisas, revienta una rueda.")),
     ],
     "gente": [
         ("paso_npc", tr("Pasos de otra persona"), tr("Alguien camina cerca de ti.")),
@@ -234,6 +237,7 @@ SONIDOS = {
         ("evento", tr("Suceso callejero"), tr("Algo está pasando cerca: un atraco, unos pandilleros o un maletín perdido. Ayudar es opcional.")),
         ("ladrido", tr("Ladrido"), tr("Un perro ladra. Si es el tuyo, avisa de un enemigo cercano o de que ha olfateado algo.")),
         ("perro_olfatea", tr("El perro olfatea"), tr("Tu perro busca por el olfato el objeto más cercano.")),
+        ("mordisco", tr("Mordisco del perro policía"), tr("Un perro policía te alcanza: un gruñido y un mordisco. Te frena, o te tira al suelo un momento.")),
     ],
     "casa": [
         ("comer", tr("Comer"), tr("Comes algo: recuperas fuerzas.")),
