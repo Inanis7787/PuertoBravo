@@ -45,10 +45,10 @@ def ficha_arma(a):
         partes.append(tr('Alcance {_grado}: {_num} metros').format(_grado=(_grado(alcance, ((25, 'corto'), (50, 'medio')), 'largo')), _num=(_num(alcance))))
     if tipo == "explosivo" and a.get("radio"):
         partes.append(tr('La explosión alcanza {_num} metros alrededor').format(_num=(_num(a['radio']))))
-    que = "golpe" if tipo == "cuerpo" else "lanzamiento" if tipo == "explosivo" else "disparo"
+    que = ("cios" if tipo == "cuerpo" else "rzut" if tipo == "explosivo" else "strzał") if _pl() else ("golpe" if tipo == "cuerpo" else "lanzamiento" if tipo == "explosivo" else "disparo")
     ritmo = _grado(cad, ((0.2, tr("muy rápida")), (0.5, tr("rápida")), (0.9, tr("media"))), tr("lenta"))
     if cad < 0.34:
-        partes.append(tr('Cadencia {ritmo}: unos {int} {que}s por segundo').format(ritmo=(ritmo), int=(int(round(1 / cad))), que=(que)) + (tr(", automática: dispara mientras mantienes pulsado") if a.get("automatica") else ""))
+        partes.append(tr('Cadencia {ritmo}: unos {int} {que}s por segundo').format(ritmo=(ritmo), int=(_ile_pl_walka(int(round(1 / cad)), que) if _pl() else int(round(1 / cad))), que=('' if _pl() else que)) + (tr(", automática: dispara mientras mantienes pulsado") if a.get("automatica") else ""))
     else:
         partes.append(tr('Cadencia {ritmo}: un {que} cada {v}').format(ritmo=(ritmo), que=(que), v=(tr('segundo') if cad == 1 else _num(cad) + tr(' segundos'))))
     if tipo != "explosivo":
@@ -267,7 +267,7 @@ class Combate:
                 o = enc[0] if enc else None
         if o is None:
             return
-        d = o.dist(x, y)
+        d = self.dist_tiro(o, x, y)                              # volando, la altura también cuenta
         if d > a["alcance"]:
             if fuego and self.t - self.t_fuera_alcance > 2.5:
                 self.t_fuera_alcance = self.t
@@ -333,6 +333,13 @@ class Combate:
         self.explosiones.append({"t": 0.35 + d / 45.0, "x": tx, "y": ty, "radio": a.get("radio", 8), "dano": a["dano"], "arma": a["id"],
                                  "sigue": o if getattr(o, "volando", False) else None})
         self.decir(tr('Quedan {v}.').format(v=(m['cargador'] + m['reserva'])))
+
+    def dist_tiro(self, o, x, y):
+        """La distancia de tiro hasta o: la del suelo y, si vas volando, también la altura (en el foro, a 800 metros
+        se acertaba a un atracador de la calle)."""
+        alt = self.vuelo_alt() if hasattr(self, "vuelo_alt") else 0.0
+        d = o.dist(x, y)
+        return math.hypot(d, alt) if alt > 0 else d
 
     def _va_contigo(self, p):
         """Tu perro o un guardaespaldas que viaja contigo en el vehículo: va donde tú (extras.py, extras3.py)."""
@@ -997,7 +1004,7 @@ class Combate:
                     d = o.dist(x, y)
                     self.t_objetivo = max(0.25, min(1.0, d / 40.0))
                     f = min(d, 25) / d if d > 0.5 else 1.0
-                    dentro = d <= self.arma()["alcance"]
+                    dentro = self.dist_tiro(o, x, y) <= self.arma()["alcance"]
                     self.son("tono_objetivo" if dentro else "tono_apuntado", xy=(x + (o.x - x) * f, y + (o.y - y) * f),
                              ref=8, maxd=80, vol=0.7, cat="interfaz")
         if j.salud < 30 and self.latido_canal is None:
@@ -1036,6 +1043,7 @@ class Combate:
         j.animo = max(0.0, j.animo - 12)
         j.efectos = []
         self.perder_mercancia(todo=False)
+        self.salir_arena()                                       # te sacan del pabellón: al hospital de la localidad del gimnasio
         h = self._reaparecer("hospital")
         j.salud = j.salud_max
         j.blindaje = 0.0
@@ -1156,3 +1164,24 @@ class Combate:
         if quitado:
             texto += tr(" También te requisan ") + tr(" y ").join(quitado) + "."
         self.app.abrir(Dialogo(self.app, [(tr("Narrador"), texto)], fin))
+
+
+def _pl():
+    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
+    try:
+        from .i18n import actual
+        return actual() == "pl"
+    except Exception:  # noqa: BLE001
+        return False
+
+# ---------------------------------------------------------------- łatka polskiej wersji (latki/walka_liczebniki.py)
+_FORMY_WALKA = {"cios": ("cios", "ciosy", "ciosów"), "rzut": ("rzut", "rzuty", "rzutów"), "strzał": ("strzał", "strzały", "strzałów")}
+
+
+def _ile_pl_walka(n, que):
+    f = _FORMY_WALKA.get(que, (que, que, que))
+    if n == 1:
+        return f"{n} {f[0]}"
+    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+        return f"{n} {f[1]}"
+    return f"{n} {f[2]}"

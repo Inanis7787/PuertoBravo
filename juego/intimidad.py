@@ -88,6 +88,80 @@ class Intimidad:
         f["interes"] = True
         return f"{n}: " + random.choice([tr("Pues tú tampoco estás nada mal."), tr("Me gusta cómo me miras. Sigue hablando."), tr("¿Siempre eres así, o es que hoy te has levantado con suerte?")]) + tr(" Le gustas.")
 
+    def mostrar_interes(self, q):
+        """Sin el contenido para adultos, con la vida sentimental apta para todos: decirle a alguien de la calle que te
+        gustaría tener una cita. Lo mismo que coquetear en cuanto a quién puede decir que sí, pero contado sin nada de
+        coqueteo, con las frases de los datos (vida.json, encuentros). Un no es un no."""
+        from .encuentros import AJ
+        j = self.j
+        f = ficha(q)
+        n = f["nombre"]
+        if not self.me_atrae(f["genero"]):
+            return tr('{n} no es tu tipo.').format(n=n)
+        if f.get("calabazas"):
+            return tr('{n} ya te dijo que no. Déjalo estar.').format(n=(n))
+        mi_genero = self.cfg["mi_genero"]
+        compatible = f["disponible"] and (mi_genero == "x" or mi_genero in f["le_atraen"])
+        encanto = f["confianza"] + (j.animo - 50) * 0.3 + min(20, j.reputacion * 0.15) + j.ciudadania * 0.1 + random.uniform(-15, 15)
+        self.son("murmullo", xy=(q.x, q.y), vol=0.5)
+        f["coqueteos"] = f.get("coqueteos", 0) + 1
+        if not compatible or (f["coqueteos"] > 4 and f["confianza"] < 30):
+            f["calabazas"] = True
+            self._trato(f, -3)
+            self.cambiar_animo(-2)
+            return AJ.frase("frases_interes_no", n=n)
+        if encanto < 12:
+            self._trato(f, 2)
+            return AJ.frase("frases_interes_pronto", n=n)
+        self._trato(f, 6)
+        self.cambiar_animo(2)
+        f["interes"] = True
+        return AJ.frase("frases_interes_si", n=n)
+
+    def _interes_mutuo(self, f):
+        genero = self.cfg["mi_genero"]
+        return (f["edad"] >= 18 and f["disponible"] and self.me_atrae(f["genero"])
+                and (genero == "x" or genero in f["le_atraen"])
+                and bool(f.get("interes")) and not f.get("calabazas") and not f.get("ofendido"))
+
+    def intercambiar_numero(self, q):
+        """Daros el número para una cita: esa persona pasa a tu Vida social, con una ficha hecha de lo que sabes de ella
+        (nunca lo que habéis hablado), y desde ahí podéis quedar y te puede llamar para invitarte. True si ya lo tenéis."""
+        from uuid import uuid4
+        from .encuentros import AJ
+        f = ficha(q)
+        if not self.vida_sentimental() or f["edad"] < 18:
+            return False
+        if self.en_servidor:
+            self.decir(tr("En un servidor en línea no se pueden intercambiar números para una cita."), True)
+            return False
+        if f.get("contacto_id") in self.j.relaciones:
+            return True
+        if not self._interes_mutuo(f) or f["confianza"] < AJ.entero("numero_confianza"):
+            self.decir(AJ.frase("frases_numero_no", n=f["nombre"]), True)
+            return False
+        lugares = [l for l in self.mundo.lugares.values() if not l.d.get("adultos") and l.id not in self.j.propiedades]
+        publicos = [l for l in lugares if l.tipo in ("bar", "taberna", "comida", "pizzeria", "tienda", "ropa", "cine", "gimnasio", "farmacia", "feria", "loteria", "plaza")]
+        lugares = publicos or lugares
+        if not lugares:
+            return False
+        lugar = min(lugares, key=lambda l: (l.x - q.x) ** 2 + (l.y - q.y) ** 2)
+        acts = [a["id"] for a in self.dato_adulto("actividades")]
+        regalos = [g["id"] for g in self.dato_adulto("regalos")]
+        from .laboratorio import RITMOS
+        pid = "contacto_" + uuid4().hex
+        pers = {"id": pid, "nombre": f["nombre"] + " " + f["apellido"], "edad": f["edad"], "genero": f["genero"], "oficio": f["oficio"],
+                "caracter": f["caracter"], "lugar": lugar.id, "desc": f["oficio"],
+                "gustos": random.sample(acts, min(2, len(acts))), "ritmo": random.choice(RITMOS)}
+        if regalos:
+            pers["regalo"] = random.choice(regalos)
+        r = self.relacion(pid)
+        r.update(contacto=pers, afinidad=min(AJ.entero("numero_afinidad"), max(5, int(f["confianza"]))))
+        f["contacto_id"] = pid
+        self.son("movil", cat="interfaz", vol=0.5)
+        self.decir(AJ.frase("frases_numero_si", n=pers["nombre"]), True)
+        return True
+
     def puede_proponer(self, q):
         f = ficha(q)
         return bool(f.get("interes")) and f["confianza"] >= 35 and not f.get("calabazas")
@@ -119,7 +193,7 @@ class Intimidad:
                 return False
         j.stats["aventuras"] = j.stats.get("aventuras", 0) + 1
         self.personas = [x for x in self.personas if x is not q]
-        self.encuentro(n, random.choice(["apasionado", "jugueton", "romantico"]), donde, desconocido=True)
+        self.encuentro(n, random.choice(["apasionado", "jugueton", "romantico"]), donde, desconocido=True, perfil=f)
         self.cambiar_reputacion(1)
         if j.pareja:
             self.celos()
@@ -137,22 +211,36 @@ class Intimidad:
             return tr(" No habéis usado protección.")
         return tr(" No lleváis protección.") if desconocido else ""
 
-    def encuentro(self, nombre, tipo, donde, desconocido=False, pid=None, sintonia=None):
+    def encuentro(self, nombre, tipo, donde, desconocido=False, pid=None, sintonia=None, perfil=None, escena=None):
         """Una noche con alguien. Se cuenta sin detalles explícitos y tiene efectos en el ánimo, la salud y la relación.
 
         Con la opción «la noche, paso a paso», antes se juega: decides tú qué haces y la otra persona responde. Lo bien
         que os entendáis (sintonía, de 0 a 1) cambia el ánimo que te deja y lo que os acerca.
+
+        Con la opción «escenas privadas con lenguaje directo», antes hay una escena (escenas_privadas.py): la otra persona
+        propone, tú decides, y con cada persona puede salir uno de sus relatos. `perfil` es la ficha de alguien de la calle
+        (su carácter elige sus relatos) y `escena`, las líneas que cuenta la escena al acabar. Devuelve True si empieza algo.
         """
         from .menus import Dialogo
         j = self.j
-        if self.cfg["noche_por_pasos"] and sintonia is None:
+        participante = (self.persona_social(pid) if pid else None) or perfil or {}
+        if participante.get("edad", 18) < 18:                  # nunca con menores, por si un mod o unos datos lo intentan
+            return False
+        if escena is None and sintonia is None and self.cfg["escenas_directas"] and self.modo_adulto() and not self.en_servidor:
+            from .escenas_privadas import escena_de, ofrecer
+            if escena_de(self, tipo) is not None:
+                self._a_la_partida()
+                self.son("puerta_entrar", cat="interfaz", vol=0.6)
+                if ofrecer(self, nombre, tipo, donde, lambda lineas, s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil, escena=lineas),
+                           participante=participante, pid=pid):
+                    return True
+        if self.cfg["noche_por_pasos"] and sintonia is None and escena is None:
             from .laboratorio import Noche
-            while len(self.app.pila) > 1 and self.app.pila[-1] is not self:
-                self.app.pila.pop()
-            self.app.teclas.clear()
+            self._a_la_partida()
             self.son("puerta_entrar", cat="interfaz", vol=0.6)
-            Noche(self, nombre, donde, lambda s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s)).empezar()
-            return
+            Noche(self, nombre, donde, lambda s: self.encuentro(nombre, tipo, donde, desconocido, pid, sintonia=s, perfil=perfil),
+                  habitual=participante.get("ritmo")).empezar()
+            return True
         titulo, frases, animo, horas = ENCUENTROS[tipo]
         if sintonia is not None:
             animo = int(animo * (0.6 + 0.6 * sintonia))
@@ -174,12 +262,23 @@ class Intimidad:
         j.stats["noches"] = j.stats.get("noches", 0) + 1
         self.son("puerta_entrar", cat="interfaz", vol=0.6)
         self.son("noche_juntos", cat="interfaz")
-        while len(self.app.pila) > 1 and self.app.pila[-1] is not self:
-            self.app.pila.pop()
-        self.app.teclas.clear()
+        self._a_la_partida()
+        if escena:                                              # la escena privada: lo que ha contado, y la mañana
+            primera, *resto = escena
+            lineas = [primera + proteccion + extra, *resto,
+                      tr('Por la mañana, son las {hora_txt} y te sientes {animo_txt}.').format(hora_txt=self.hora_txt(), animo_txt=self.animo_txt())]
+            self.app.abrir(Dialogo(self.app, [(tr("Narrador"), x) for x in lineas]))
+            return True
         self.app.abrir(Dialogo(self.app, [
             (tr("Narrador"), tr('{titulo} con {nombre}, en {donde}. {choice}{extra}').format(titulo=(titulo), nombre=(nombre), donde=(donde), choice=(random.choice(frases)), extra=(extra))),
             (tr("Narrador"), tr('Lo que pasa después es solo vuestro.{proteccion} Por la mañana, son las {hora_txt} y te sientes {animo_txt}.').format(proteccion=(proteccion), hora_txt=(self.hora_txt()), animo_txt=(self.animo_txt())))]))
+        return True
+
+    def _a_la_partida(self):
+        """Cierra los menús abiertos (el móvil, la charla) para que la noche se cuente sobre el juego."""
+        while len(self.app.pila) > 1 and self.app.pila[-1] is not self:
+            self.app.pila.pop()
+        self.app.teclas.clear()
 
     def gesto(self, pid, pers, clave):
         """Un gesto de cariño con alguien con quien tienes una relación: beso, baile, masaje o un susurro."""

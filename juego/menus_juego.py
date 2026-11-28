@@ -1043,6 +1043,9 @@ def opciones(app):
                   tr("Con sí, las personas de tu vida social se tratan cara a cara: una cita, un regalo en mano, un beso, la noche o pedir salir, donde está esa persona, "
                   "en vuestra casa si vivís juntos, o mientras va contigo. Desde el móvil se llama, se escribe, se queda en un sitio a una hora, se manda un regalo a domicilio, "
                   "se da dinero y se rompe. Una cita se vive yendo juntos al sitio. Con no, todo se hace desde el móvil, como antes.")),
+            si_no("citas_interactivas", tr("Citas interactivas"),
+                  tr("Con sí, al llegar a una cita eliges cómo pasar el rato y, si el plan cuesta algo, si pagas tú o a medias. Hasta que pagas no pasa nada: "
+                  "con Escape te vas sin gastar y el plan sigue en pie. Con no, que es lo de serie, la cita se cuenta sola, como antes. Solo jugando en solitario.")),
             Opcion(lambda: tr("Horarios: ") + {"apagado": tr("no, todo abre siempre y cada persona está siempre en su sitio, como antes"),
                                            "gente": tr("la gente: cada persona de tu vida social está en su sitio en sus horas, y libra un día a la semana"),
                                            "todo": tr("la gente y los locales: además, cada local abre y cierra a sus horas y cierra algún día")}[cfg["horarios"]],
@@ -1110,6 +1113,10 @@ def opciones(app):
             si_no("noche_por_pasos", tr("La noche con alguien, paso a paso"),
                   tr("Con sí, cuando pasas la noche con alguien decides tú qué haces en cada momento y la otra persona responde. Fijarte en lo que quiere, y parar si te lo pide, es lo que hace que salga bien. "
                   "Se sigue contando de forma sensual, sin escenas explícitas. Con no, la noche se cuenta en un par de frases, como antes.")),
+            si_no("escenas_directas", tr("Escenas privadas con lenguaje directo"),
+                  tr("Con sí, antes de la noche la otra persona te propone pasarla juntos y tú dices que sí o que no; luego hay un momento a solas, que con cada persona de tu vida social puede ser uno de sus relatos, "
+                  "y se cuenta con un lenguaje más directo, siempre consentido y sin descripciones gráficas. Puedes pedir una pausa o terminar cuando quieras, y si te pide preservativo y no llevas, lo dejáis para otro día. "
+                  "Con la noche paso a paso, también se juega. Con no, que es como viene, la noche se cuenta como siempre. Solo jugando en solitario.")),
             si_no("minijuego_laboratorio", tr("El laboratorio, con su minijuego"),
                   tr("Con sí, cada tanda del laboratorio clandestino se juega: un minijuego de oído en el que mantienes un tono igualado a otro, y cuanto mejor lo haces, más unidades sacas. "
                   "Con no, la tanda sale al momento, normal, y sin peligro de que arda. El material, el olor que pueden notar los vecinos y lo demás siguen igual.")),
@@ -1245,7 +1252,7 @@ def lista_lugares(p, al_elegir=None, titulo=None, mapa=None, otras=True):
     def otras_localidades():
         ops = [Opcion(f"{m.nombre}. {p.desc_localidad(m)}", (lambda m=m: lista_lugares(p, al_elegir, None, m, False)),
                       ayuda=tr("Abre la lista de lugares de esa localidad. Al elegir uno, el GPS te lleva primero hasta la carretera, la estación o el embarcadero que va allí."))
-               for m in p.mapas.values() if m.id != p.mundo.id]
+               for m in p.mapas.values() if m.id != p.mundo.id and m.tipo != "recinto"]
         app.abrir(Menu(app, tr("Otras localidades"), ops, intro=tr("El GPS te guiará hasta la carretera, la estación o el embarcadero que lleva allí")))
 
     aqui = mundo is p.mundo                                      # en otra localidad la distancia no dice nada: siempre alfabético
@@ -1433,8 +1440,8 @@ def movil(p):
         h, mi = int(s["tiempo"] // 3600), int(s["tiempo"] % 3600 // 60)
         total = len(p.datos["misiones"])
         ops = [tr('Misiones completadas: {len} de {total}').format(len=(len(p.completadas)), total=(total)), tr('Dinero: {dinero} euros. Ganado en total: {dinero_ganado}').format(dinero=(j.dinero), dinero_ganado=(s['dinero_ganado'])),
-               tr('Tiempo jugado: {h} horas y {mi} minutos. Día {dia}').format(h=(h), mi=(mi), dia=(p.dia)), tr('Lugares visitados: {len} de {len2}').format(len=(len(j.visitados)), len2=(len(p.lugares))),
-               tr('Barrios y localidades visitados: {len} de {sum}').format(len=(len(j.barrios_vistos)), sum=(sum(len(m.barrios) for m in p.mapas.values()))),
+               tr('Tiempo jugado: {h} horas y {mi} minutos. Día {dia}').format(h=(h), mi=(mi), dia=(p.dia)), tr('Lugares visitados: {len} de {len2}').format(len=(len(j.visitados)), len2=(sum(1 for l in p.lugares.values() if l.mapa != "arena"))),
+               tr('Barrios y localidades visitados: {len} de {sum}').format(len=(len(j.barrios_vistos)), sum=(sum(len(m.barrios) for m in p.mapas.values() if m.tipo != "recinto"))),
                tr('Objetos de colección: {len} de {total_casetes}').format(len=(len(j.casetes)), total_casetes=(p.total_casetes())),
                tr('Peces pescados: {get}. Servicios de trabajo: {get2}').format(get=(s.get('peces', 0)), get2=(s.get('servicios', 0))),
                tr('Vehículos robados: {vehiculos_robados}. Vendidos al desguace: {vendidos}').format(vehiculos_robados=(s['vehiculos_robados']), vendidos=(s['vendidos'])), tr('Enemigos abatidos: {enemigos}').format(enemigos=(s['enemigos'])),
@@ -1446,7 +1453,7 @@ def movil(p):
     def barrios():
         ops = [Opcion(f"{b['nombre']}{'' if m.nombre == b['nombre'] else ', ' + m.nombre}{'' if b['id'] in j.barrios_vistos else tr(', sin visitar')}. {p.barrio_desc(b, m)}",
                       ayuda=tr("Un barrio o una localidad, y cómo es. Los que todavía no has pisado dicen sin visitar."))
-               for m in p.mapas.values() for b in m.barrios]
+               for m in p.mapas.values() if m.tipo != "recinto" for b in m.barrios]
         app.abrir(Menu(app, tr("Barrios y localidades"), ops))
 
     def inventario():
@@ -1574,7 +1581,17 @@ def movil(p):
                   Opcion(tr("Barrios"), barrios, ayuda=tr("Todos los barrios y localidades del juego, con cómo es cada uno y cuáles te faltan por visitar.")),
                   Opcion(tr("Estadísticas"), estadisticas, ayuda=tr("Las cifras de tu partida: misiones, dinero, tiempo jugado, lugares visitados, distancias y más."))]
         return lista
-    menu = Menu(app, lambda: tr('Móvil. {hora_txt}. {dinero} euros').format(hora_txt=(p.hora_txt()), dinero=(j.dinero)), ops)
+    def ops_y_llamada():
+        lista = ops()
+        from . import encuentros                                  # te han llamado para invitarte a salir (1.7.7)
+        llamada = encuentros.llamada_social(p)
+        if llamada and "suena_hasta" in llamada[1]:
+            pers, plan = llamada
+            texto = tr("Contestar a {n}") if encuentros.ahora(p) < plan["suena_hasta"] else tr("Devolver la llamada a {n}")
+            lista.insert(0, Opcion(texto.format(n=pers["nombre"]), lambda: encuentros.atender_invitacion(p, pers, llamada=True),
+                                   ayuda=tr("Te invita a salir: te dice el plan y puedes aceptarlo o decirle que mejor otro día.")))
+        return lista
+    menu = Menu(app, lambda: tr('Móvil. {hora_txt}. {dinero} euros').format(hora_txt=(p.hora_txt()), dinero=(j.dinero)), ops_y_llamada)
     app.abrir(menu)
 
 
@@ -1699,14 +1716,16 @@ def lugar(p, l):
                                          Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True), ayuda=tr("Gratis. Quita la sed, con la vida realista.")))
         from . import menus_capo
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)
+    # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
+    menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
         from . import sistemas
         sistemas.visita_con_acompanante(p, l)
-        if p.acompanante and not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p:
-            sistemas.con_acompanante_en_local(p, l, app.pila[-1], Opcion)       # invitarle a algo o regalarle un décimo
-    if l.tipo in ("bar", "taberna") and not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p:
+        if p.acompanante and menu_local is not None and app.pila[-1] is menu_local:
+            sistemas.con_acompanante_en_local(p, l, menu_local, Opcion)       # invitarle a algo o regalarle un décimo
+    if l.tipo in ("bar", "taberna") and menu_local is not None and app.pila[-1] is menu_local:
         from . import sistemas
-        sistemas.con_cartas(p, app.pila[-1], Menu, Opcion)
+        sistemas.con_cartas(p, menu_local, Menu, Opcion)
 
 
 def _menu_lugar(p, l, ops, intro=None):
@@ -2655,3 +2674,12 @@ def _blackjack(p):
                        ayuda=tr("Tus cartas, lo que suman y la carta que enseña la banca. Intro lo vuelve a leer."))]
     m = Menu(app, tr("Blackjack. Gana quien se acerque más a 21 sin pasarse"), ops)
     app.abrir(m)
+
+
+def _pl():
+    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
+    try:
+        from .i18n import actual
+        return actual() == "pl"
+    except Exception:  # noqa: BLE001
+        return False

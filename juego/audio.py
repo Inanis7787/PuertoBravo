@@ -465,10 +465,13 @@ class Mezclador:
             c.muf_obj = 0.0
             return
         ox, oy, rumbo = self.oyente
+        # la dirección, la del punto aparente (esquina o puerta); la distancia, la de la fuente de verdad
         dx = aparente[0] - ox
         dy = aparente[1] - oy
         horizontal = math.hypot(dx, dy)
-        d = math.hypot(math.dist(c.xy, (ox, oy)), c.alto - self.altura)
+        d = math.dist(c.xy, (ox, oy))
+        if self.altura > 0 and c.cat in ("efectos", "ambiente"):    # volando, la calle queda abajo: más lejos cuanto más alto
+            d = math.hypot(d, self.altura - c.alto)                  # (las señales y la interfaz, no: con ellas te orientas)
         if d >= c.maxd:
             c.gl_obj = c.gr_obj = 0.0
             return

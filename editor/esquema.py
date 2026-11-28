@@ -41,6 +41,7 @@ TIPOS_PASO = [
     ("practica", tr("Práctica de un tutorial: comprueba que el jugador hace algo")),
 ]
 LADOS = [("N", tr("Fachada norte de la manzana")), ("S", tr("Fachada sur")), ("E", tr("Fachada este")), ("O", tr("Fachada oeste"))]
+RITMOS_NOCHE = [("lento", tr("Lento, sin prisa")), ("intenso", tr("Intenso, con ganas")), ("jugando", tr("Jugando, entre risas"))]
 BLOQUES = [("pared", tr("Edificios, no se puede pisar")), ("plaza", tr("Plaza")), ("hierba", tr("Césped o campo")), ("arena", tr("Arena")), ("muelle", tr("Muelle de tablones"))]
 TRABAJOS = [("taxi", tr("Taxi")), ("ambulancia", tr("Ambulancia")), ("autobus", tr("Autobús")), ("vigilante", tr("Vigilante")), ("camion", tr("Transporte entre localidades")),
             ("helados", tr("Heladero")), ("mensajeria", tr("Mensajería del mar")), ("bomberos", tr("Bombero")), ("grua", tr("Grúa")), ("paqueteria", tr("Mensajero"))]
@@ -302,13 +303,46 @@ ESQUEMAS = {
         c("hasta", tr("Y hora a la que se va"), "entero", minimo=1, maximo=24),
         c("libre", tr("Día que libra"), "opcion", tr("Sin valor, lo decide el juego para cada partida."),
           ops=[("lunes", tr("Lunes")), ("martes", tr("Martes")), ("miércoles", tr("Miércoles")), ("jueves", tr("Jueves")), ("viernes", tr("Viernes")), ("sábado", tr("Sábado")), ("domingo", tr("Domingo"))]),
+        c("ritmo", tr("Ritmo que le gusta siempre en la noche paso a paso"), "opcion",
+          tr("Cada día le apetece un ritmo que cambia, y ese sigue mandando; si eliges este otro día, os acerca algo más que un fallo. Sin valor, solo cuenta el del día."), ops=RITMOS_NOCHE),
+        c("despedida", tr("Despedida en las escenas privadas"), "largo",
+          tr("Lo que cuenta al final de una escena privada con uno de sus relatos. Vacío, no hay despedida propia.")),
         c("desc", tr("Descripción"), "largo", req=True)]},
+    "escena_privada": {"titulo": tr("Escenas privadas de un tipo de noche, contenido para adultos"),
+                       "resumen": lambda d: tr('{get}: {len} escenas').format(get=(d.get('id', '?')), len=(len(d.get('escenas') or []))), "campos": [
+        c("id", tr("Tipo de noche"), "opcion", tr("Con el identificador de un tipo que ya tiene escenas, las de tu mod las sustituyen."), req=True,
+          ops=[("romantico", tr("Una noche romántica")), ("apasionado", tr("Una noche apasionada")), ("jugueton", tr("Una noche de risas y juegos")), ("tranquilo", tr("Una noche tranquila"))]),
+        c("momento", tr("El momento a solas, si la persona no tiene relatos"), "largo", tr("Con {n}, el nombre de la otra persona.")),
+        c("despues", tr("Lo que pasa después, tras un relato"), "largo", tr("Con {n}.")),
+        c("escenas", tr("Escenas"), "lista", tr("Cada una con cómo empieza y cómo acaba. No se repiten hasta haber salido todas."), sub="par_escena", como_pares=("entrada", "final"))]},
+    "par_escena": {"titulo": tr("Escena"), "resumen": lambda d: f"{str(d.get('entrada', ''))[:60]}", "campos": [
+        c("entrada", tr("Cómo empieza"), "largo", tr("Con {n}."), req=True), c("final", tr("Cómo acaba"), "largo", tr("Con {n}."), req=True)]},
+    "acuerdo_privado": {"titulo": tr("Propuesta de una escena privada, contenido para adultos"), "resumen": lambda d: f"{str(d.get('texto', ''))[:60]}", "campos": [
+        c("id", tr("Identificador"), req=True), c("texto", tr("Lo que propone la otra persona"), "largo", tr("Con {n}. Acaba con la pregunta: el jugador dice que sí o que no."), req=True),
+        c("proteccion", tr("Solo con preservativo"), "si_no", tr("Si se marca y el jugador no lleva, lo dejan para otro día."))]},
+    "momento_privado": {"titulo": tr("Momento de la noche paso a paso en una escena privada, contenido para adultos"), "resumen": lambda d: f"{str(d.get('texto', ''))[:60]}", "campos": [
+        c("id", tr("Identificador"), req=True), c("texto", tr("Lo que pasa"), "largo", tr("Con {n}."), req=True),
+        c("opciones", tr("Lo que puede hacer el jugador"), "lista", tr("Tres suele ir bien. Se juegan en el orden de la lista."), sub="opcion_momento")]},
+    "opcion_momento": {"titulo": tr("Lo que puede hacer el jugador"), "resumen": lambda d: f"{d.get('texto', '?')} ({d.get('ritmo', '?')})", "campos": [
+        c("texto", tr("Qué hace"), req=True),
+        c("ritmo", tr("Cómo es"), "opcion", tr("Si coincide con el ritmo que le apetece hoy, acierta. Preguntar siempre acierta y le hace decir lo que quiere; dejarle decidir casi siempre."), req=True,
+          ops=RITMOS_NOCHE + [("pregunta", tr("Preguntar qué le apetece")), ("cede", tr("Dejar que decida la otra persona"))]),
+        c("respuesta", tr("Cómo responde"), "largo", tr("Con {n}. Vacío con Preguntar: entonces dice lo que quiere."))]},
+    "relato_privado": {"titulo": tr("Relatos de una persona, contenido para adultos"),
+                       "resumen": lambda d: tr('{get}: {len} relatos').format(get=(d.get('id', '?')), len=(len(d.get('relatos') or []))), "campos": [
+        c("id", tr("De quién son"), "texto", tr("El identificador de una persona de la vida social, como lucia; o, para la gente de la calle, el carácter con el que habla: amable, hablador, seco, timido o chulo."), req=True),
+        c("relatos", tr("Relatos"), "lista", tr("Cada uno con cómo empieza y cómo sigue. Salen en el momento a solas de una escena privada y no se repiten hasta haber salido todos."),
+          sub="par_relato", como_pares=("inicio", "sigue"))]},
+    "par_relato": {"titulo": tr("Relato"), "resumen": lambda d: f"{str(d.get('inicio', ''))[:60]}", "campos": [
+        c("inicio", tr("Cómo empieza"), "largo", tr("Con {n}, o con su nombre si es de una persona concreta."), req=True), c("sigue", tr("Cómo sigue"), "largo", req=True)]},
     "actividad": {"titulo": tr("Plan para una cita"), "resumen": lambda d: tr('{get}: {get2} euros').format(get=(d.get('nombre', '?')), get2=(d.get('precio', 0))), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True), c("precio", tr("Precio"), "entero", req=True, defecto=0),
         c("horas", tr("Horas que dura"), "decimal", req=True, defecto=2),
         c("lugares", tr("Tipos de sitio donde se hace"), "textos",
           tr("Un tipo de lugar por línea, por ejemplo cine, o bar, taberna y club. Una cita en persona se viene contigo y el plan pasa al llegar a un sitio de esos; "
-          "al quedar, el juego elige uno cerca de donde suele estar esa persona. Vacío, un paseo: se hace caminando, sin sitio fijo."))]},
+          "al quedar, el juego elige uno cerca de donde suele estar esa persona. Vacío, un paseo: se hace caminando, sin sitio fijo.")),
+        c("cita_accion", tr("Cita interactiva: qué se elige hacer"), "texto", tr("Con la opción de las citas interactivas, lo que eliges al llegar, por ejemplo Salir a la pista. Vacío, lo de serie.")),
+        c("cita_escenas", tr("Cita interactiva: lo que pasa"), "textos", tr("Una por línea, con {n}, su nombre; se cuenta una al azar. Vacío, lo de serie."))]},
     "regalo": {"titulo": tr("Regalo"), "resumen": lambda d: tr('{get}: {get2} euros').format(get=(d.get('nombre', '?')), get2=(d.get('precio', 0))), "campos": [
         c("id", tr("Identificador"), req=True), c("nombre", tr("Nombre"), req=True), c("precio", tr("Precio"), "entero", req=True, defecto=20),
         c("afinidad", tr("Afinidad que da"), "entero", req=True, defecto=5)]},
@@ -524,6 +558,13 @@ ESQUEMAS = {
         c("chofer_espera_min", tr("El chófer tarda en llegar, como poco, estos segundos"), "entero", minimo=1, maximo=600, defecto=25, grupo=tr("Chófer")),
         c("chofer_espera_max", tr("Y como mucho"), "entero", tr("Cada vez tarda un tiempo distinto entre los dos. Con lluvia tarda más, y de noche, algo menos."), minimo=1, maximo=900, defecto=75, grupo=tr("Chófer")),
         c("chofer_busqueda_max", tr("Nivel de búsqueda con el que todavía viene"), "entero", tr("Con más nivel de búsqueda que este, ni el chófer ni el mecánico se acercan."), minimo=0, maximo=5, defecto=2, grupo=tr("Chófer")),
+        c("motor_parado", tr("Por debajo de esta velocidad se puede apagar el motor, en metros por segundo"), "decimal",
+          tr("Con Mayúsculas E el jugador apaga el motor del vehículo y lo vuelve a arrancar. Solo se apaga con el vehículo parado o casi: por debajo de esta velocidad."),
+          minimo=0, maximo=20, defecto=1.0, grupo=tr("Motor")),
+        c("motor_danado_pct", tr("Por debajo de este estado, en por ciento, puede no arrancar"), "entero",
+          tr("Un vehículo muy dañado tose y a veces no arranca. Con cero, arranca siempre."), minimo=0, maximo=100, defecto=15, grupo=tr("Motor")),
+        c("motor_fallo_pct", tr("Probabilidad de que no arranque, en por ciento"), "entero",
+          tr("Cada intento con el vehículo por debajo del estado de arriba falla con esta probabilidad."), minimo=0, maximo=100, defecto=50, grupo=tr("Motor")),
         c("seguro_cuota", tr("Cuota diaria del seguro por cada vehículo en la calle, en euros"), "entero",
           tr("El seguro de los vehículos se contrata en el móvil, en Mis vehículos. Cada medianoche cobra esto por cada vehículo de tierra del jugador que esté en la calle; "
           "los del garaje no pagan. Con cero, el seguro sale gratis."), minimo=0, maximo=5000, defecto=12, grupo=tr("Seguro")),
@@ -1213,7 +1254,34 @@ ESQUEMAS = {
         c("escenas_cine", tr("Escenas del cine"), "textos", tr("Una por línea, con {n}."), grupo=tr("Escenas")),
         c("escenas_copas", tr("Escenas de salir de copas"), "textos", tr("Una por línea, con {n}."), grupo=tr("Escenas")),
         c("escenas_baile", tr("Escenas de ir a bailar"), "textos", tr("Una por línea, con {n}."), grupo=tr("Escenas")),
-        c("escenas_paseo", tr("Escenas de un paseo"), "textos", tr("Una por línea, con {n}."), grupo=tr("Escenas"))]},
+        c("escenas_paseo", tr("Escenas de un paseo"), "textos", tr("Una por línea, con {n}."), grupo=tr("Escenas")),
+        c("cita_accion_generica", tr("Cita interactiva: qué se elige hacer en un plan sin el suyo"), "textos",
+          tr("Una por línea; se usa una al azar. Lo de cada plan va en el propio plan, en Planes para citas."), grupo=tr("Citas interactivas")),
+        c("cita_escenas_generica", tr("Cita interactiva: lo que pasa en un plan sin escenas propias"), "textos", tr("Una por línea, con {n}; se cuenta una al azar."), grupo=tr("Citas interactivas")),
+        c("frases_cita_otro_dia", tr("Cita interactiva: te propone un plan para otro día"), "textos", tr("Una por línea, con {n} y {plan}."), grupo=tr("Citas interactivas")),
+        c("invitacion_cada_dias", tr("Días que pasan como poco entre una invitación y la siguiente"), "entero",
+          tr("Alguien de tu vida social te propone un plan por el móvil. Solo una invitación a la vez, y ninguna si ya has quedado con alguien."), minimo=1, maximo=60, defecto=3, grupo=tr("Invitaciones")),
+        c("invitacion_pct", tr("Probabilidad de que un día te inviten, en por ciento"), "entero", tr("Con cero, nadie te invita."), minimo=0, maximo=100, defecto=60, grupo=tr("Invitaciones")),
+        c("invitacion_afinidad", tr("Afinidad que hace falta para que te invite"), "entero", minimo=0, maximo=100, defecto=35, grupo=tr("Invitaciones")),
+        c("invitacion_dias_min", tr("Te invita si hace por lo menos estos días que no os veis"), "entero", minimo=0, maximo=60, defecto=1, grupo=tr("Invitaciones")),
+        c("invitacion_dias_max", tr("Y como mucho estos"), "entero", minimo=0, maximo=60, defecto=5, grupo=tr("Invitaciones")),
+        c("invitacion_margen", tr("Minutos que hay como poco entre la llamada y la hora del plan"), "entero", minimo=0, maximo=1440, defecto=120, grupo=tr("Invitaciones")),
+        c("llamada_desde", tr("Hora desde la que puede sonar el móvil"), "entero",
+          tr("Nunca suena en una misión, un trabajo, un combate, una persecución, en el pabellón de los combates, con un menú abierto ni en un servidor en línea."), minimo=0, maximo=23, defecto=9, grupo=tr("Invitaciones")),
+        c("llamada_hasta", tr("Hora hasta la que puede sonar"), "entero", minimo=1, maximo=24, defecto=21, grupo=tr("Invitaciones")),
+        c("llamada_minutos", tr("Minutos que suena antes de ser una llamada perdida"), "entero", minimo=1, maximo=120, defecto=10, grupo=tr("Invitaciones")),
+        c("frases_invitacion_llamada", tr("Te llama para invitarte"), "textos", tr("Una por línea, con {n}."), grupo=tr("Invitaciones")),
+        c("frases_invitacion_perdida", tr("Llamada perdida"), "textos", tr("Una por línea, con {n}."), grupo=tr("Invitaciones")),
+        c("frases_invitacion_titulo", tr("Al contestar"), "textos", tr("Una por línea, con {n}. Detrás se dice el plan."), grupo=tr("Invitaciones")),
+        c("frases_invitacion_no", tr("Le dices que mejor otro día"), "textos", tr("Una por línea, con {n}."), grupo=tr("Invitaciones")),
+        c("numero_confianza", tr("Confianza que hace falta para intercambiar números para una cita"), "entero",
+          tr("Con alguien de la calle a quien le gustas. Pasa a tu Vida social."), minimo=0, maximo=100, defecto=25, grupo=tr("Gente de la calle")),
+        c("numero_afinidad", tr("Afinidad, como mucho, con la que empezáis"), "entero", minimo=1, maximo=100, defecto=34, grupo=tr("Gente de la calle")),
+        c("frases_numero_si", tr("Os dais el número"), "textos", tr("Una por línea, con {n}."), grupo=tr("Gente de la calle")),
+        c("frases_numero_no", tr("No quiere darte el número"), "textos", tr("Una por línea, con {n}."), grupo=tr("Gente de la calle")),
+        c("frases_interes_si", tr("Mostrar interés en una cita, apto para todos: le gustas"), "textos", tr("Una por línea, con {n}. Sin nada de contenido para adultos."), grupo=tr("Gente de la calle")),
+        c("frases_interes_pronto", tr("Mostrar interés: todavía es pronto"), "textos", tr("Una por línea, con {n}."), grupo=tr("Gente de la calle")),
+        c("frases_interes_no", tr("Mostrar interés: te dice que no"), "textos", tr("Una por línea, con {n}."), grupo=tr("Gente de la calle"))]},
     "horario_local": {"titulo": tr("Horario de un tipo de local"), "resumen": lambda d: tr('{get}: de {get2} a {get3}').format(get=(d.get('tipo', '?')), get2=(d.get('abre', 0)), get3=(d.get('cierra', 24))), "campos": [
         c("tipo", tr("Tipo de local"), req=True, ayuda=tr("El tipo de lugar: tienda, bar, banco, cine... Los tipos que no tengan horario abren siempre.")),
         c("abre", tr("Hora a la que abre"), "entero", minimo=0, maximo=23, defecto=9),
@@ -1458,6 +1526,10 @@ SECCIONES = [
     ("encuentros", tr("Quedar en persona, horarios y confianza"), "ajuste_encuentros"), ("horarios_locales", tr("Horarios de los locales"), "horario_local"), ("objetos_valor", tr("Objetos de valor"), "objeto_valor"),
     ("personas", tr("Personas, contenido para adultos"), "persona"), ("sustancias", tr("Sustancias, contenido para adultos"), "sustancia"),
     ("actividades", tr("Planes para citas, contenido para adultos"), "actividad"), ("regalos", tr("Regalos, contenido para adultos"), "regalo"),
+    ("escenas_privadas", tr("Escenas privadas de cada tipo de noche, contenido para adultos"), "escena_privada"),
+    ("acuerdos_privados", tr("Propuestas de las escenas privadas, contenido para adultos"), "acuerdo_privado"),
+    ("momentos_privados", tr("Momentos de la noche en las escenas privadas, contenido para adultos"), "momento_privado"),
+    ("relatos_privados", tr("Relatos de cada persona, contenido para adultos"), "relato_privado"),
 ]
 
 

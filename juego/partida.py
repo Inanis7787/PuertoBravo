@@ -412,6 +412,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         m = int(self.reloj % 60)
         franja = tr("de la madrugada") if h < 6 else tr("de la mañana") if h < 13 else tr("de la tarde") if h < 21 else tr("de la noche")
         h12 = h % 12 or 12
+        if _pl():
+            return f"{h}:{m:02d}"
         return tr('{h12} y {m:02d} {franja}').format(h12=(h12), m=(m), franja=(franja)) if m else tr('{h12} en punto {franja}').format(h12=(h12), franja=(franja))
 
     def estado_musica(self):
@@ -513,6 +515,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         j = self.j.a_dict()
         j["x"], j["y"] = px, py
         j["mapa"] = self.mundo.id
+        if self.mundo.id == "arena":                             # en el pabellón no se queda nadie: la partida te deja en la puerta del gimnasio
+            j["mapa"], j["x"], j["y"] = self.vuelta_arena()
         j["guardaespaldas"] = sum(1 for p in self.personas if p.tipo == "aliado" and not p.muerto and not getattr(p, "de_banda", False))
         d = {"version": FORMATO, "jugador": j, "reloj": self.reloj, "dia": self.dia, "momento": time.time(),
              "fallos": dict(self.fallos), "decisiones": dict(self.decisiones), "saltadas": list(self.saltadas),
@@ -549,8 +553,15 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         from . import i18n
         jug = d.get("jugador", {})
         if isinstance(jug, dict):              # guardada en otro idioma: lo que se guarda por nombre, al de ahora
-            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla"))
+            d["jugador"] = i18n.al_idioma_de_ahora(jug, respetar=("nombre", "apellido", "dicho", "semilla", "invitacion", "ultimo_plan_propuesto", "contacto"))
         self.j.de_dict(d.get("jugador", {}))
+        for r in (self.j.relaciones.values() if isinstance(self.j.relaciones, dict) else ()):
+            if isinstance(r, dict):                              # una partida de antes de la 1.7.7: sin invitaciones ni contactos
+                r.setdefault("dia_invitacion", -999)
+                if r.get("invitacion") is not None and not isinstance(r["invitacion"], dict):
+                    r.pop("invitacion")
+                if r.get("contacto") is not None and not (isinstance(r["contacto"], dict) and r["contacto"].get("id")):
+                    r.pop("contacto")
         genero.poner(self.j.genero)
         if self.j.personaje == "propio":
             registro.ocultar(self.j.nombre)
@@ -790,7 +801,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self._reponer_veh_fuera()
             self._reponer_mis_vehiculos()
         self.barrio_act = self.mundo.barrio(x, y)["id"]
-        if self.barrio_act not in j.barrios_vistos:
+        if self.barrio_act not in j.barrios_vistos and self.mundo.tipo != "recinto":      # el pabellón no es una localidad
             j.barrios_vistos.append(self.barrio_act)
         self.cruce_act = self.mundo.cruce(x, y)
         self.lugar_act = self.lugar_cercano(22)
@@ -1346,7 +1357,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             lista += [(v.nombre + (tr(", vehículo aparcado") if v.ia == "aparcado" else tr(", policía") if v.ia == "policia" else tr(", en marcha") if v.ia else tr(", vehículo parado")), v.x, v.y, v)
                       for v in self.vehiculos if v is not self.j.veh and not v.muerto and v.dist(x, y) <= 70]
         if f in ("todo", "personas"):
-            lista += [(p.nombre + (tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if not p.muerto and p.dist(x, y) <= 60]
+            lista += [(_opis_radar(p) + (tr(" hostil") if p.hostil else ""), p.x, p.y, p) for p in self.personas if not p.muerto and p.dist(x, y) <= 60]
             lista += [(r.nombre + (tr(", tu amigo, al volante") if r.veh else tr(", tu amigo, a pie")), r.x, r.y, r) for r in getattr(self, "remotos", {}).values()
                       if r.mapa == self.mundo.id and r.visto and r.dist(x, y) <= 200]
         if f in ("todo", "objetos"):
@@ -1990,7 +2001,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
 
     def usar_botiquin(self):
         j = self.j
-        herido = self.aliado_herido_cerca() if j.salud >= j.salud_max else None
+        lleno = j.salud > j.salud_max - 1                              # a menos de un punto se dice «100»: no se gasta para nada
+        herido = self.aliado_herido_cerca() if lleno else None
         if j.objetos.get("botiquin", 0) <= 0:
             self.app.son("error")
             self.decir(tr("No te quedan botiquines."), True)
@@ -1999,8 +2011,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             herido.salud = min(self.salud_max_aliado(herido), herido.salud + 50)
             self.son("curar", cat="interfaz")
             self.decir(tr('Curas a {nombre} con un botiquín. {salud} Te quedan {botiquin}.').format(nombre=herido.nombre, salud=self.salud_aliado_txt(herido), botiquin=j.objetos['botiquin']), True)
-        elif j.salud >= j.salud_max:
-            self.decir(tr("Tu salud ya está al máximo."), True)
+        elif lleno:
+            self.app.son("error")
+            self.decir(tr("Tu salud ya está al máximo: guardas el botiquín."), True)
         else:
             j.objetos["botiquin"] -= 1
             j.salud = min(j.salud_max, j.salud + 50)
@@ -2107,7 +2120,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                                    and abs(v.x - x) < 120 and abs(v.y - y) < 120
                                    and not v.modelo.get("vuela") and not v.modelo.get("barco")
                                    and v.modelo.get("motor") not in ("motor_bici", "motor_moto")]
-        # dónde suena todo: el eco del barrio, y la altura si vas volando (solo lo usa el motor envolvente)
+        # dónde suena todo: el eco del barrio, y la altura si vas volando: los dos motores alejan con ella la calle
+        # (efectos y ambiente), y el envolvente además la pone por debajo
         from .audio_al import entorno_de
         self.mez.entorno = entorno_de(self.mundo.barrio(x, y).get("ambiente", ""))
         if self.mez.entorno == "calle" and self.mundo.tipo != "mar":
@@ -2120,6 +2134,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.mez.altura = 0.0 if alt <= 0 else (35.0 if not self.vuelo_real() else min(110.0, 20.0 + alt * 0.15))
 
     def _tiempo(self, dt):
+        minuto_antes = int(self.reloj)
         antes = int(self.reloj // 60)
         self.reloj += dt / 2.0
         self.pasar_necesidades(dt / 2.0)
@@ -2133,6 +2148,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.plazas_usadas.clear()
             self._cobrar_negocios()
             self.sortear_dia()
+        if self.j.relaciones and int(self.reloj) != minuto_antes and not self.en_servidor:
+            from . import encuentros                             # una invitación a salir: el móvil suena si no molesta (1.7.7)
+            encuentros.avisar_llamada(self)
         hora = int(self.reloj // 60)
         if hora != antes:
             r = 1.0 if self.en_servidor else random.random()     # y también si llueve
@@ -2209,7 +2227,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         if b["id"] != self.barrio_act:
             primera = self.barrio_act is None
             self.barrio_act = b["id"]
-            nuevo = b["id"] not in j.barrios_vistos
+            nuevo = b["id"] not in j.barrios_vistos and self.mundo.tipo != "recinto"
             if nuevo:
                 j.barrios_vistos.append(b["id"])
             if self.cfg["anunciar_barrios"] and not primera:
@@ -2296,7 +2314,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         if nuevo is not self.lugar_act:
             self.lugar_act = nuevo
             if nuevo:
-                if nuevo.id not in j.visitados:
+                if nuevo.id not in j.visitados and self.mundo.tipo != "recinto":
                     j.visitados.append(nuevo.id)
                 if self.cfg["anunciar_lugares"]:
                     extra = ""
@@ -2329,13 +2347,15 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         x, y = self.pos()
         b = self.mundo.barrio(x, y)
         nombre = b["ambiente"]
-        noche = self.es_noche()
+        techo = self.mundo.tipo == "recinto"                     # bajo techo (el pabellón): ni noche, ni lluvia, ni pájaros
+        noche = self.es_noche() and not techo
+        lluvia = self.lluvia and not techo
         if nombre != self.amb_nombre and self.mez.pedir(nombre):      # los ambientes largos se cargan al entrar en el barrio
             if self.amb_canal:
                 self.amb_canal.parar()
             self.amb_nombre = nombre
             self.amb_canal = self.son(nombre, bucle=True, cat="ambiente", vol=0.5)
-            self.mez.soltar({nombre, "amb_noche", "lluvia"} if (noche or self.lluvia) else {nombre})
+            self.mez.soltar({nombre, "amb_noche", "lluvia"} if (noche or lluvia) else {nombre})
         if self.amb_canal:
             self.amb_canal.volumen(0.22 if noche else 0.5)
         if noche and self.noche_canal is None and self.mez.pedir("amb_noche"):
@@ -2351,14 +2371,14 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             material = "lluvia_cabina"
         elif suelo in ("calzada", "acera", "plaza"):
             material = "lluvia_suelo"
-        lluvia = self.mez.capa(material, "lluvia")
-        if self.lluvia_canal and self.lluvia_canal.nombre != lluvia:
+        son_lluvia = self.mez.capa(material, "lluvia")
+        if self.lluvia_canal and self.lluvia_canal.nombre != son_lluvia:
             self.lluvia_canal.parar()
             self.lluvia_canal = None
-        if self.lluvia and self.lluvia_canal is None and (lluvia != "lluvia" or self.mez.pedir("lluvia")):
-            self.lluvia_canal = self.son(lluvia, bucle=True, cat="ambiente", vol=.38 if cabina else .55)
+        if lluvia and self.lluvia_canal is None and (son_lluvia != "lluvia" or self.mez.pedir("lluvia")):
+            self.lluvia_canal = self.son(son_lluvia, bucle=True, cat="ambiente", vol=.38 if cabina else .55)
             self.lluvia_canal.velo = .4 if cabina else 0.
-        elif not self.lluvia and self.lluvia_canal is not None:
+        elif not lluvia and self.lluvia_canal is not None:
             self.lluvia_canal.parar()
             self.lluvia_canal = None
         self.t_multitud -= dt
@@ -2375,7 +2395,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                     ruido = self.mez.capa("risa", "murmullo")
                 self.son(ruido, xy=(p.x, p.y), cat="ambiente", ref=3., maxd=38., vol=.34, tono=p.tono)
         self.t_azar -= dt
-        if self.t_azar <= 0:
+        if self.t_azar <= 0 and techo:
+            self.t_azar = random.uniform(4, 11)
+        elif self.t_azar <= 0:
             self.t_azar = random.uniform(4, 11)
             a = random.uniform(0, 2 * math.pi)
             d = random.uniform(18, 45)
@@ -2489,6 +2511,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         tope = max(1, round((max(1, m.peatones // 3) if noche else m.peatones) * self.azar_factor("peatones")))
         if self.lluvia:
             tope = max(1, tope // 2)
+        if m.peatones <= 0:                                      # un mapa sin peatones (la plataforma, el pabellón): ni uno
+            tope = 0
         if n < tope and not self.sv_peatones_comunes():
             bi, bj = m.bloque(x, y)
             bi = max(0, min(m.NX - 2, bi + random.choice([-1, 0, 0, 1])))
@@ -2572,3 +2596,34 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.forzando = None
         self.app.radio.apagar()
         self.mez.parar_todo()
+
+
+def _pl():
+    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
+    try:
+        from .i18n import actual
+        return actual() == "pl"
+    except Exception:  # noqa: BLE001
+        return False
+
+# ---------------------------------------------------------------- łatka polskiej wersji (latki/radar_przechodnie.py)
+def _opis_radar(p):
+    """Jak radar nazywa osobę: przechodnia opisuje płcią, wiekiem i zawodem; resztę zostawia jak była."""
+    if not _pl() or p.tipo != "civil" or p.hostil or getattr(p, "tag", None) or p.nombre not in ("Peatón", "Przechodzień"):
+        return p.nombre
+    try:
+        from .charla import ficha
+        f = ficha(p)
+    except Exception:                                     # noqa: BLE001 — radar nie może się wywrócić przez opis
+        return p.nombre
+    kobieta = f.get("genero") == "m"
+    wiek = f.get("edad", 40)
+    if wiek < 30:
+        osoba = "młoda kobieta" if kobieta else "młody mężczyzna"
+    elif wiek >= 60:
+        osoba = "starsza pani" if kobieta else "starszy pan"
+    else:
+        osoba = "kobieta" if kobieta else "mężczyzna"
+    zawod = str(f.get("oficio") or "").strip()
+    tekst = osoba + (", " + zawod if zawod else "")
+    return tekst[:1].upper() + tekst[1:]

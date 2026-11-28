@@ -311,9 +311,12 @@ class MezcladorAL(Mezclador):
             self.al.alSourcei(c._src, AL_SOURCE_RELATIVE, 1)
             self.al.alSource3f(c._src, AL_POSITION, float(max(-1.0, min(1.0, c.pan))), 0.0, -0.4 if c.pan else 0.0)
         else:
+            # la dirección, la del punto aparente (esquina o puerta); la distancia, la de la fuente de verdad
             dx, dy = aparente[0] - ox, aparente[1] - oy
             dz = c.alto - self.altura
-            d = math.hypot(math.dist(c.xy, (ox, oy)), dz)
+            d = math.dist(c.xy, (ox, oy))
+            if self.altura > 0 and c.cat in ("efectos", "ambiente"):    # volando, la calle queda abajo (ver audio.py)
+                d = math.hypot(d, self.altura - c.alto)
             if d >= c.maxd:
                 g = 0.0
             else:

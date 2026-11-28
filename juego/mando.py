@@ -80,6 +80,7 @@ ACCIONES = {
     "hablar": (tr("hablar con la persona de al lado"), K.K_j, 0, False),
     "especial": (tr("pescar en el mar, o sirena en vehículos de emergencias"), K.K_p, 0, False),
     "velocidad": (tr("decir la velocidad"), K.K_w, 0, False),
+    "motor": (tr("arrancar o apagar el motor"), K.K_e, S, False),
     "estado_vehiculo": (tr("estado del vehículo: cómo está, sus mejoras, el combustible y las averías"), K.K_w, S, False),
     "cruce": (tr("siguiente cruce: qué calle viene y a cuántos metros"), K.K_n, S, False),
     "necesidades": (tr("hambre, sed, sueño e higiene"), K.K_v, S, False),
@@ -155,6 +156,7 @@ MENU_ACCIONES = [
     (tr("Enderezar el vehículo hacia el punto cardinal más cercano"), K.K_e, 0, "coche", "libre", tr("Solo en conducción libre."), False),
     (tr("Cómo conduce el piloto del GPS: normal, con prisa, con mucha prisa o temerario"), K.K_y, S, "coche", None,
      tr("Cada pulsación pasa al estilo siguiente. Con prisa corre más y para en rojo; con mucha prisa va a toda velocidad y no para en los semáforos; temerario, además, no frena por el que va delante."), False),
+    (tr("Arrancar o apagar el motor"), K.K_e, S, "coche", None, tr("Con el vehículo parado, lo apaga: no gasta combustible ni se oye, para esperar en silencio u oír la radio aparcado. Otra vez, lo arranca."), False),
     (tr("Estado del vehículo"), K.K_w, S, "coche", None, tr("Cómo está el vehículo en el que vas: su estado, sus mejoras, el combustible y las averías."), False),
     (tr("Pescar en el mar, o sirena en vehículos de emergencias"), K.K_p, 0, "ambos", "mar_o_sirena", tr("Cuando oigas que pican, tira del sedal con el botón de atacar o el de interactuar."), False),
     (tr("Objetivo de la misión o del trabajo"), K.K_o, 0, "ambos", None, tr("Dice primero dónde está y hacia dónde va. Si el objetivo se mueve o corre el tiempo, dos pulsaciones seguidas leen la explicación entera."), False),
@@ -636,14 +638,15 @@ _BOTON_SOLO = ("a", "b", "x", "y", "lb", "rb")
 def _frase_boton(tipo, b):
     """«el botón A», «el gatillo derecho», «la cruceta arriba»: el botón, con su artículo."""
     n = NOMBRES[tipo].get(b, b)
+    el, la = ("", "") if _pl() else (tr("el "), tr("la "))          # en polaco no hay artículos
     if b in ("lt", "rt"):
-        return (tr("el ") + n) if tipo == "xbox" else tr("el botón {n}").format(n=n)
+        return (el + n) if tipo == "xbox" else tr("el botón {n}").format(n=n)
     if b in ("arriba", "abajo", "izquierda", "derecha"):
-        return tr("la ") + n
+        return la + n
     if b in ("l3", "r3"):
         return tr("la palanca izquierda pulsada") if b == "l3" else tr("la palanca derecha pulsada")
     if b in ("back", "start", "misc", "guide"):
-        return tr("el ") + n
+        return el + n
     if b == "touchpad":
         return tr("el panel táctil")
     return tr("el botón {n}").format(n=n)
@@ -656,7 +659,8 @@ def _boton_de(mapa, key, mod, contexto, frase, tipo):
         return None
     if len(acciones) > 1:
         f = frase.lower()
-        con_pista = [a for a in acciones if _PISTAS.get(a) and __import__("re").search(_PISTAS[a], f)]
+        pistas = _pistas()                                       # en polaco, con sus palabras; en los demás idiomas, como siempre
+        con_pista = [a for a in acciones if pistas.get(a) and __import__("re").search(pistas[a], f)]
         if len(con_pista) == 1:
             acciones = con_pista
     orden = [contexto, "coche" if contexto == "pie" else "pie"] if len(acciones) == 1 else [contexto]
@@ -806,3 +810,129 @@ def _textos_mando_en(texto, mapa, tipo="xbox", contexto="pie"):
         return frase
 
     return "".join(una_frase(t) for t in re.split(r"(?<=[.!?:;])(\s+)", texto))
+
+
+def _pl():
+    """Łatka działa tylko przy języku polskim: po hiszpańsku i angielsku gra zostaje jak u autora."""
+    try:
+        from .i18n import actual
+        return actual() == "pl"
+    except Exception:  # noqa: BLE001
+        return False
+
+# ---------------------------------------------------------------- łatka polskiej wersji (latki/pad_polski.py)
+_TECLAS_TXT.update({"enter": K.K_RETURN, "spacja": K.K_SPACE, "spację": K.K_SPACE, "spacji": K.K_SPACE, "tab": K.K_TAB,
+                    "ctrl": K.K_LCTRL, "przecinek": K.K_COMMA})
+_PISTAS_PL = {"freno_mano": "hamulec ręczn|ręczn", "atacar": "strzel|atak|uderz|bij", "recargar": "przeład",
+              "radio": "stacj|radio", "claxon": "klakson|trąb", "gritar": "krzyk|krzycz", "media_vuelta": "zawr",
+              "paseo": "spacer|chodz|idź|przejdź", "trabajo": "prac|zmian|służb", "hablar": "rozm|mów|pogad|zagad|powiedz"}
+
+
+def _pistas():
+    """Las pistas para elegir el botón de una frase: las de siempre y, solo con el juego en polaco, también las polacas."""
+    if not _pl():
+        return _PISTAS
+    return {k: (v + "|" + _PISTAS_PL[k] if k in _PISTAS_PL else v) for k, v in _PISTAS.items()}
+
+_NARZEDNIK_PL = (("przycisk ", "przyciskiem "), ("lewy spust", "lewym spustem"), ("prawy spust", "prawym spustem"),
+                 ("krzyżak ", "krzyżakiem "), ("panel dotykowy", "panelem dotykowym"), ("wciśnięcie ", "wciśnięciem "))
+
+
+def _nazwa_pl(tipo, b):
+    """Przycisk w mianowniku: „przycisk A”, „lewy spust”, „krzyżak w górę”."""
+    if b.startswith("+"):
+        return f"{NOMBRES[tipo].get(COMBINAR, COMBINAR)} + {NOMBRES[tipo].get(b[1:], b[1:])}"
+    n = NOMBRES[tipo].get(b, b)
+    if "," in n:                                              # „L3, wciśnięcie lewej gałki”
+        n = n.split(",", 1)[0]
+    return "przycisk " + n if " " not in n else n
+
+
+def _biernik_pl(tipo, b):
+    n = _nazwa_pl(tipo, b)
+    return {"wciśnięcie lewej gałki": "lewą gałkę, wciskając ją", "wciśnięcie prawej gałki": "prawą gałkę, wciskając ją"}.get(n, n)
+
+
+def _narzednik_pl(tipo, b):
+    n = _nazwa_pl(tipo, b)
+    for a, z in _NARZEDNIK_PL:
+        if n.startswith(a):
+            return z + n[len(a):]
+    return n
+
+
+def _textos_mando_pl(texto, mapa, tipo="xbox", contexto="pie"):
+    import re
+    if not texto or not isinstance(texto, str):
+        return texto
+    TECLA = r"(?P<tecla>Enter|Spacj[aęi]|Tab|Escape|Ctrl|F1|F9|przecinek|[A-ZŃ])(?![\wąćęłńóśźż+])"
+
+    def una_frase(frase):
+        def tecla_de(nombre):
+            n = nombre.lower()
+            if n in _TECLAS_TXT:
+                return _TECLAS_TXT[n]
+            if len(n) == 1 and "a" <= n <= "z":
+                return getattr(K, "K_" + n, None)
+            return None
+
+        def boton(m, mayus=False):
+            key = tecla_de(m.group("tecla"))
+            if key is None:
+                return None
+            return _boton_de(mapa, key, S if mayus else 0, contexto, frase, tipo)
+
+        def z_czasownikiem(m):                                   # „naciśnij Q”, „Naciśnij Shift+Y”
+            b = boton(m, bool(m.group("mayus")))
+            return m.group(0) if b is None else f"{m.group('verbo')} {_biernik_pl(tipo, b)}"
+        frase = re.sub(r"(?P<verbo>\b[Nn]aciśnij|\b[Nn]aciśnięcie|\b[Nn]aciskasz|\b[Pp]rzytrzymaj) (?:klawisz )?(?P<mayus>Shift\+)?" + TECLA,
+                       z_czasownikiem, frase)
+
+        def narzednik(m):                                        # „klawiszem F”, „Klawiszem L”
+            b = boton(m, bool(m.group("mayus")))
+            if b is None:
+                return m.group(0)
+            t = _narzednik_pl(tipo, b)
+            return t[0].upper() + t[1:] if m.group(0)[0].isupper() else t
+        frase = re.sub(r"\b[Kk]lawiszem (?P<mayus>Shift\+)?" + TECLA, narzednik, frase)
+
+        def mianownik(m):                                        # „klawisz O mówi”, „Klawisz P włącza syrenę”
+            b = boton(m, bool(m.group("mayus")))
+            if b is None:
+                return m.group(0)
+            t = _nazwa_pl(tipo, b)
+            return t[0].upper() + t[1:] if m.group(0)[0].isupper() else t
+        frase = re.sub(r"\b[Kk]lawisz (?P<mayus>Shift\+)?" + TECLA, mianownik, frase)
+
+        def luzem(m):                                            # „i Spację, żeby uderzyć”, „strzelaj Ctrl”
+            b = boton(m)
+            return m.group(0) if b is None else f"{m.group(1)} {_biernik_pl(tipo, b)}"
+        frase = re.sub(r"(?<![\wąćęłńóśźż])(i|albo|ani|strzelaj) " + TECLA + r"(?=,? żeby| i | albo |\.|,|$)", luzem, frase)
+
+        f = frase.lower()
+        acel = next((b for b in ORDEN_BOTONES if mapa.get("coche", {}).get(b) == "acelerar"), None)
+        fren = next((b for b in ORDEN_BOTONES if mapa.get("coche", {}).get(b) == "frenar"), None)
+        if acel and re.search(r"przyspiesz|gaz", f):
+            frase = re.sub(r"\bstrzałk[aęi] w górę\b", _biernik_pl(tipo, acel), frase)
+        if fren and re.search(r"hamuj|hamow|wsteczn", f):
+            frase = re.sub(r"\bstrzałk[aęi] w dół\b", _biernik_pl(tipo, fren), frase)
+        frase = re.sub(r"\b([Ss])trzałkami w lewo i w prawo\b", lambda m: ("L" if m.group(1) == "S" else "l") + "ewą gałką na boki", frase)
+        frase = re.sub(r"\b([Ss])trzałki w lewo i w prawo\b", lambda m: ("L" if m.group(1) == "S" else "l") + "ewa gałka na boki", frase)
+        frase = re.sub(r"\bstrzałkę w górę\b", "lewą gałkę do przodu", frase)
+        frase = re.sub(r"\bstrzałkę w dół\b", "lewą gałkę do tyłu", frase)
+        frase = re.sub(r"\bstrzałka w górę\b", "lewa gałka do przodu", frase)
+        frase = re.sub(r"\bstrzałka w dół\b", "lewa gałka do tyłu", frase)
+        frase = re.sub(r"\b([Ss])trzałkami\b", lambda m: ("L" if m.group(1) == "S" else "l") + "ewą gałką", frase)
+        frase = re.sub(r"\b([Ss])trzałki\b", lambda m: ("L" if m.group(1) == "S" else "l") + "ewa gałka", frase)
+        frase = re.sub(r"\b([Tt]rzymaj|[Pp]rzytrzymaj) Shift\b", lambda m: m.group(1) + " lewą gałkę wychyloną do końca", frase)
+        return frase
+
+    return "".join(una_frase(t) for t in re.split(r"(?<=[.!?:;])(\s+)", texto))
+
+
+_textos_mando_es = textos_mando
+
+
+def textos_mando(texto, mapa, tipo="xbox", contexto="pie"):
+    """Po polsku – polskie zwroty; w innych językach – oryginał autora."""
+    return (_textos_mando_pl if _pl() else _textos_mando_es)(texto, mapa, tipo, contexto)
