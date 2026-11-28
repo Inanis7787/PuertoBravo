@@ -546,7 +546,8 @@ def test_reducirle_a_golpes_tambien_vale_y_si_cae_se_cobra_menos(robot):
     assert o.rendido and not o.muerto
     assert "Intro para esposarle" in robot.dicho()
     # otro, que cae
-    p.caza_intro()
+    p.j.x, p.j.y = o.x + 2, o.y
+    assert p.caza_intro()
     p.dia += R.AJ.entero("vuelve_dias") + 1
     _aceptar(robot, p)
     c = p.j.caza

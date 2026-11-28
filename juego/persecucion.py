@@ -726,6 +726,10 @@ class Persecucion:
         vivos = sum(1 for v in self.vehiculos if getattr(v, "especial", False) and not v.muerto)
         if vivos >= AJ.entero("especial_max"):
             return
+        from .combate import PATRULLAS
+        if sum(1 for v in self.vehiculos if v.ia == "policia" and not v.muerto) >= PATRULLAS.get(j.estrellas, 4):
+            self.pol_t["especial"] = self.t + 3.0                # no llegan en tropel: en cuanto quede un hueco entre las patrullas
+            return
         self.pol_unidad_especial()
 
     def pol_unidad_especial(self):
