@@ -96,6 +96,9 @@ PRODUCTOS = [
     _pr("queso", tr("Queso, una cuña"), "lacteos", 3, 12, "nevera", hambre=18, salud=4, desc=tr("Se come tal cual, y entra en alguna receta.")),
     _pr("yogur", tr("Yogures"), "lacteos", 1, 8, "nevera", hambre=12, sed=5, salud=4, desc=tr("Se comen tal cual.")),
     _pr("pan", tr("Barra de pan"), "panaderia", 1, 2, "despensa", hambre=15, desc=tr("Se come tal cual, y entra en alguna receta. Mañana estará duro.")),
+    _pr("croissant", tr("Cruasán"), "panaderia", 1, 2, "despensa", hambre=12, animo=1, desc=tr("Recién hecho. Se come tal cual.")),
+    _pr("magdalenas", tr("Magdalenas, media docena"), "panaderia", 2, 5, "despensa", hambre=16, animo=1, desc=tr("Para el desayuno. Se comen tal cual.")),
+    _pr("empanada", tr("Empanada de atún, una porción"), "panaderia", 3, 2, "nevera", hambre=30, salud=5, desc=tr("Para comer sin cocinar, en casa o por la calle.")),
     _pr("arroz", tr("Arroz, un paquete"), "despensa", 1),
     _pr("macarrones", tr("Macarrones, un paquete"), "despensa", 1),
     _pr("garbanzos", tr("Garbanzos, un bote"), "despensa", 2),
@@ -128,6 +131,7 @@ TIPOS_TIENDA = [
     {"id": "sin_comida", "nombre": tr("Tienda que no vende comida para casa"), "pasillos": [], "palabras": ["ferretería", tr("efectos navales")], "recargo": 100},
     {"id": "ultramarinos", "nombre": tr("Ultramarinos o tienda de barrio"), "pasillos": ["fruteria", "lacteos", "panaderia", "despensa", "bebidas", "preparados"],
      "palabras": ["ultramarinos", "colmado", "economato"], "resto": True, "recargo": 110},
+    {"id": "panaderia", "nombre": tr("Panadería"), "pasillos": ["panaderia"], "palabras": [tr("panadería"), "horno", "obrador"], "recargo": 105},
 ]
 
 

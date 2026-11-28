@@ -1416,6 +1416,8 @@ def movil(p):
                 g = j.garajes.get(pid, [])
                 ops.append(Opcion(tr('{nombre_lugar}: casa, {len} de {get} vehículos en el garaje').format(nombre_lugar=(p.nombre_lugar(l)), len=(len(g)), get=(l.get('garaje', 0))),
                                   ayuda=tr("Una casa tuya y cuántos vehículos tienes en su garaje. Allí puedes guardar la partida, descansar y meter o sacar vehículos.")))
+        for t in __import__("juego.locales", fromlist=["x"]).propiedades_txt(p):          # los locales que has tomado (issue 55)
+            ops.append(Opcion(t, ayuda=tr("Un local que has tomado sin comprarlo. Para llevarlo, ve a él.")))
         for b in j.barcos:
             e = p.lug(b.get("en"))
             ops.append(Opcion(tr('Barco {get}, amarrado en {v}').format(get=(b.get('nombre', b['modelo'])), v=(p.nombre_lugar(e) if e else tr('puerto'))), ayuda=tr("Uno de tus barcos y el sitio donde está amarrado.")))
@@ -1706,6 +1708,8 @@ def lugar(p, l):
                                          Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True), ayuda=tr("Gratis. Quita la sed, con la vida realista.")))
         from . import menus_capo
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)
+        from . import locales
+        locales.opciones_lugar(p, l, app.pila[-1])               # trabajar de dependiente, y tomar un local o llevarlo (issue 55)
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
     menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
@@ -2442,6 +2446,7 @@ def _negocio(p, l):
         ] + ([Opcion(lambda: tr('Recoger la caja: {int} euros').format(int=(int(j.cajas.get(l.id, 0)))), lambda: (p.recoger_caja(l), mm.refrescar(False)),
                      ayuda=tr("Te llevas lo que hay en la caja, con un diez por ciento más por venir en persona. En la caja caben siete días."))] if j.cobro_negocios == "recoger" else [])
             + __import__("juego.menus_honrado", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
+            + __import__("juego.locales", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
         return
 

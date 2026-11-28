@@ -2120,6 +2120,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.repartir_ingresos_negocios(total)
         self.cobrar_banco()
         self.ingresos_territorios()
+        from . import locales
+        locales.dia(self)                                        # los locales que has tomado: lo que dan y lo que trama su dueño de antes (issue 55)
         from . import sistemas
         sistemas.paga(self)
         sistemas.sucesos_territorio(self)
