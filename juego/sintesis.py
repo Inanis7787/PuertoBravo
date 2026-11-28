@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 27
+VERSION_CACHE = 28
 PI2 = 2 * np.pi
 
 
