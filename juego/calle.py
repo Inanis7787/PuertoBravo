@@ -113,6 +113,7 @@ class Calle:
         self.heli = None
         self.t_heli = None
         self._reacciones = []
+        self.pol_limpiar()               # ni controles, ni pinchos, ni el perro policía (persecucion.py)
 
     def actualizar_calle(self, dt):
         self._decir_reacciones()
@@ -727,6 +728,8 @@ class Calle:
         h = self.heli
         if h and h["estado"] == "vigila" and l.tipo not in LISTAS["helicoptero_sin_techo"]:
             self._heli_pierde(tr("Al entrar bajo techo, el helicóptero te pierde de vista."))
+        if l.tipo not in LISTAS["helicoptero_sin_techo"]:
+            self.pol_bajo_techo()                                # y el perro policía se queda en la puerta (persecucion.py)
 
     def _heli_voz(self, texto):
         h = self.heli
@@ -749,6 +752,7 @@ class Calle:
         self.heli = {"estado": "llega", "veh": v, "ang": ang, "sentido": random.choice([-1, 1]), "t_oculto": 0.0, "t_visto": 0.0, "t_busca": 0.0,
                      "t_megafono": 0.0, "centro": (x, y), "vistos": set(), "pista": False}
         self.son("notificacion", cat="interfaz")
+        self.pol_radio("radio_helicoptero", prioridad=True, calle=self._pol_calle_de(x, y))
         self.decir(tr('Se oye un helicóptero: la policía te busca también desde el aire. {situar}. Mientras te tenga localizado no podrás despistar a nadie: pégate a una fachada, entra en un edificio o cambia de vehículo sin que te vea.').format(situar=(self.situar(v.x, v.y, tr('Viene')))))
 
     def _heli_fuera(self, texto=None, volver=None):

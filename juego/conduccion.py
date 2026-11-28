@@ -1172,7 +1172,7 @@ class Conduccion:
                 if v.sirena:
                     v.sirena.mover(v.x, v.y)
                 continue
-            if v.ia == "heli_policia":                           # el helicóptero de la policía: lo mueve calle.py
+            if v.ia in ("heli_policia", "lancha_policia"):       # el helicóptero de la policía lo mueve calle.py; las lanchas, persecucion.py
                 continue
             if v.ia == "servidor":                               # tráfico común: lo mueve el servidor
                 self.sv_trafico_paso(v, d, dt)

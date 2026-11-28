@@ -53,6 +53,11 @@ def salida(p, l):
         app.son("error")
         app.decir(tr("¡Con la policía pegada no puedes salir a la carretera! Despístalos primero."), True)
         return
+    corte = p.salida_cortada(l)                                  # con el nivel más alto, un control corta la carretera (persecucion.py)
+    if corte:
+        app.son("error")
+        app.decir(corte, True)
+        return
 
     def ir():
         app.cerrar(m)

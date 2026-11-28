@@ -293,7 +293,8 @@ def servicios(p):
         Opcion(lambda: tr('Cambiar la rueda pinchada con la de repuesto: llevas {get}').format(get=(j.objetos.get('rueda', 0))), rueda,
                ayuda=tr("Con el vehículo parado, estando en él o al lado. Tardas un cuarto de hora. Las ruedas de repuesto se compran en los talleres y en las gasolineras.")),
         Opcion(tr("Que venga la grúa a cambiarte la rueda"), grua_rueda,
-               ayuda=tr("Si has pinchado y no llevas repuesto. Cuesta el doble que en el taller, tarda media hora y no viene si te busca la policía."))] if p.averias_activas() else [])))
+               ayuda=tr("Si has pinchado y no llevas repuesto. Cuesta el doble que en el taller, tarda media hora y no viene si te busca la policía."))]
+        if p.averias_activas() or getattr(j.veh or p.tu_vehiculo(30), "pinchos", False) else [])))
 
 
 # ========================================================= habilidades y logros

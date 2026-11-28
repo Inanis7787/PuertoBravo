@@ -1004,6 +1004,23 @@ def opciones(app):
                   "Te pierde si te pegas a una fachada unos segundos o entras en un edificio, y no te reconoce si cambias de vehículo sin que te vea. Se le puede derribar con un rifle o un explosivo, "
                   "pero entonces la policía tarda el doble en olvidarte y el helicóptero se paga al ser detenido. Hace el nivel 5 bastante más difícil: por eso viene apagado. "
                   "En un servidor con policía común no sale.")),
+            si_no("controles_pinchos", tr("Controles de carretera y bandas de pinchos"),
+                  tr("Con sí, que es lo de serie, cuando te buscan mucho y vas en un vehículo la policía se adelanta mirando hacia dónde vas: corta la calle por delante con patrullas cruzadas, "
+                  "y lo avisa el juego con los metros y el nombre de la calle; el control suena desde donde está. Puedes desviarte antes de llegar o romperlo a toda velocidad, "
+                  "pero te hace daño y sube la búsqueda. Otras veces una patrulla tira una banda de pinchos en tu carril: cámbiate de carril o gira; si la pisas, revienta una rueda, "
+                  "el coche frena peor y no pasa de media velocidad. Los neumáticos reforzados del taller aguantan mejor. Con no, nada de esto. En un servidor con policía común no sale.")),
+            si_no("perros_policia", tr("Perros policía"),
+                  tr("Con sí, que es lo de serie, si vas a pie y te buscan mucho, la policía suelta un perro: se le oye ladrar y acercarse. Si te alcanza te muerde, vas más despacio un rato "
+                  "y a veces te tira al suelo. Se le despista subiendo a un vehículo, entrando en un edificio, metiéndote en el agua o corriendo lejos hasta que se cansa; "
+                  "si llevas pienso, a veces se para a comérselo. Herirle es delito. En un servidor con policía común no sale.")),
+            si_no("unidades_especiales", tr("Unidades especiales con el nivel de búsqueda más alto"),
+                  tr("Con sí, que es lo de serie, al nivel más alto llegan furgones blindados con agentes muy armados, en el mar te persiguen lanchas de la policía, "
+                  "y la policía corta con controles las carreteras que salen de la localidad: para salir hay que romperlos o despistarlos antes. Con no, el nivel más alto es como antes. "
+                  "En un servidor con policía común no sale.")),
+            si_no("radio_policia", tr("Radio de la policía, con un escáner o en una patrulla robada"),
+                  tr("Con sí, que es lo de serie, si llevas un escáner de frecuencias, que se compra en algunas tiendas y bazares, o vas en un coche de la policía robado, cuando te buscan oyes la radio de la policía: "
+                  "un chasquido de la emisora y el lector dice lo que hablan. Describen tu vehículo y su color o tu ropa, hacia dónde vas y por qué calle, y avisan de los controles, los pinchos, los refuerzos "
+                  "y de cuando te pierden. Sirve para saber dónde te buscan. Funciona también en un servidor en línea, salvo lo que lleva allí el servidor.")),
             si_no("guerra_calle", tr("Modo: guerra de barrios en la calle"),
                   tr("Con no, que es lo de siempre, los barrios se conquistan y se defienden desde el móvil, en Territorios. Con sí, cada barrio de las ciudades es de una banda y los suyos andan por sus calles. "
                   "Un barrio se conquista yendo allí: al tumbar a dos de los suyos, o plantándoles cara desde el móvil cuando ya estás dentro, la banda viene a por ti en tres oleadas. Tu propia banda acude a ayudarte. "
@@ -1823,6 +1840,21 @@ def _comprar_walkman(p):
     return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])) + (tr(". Ya lo tienes") if p.j.objetos.get("walkman") else ""), f, ayuda=o.get("desc", ""))
 
 
+def _comprar_escaner(p):
+    """El escáner de frecuencias de la policía (issue 56): con él, cuando te buscan, oyes la radio de la policía."""
+    o = next((x for x in p.datos["objetos"] if x["id"] == "escaner"), {"nombre": tr("Escáner de frecuencias de la policía"), "precio": 450, "desc": ""})
+
+    def f():
+        if p.j.objetos.get("escaner"):
+            p.app.decir(tr("Ya tienes uno. Cuando te busque la policía, oirás lo que dicen."), True)
+        elif p.pagar(o["precio"]):
+            p.j.objetos["escaner"] = 1
+            p.son("dinero", cat="interfaz")
+            p.app.decir(tr('{nombre} comprado. Cuando te busque la policía, oirás su radio: la emisora suena y el juego dice lo que hablan.').format(nombre=(o['nombre']))
+                        + ("" if p.cfg["radio_policia"] else tr(" Ahora mismo la radio de la policía está quitada en Opciones, La calle.")), True)
+    return Opcion(lambda: tr('{nombre}: {precio} euros').format(nombre=(o['nombre']), precio=(o['precio'])) + (tr(". Ya lo tienes") if p.j.objetos.get("escaner") else ""), f, ayuda=o.get("desc", ""))
+
+
 def _comprar_objeto(p, ident):
     o = next(x for x in p.datos["objetos"] if x["id"] == ident)
 
@@ -2197,7 +2229,7 @@ def _tienda(p, l):
     vende = l.get("vende")                                      # lo que vende además de comida; sin el campo, de todo, como siempre
     hay = (lambda ident: True) if not isinstance(vende, list) else (lambda ident: ident in vende)
     ops += ([_comprar_objeto(p, "botiquin")] if hay("botiquin") else []) + ([_comprar_objeto(p, "ganzua")] if hay("ganzua") else []) \
-        + ([_comprar_walkman(p)] if hay("walkman") else []) + [o for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])] \
+        + ([_comprar_walkman(p)] if hay("walkman") else []) + ([_comprar_escaner(p)] if hay("escaner") else []) + [o for a, o in armas_en_venta(p, l, con_arma=True) if hay(a["id"])] \
         + ([_comprar_objeto(p, "pienso")] if p.j.perro and hay("pienso") else []) \
         + [__import__("juego.loteria", fromlist=["x"]).opcion_en_local(p, l), Opcion(tr("Atracar la tienda"), atracar, ayuda=tr("Necesitas un arma de fuego en la mano. La policía te buscará, y la tienda te recuerda: durante unos días no te dejan entrar."))]
     m = _menu_lugar(p, l, ops)
@@ -2277,12 +2309,13 @@ def _comisaria(p, l):
         if p.pagar(p.precio("soborno_estrella", 400) * j.estrellas):
             p._fin_persecucion()
             p.app.decir(tr("Un sobre cambia de manos y tu expediente desaparece. Ya no te buscan."), True)
-    from . import agente
+    from . import agente, recompensas
     m = _menu_lugar(p, l, lambda: [Opcion(lambda: tr('Pagar un soborno para que dejen de buscarte: {v} euros').format(v=(p.precio('soborno_estrella', 400) * j.estrellas)), sobornar,
                                           ayuda=tr("Pagas por cada nivel de búsqueda que tienes y la policía deja de buscarte al momento. Si no te busca nadie, no pagas.")),
                                    Opcion(lambda: tr('Tu historial: {detenciones} detenciones').format(detenciones=(j.stats['detenciones'])), ayuda=tr("Cuántas veces te han detenido en toda la partida.")),
                                    Opcion(lambda: tr("Antecedentes penales. ") + p.hon_antecedentes_txt(), lambda: __import__("juego.menus_honrado", fromlist=["x"]).menu_antecedentes(p, l),
-                                          ayuda=tr("Lo que consta en tu ficha, cuándo caduca y cómo atenuarlo: servicios a la comunidad o un abogado."))] + agente.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False)))
+                                          ayuda=tr("Lo que consta en tu ficha, cuándo caduca y cómo atenuarlo: servicios a la comunidad o un abogado."))] + agente.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False))
+                    + recompensas.opciones_comisaria(p, l, Menu, Opcion, lambda: m.refrescar(False)))
 
 
 def _taller(p, l):
@@ -2323,6 +2356,7 @@ def _taller(p, l):
         if p.pagar(p.precio("pintura", 300)):
             p.son("pintura", cat="interfaz")
             p._fin_persecucion()
+            v.color = None                                       # de otro color: la radio de la policía ya no lo describe igual
             app.decir(tr("Pintura nueva y matrículas nuevas. La policía ya no busca este vehículo."), True)
     from . import realismo as R
     from . import sistemas
@@ -2332,6 +2366,7 @@ def _taller(p, l):
             app.decir(tr("No tiene ninguna rueda pinchada."), True)
         elif p.pagar(int(R.aj("precio_cambio_rueda"))):
             v.pinchada = False
+            v.pinchos = False
             p.son("reparar", cat="interfaz")
             app.decir(tr("Rueda cambiada. Vuelve a rodar bien."), True)
 
@@ -2358,7 +2393,8 @@ def _taller(p, l):
                Opcion(lambda: tr('Pasar la revisión: {int} euros. Lleva {int2} kilómetros').format(int=(int(R.aj('precio_revision'))), int2=(int(getattr(v, 'km', 0)))) + (tr(". Le toca") if getattr(v, "revision_debida", False) else ""), revision,
                       ayuda=tr("Aceite, frenos y ruedas. Si le toca y no la pasas, los frenos van perdiendo. Arregla también un pinchazo.")),
                Opcion(lambda: tr('Rueda de repuesto: {int} euros. Llevas {get}').format(int=(int(R.aj('precio_rueda'))), get=(j.objetos.get('rueda', 0))), repuesto,
-                      ayuda=tr("Para llevarla encima. Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado."))] if p.averias_activas() else []
+                      ayuda=tr("Para llevarla encima. Si pinchas, la cambias tú desde el móvil, en Servicios, con el vehículo parado."))] if p.averias_activas() else         [Opcion(lambda: tr('Cambiar la rueda que reventaron los pinchos de la policía: {int} euros').format(int=(int(R.aj('precio_cambio_rueda')))), rueda,
+                ayuda=tr("Te cambian la rueda que pisó la banda de pinchos y el vehículo vuelve a correr y a frenar como siempre."))] if getattr(v, "pinchos", False) and getattr(v, "pinchada", False) else []
     _menu_lugar(p, l, [Opcion(lambda: (tr('{nombre}, aparcado aquí al lado. ').format(nombre=v.nombre) if aparcado is not None else "")
                               + tr('Reparar {nombre}: {coste} euros. Estado {int} por ciento').format(nombre=(v.nombre), coste=(coste()), int=(int(100 * v.salud / v.salud_max))), reparar,
                               ayuda=tr("Lo dejan al 100 por ciento. Cuanto más dañado está y más vale, más cuesta.")),

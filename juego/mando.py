@@ -137,7 +137,7 @@ C = pygame.KMOD_CTRL
 # El menú de acciones: lo que el mando no tiene en un botón. Se abre con el botón de combinar y el gatillo derecho.
 # (frase, tecla, modificador, dónde vale: pie, coche o ambos, condición, explicación, se queda abierto)
 MENU_ACCIONES = [
-    (tr("Dar el alto a los sospechosos"), K.K_h, 0, "pie", "policia", tr("De servicio como policía, das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
+    (tr("Dar el alto a los sospechosos"), K.K_h, 0, "pie", "policia", tr("De servicio como policía, o a quien buscas por una recompensa: das el alto a quien tengas cerca. A quien se rinde se le esposa con el botón de interactuar, a su lado."), False),
     (tr("Gritar para espantar a los peatones"), K.K_h, 0, "pie", "sin_placa", tr("Un grito: los peatones de alrededor se apartan."), False),
     (tr("Hablar en personaje, para quien está cerca"), K.K_F10, S, "ambos", "servidor", tr("En un servidor con canales de rol: lo que dice tu personaje. Lo oye solo quien está cerca."), False),
     (tr("Describir lo que hace tu personaje"), K.K_F10, C, "ambos", "servidor", tr("En un servidor con canales de rol: cuentas una acción, y los que están cerca oyen tu nombre y lo que haces."), False),
@@ -200,7 +200,7 @@ def _condicion(p, cual):
     """¿Tiene sentido ofrecer ahora esa acción del menú de acciones?"""
     j = p.j
     if cual == "policia":
-        return bool(p.de_servicio())
+        return bool(p.de_servicio()) or bool(getattr(p, "caza_obj", None))      # de servicio, o con quien buscas por una recompensa a la vista
     if cual == "sin_placa":
         return not p.de_servicio()
     if cual == "servidor":
