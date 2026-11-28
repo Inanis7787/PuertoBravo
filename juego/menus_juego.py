@@ -1197,7 +1197,8 @@ GRUPOS = [(tr("Todos los lugares"), None), (tr("Mis casas y negocios"), "propio"
 
 
 GRUPOS += [(tr("Viajes: carreteras, autobuses y embarcaderos"), ("salida", "estacion", "embarcadero", "muelle", "nautica")),
-           (tr("Bancos, gimnasios, cines y otros servicios"), ("banco", "gimnasio", "cine", "hotel", "ropa", "loteria", "empenos", "concesionario", "pescaderia", "taberna", "pesca"))]
+           (tr("Bancos, gimnasios, cines y otros servicios"), ("banco", "gimnasio", "cine", "hotel", "ropa", "loteria", "empenos", "concesionario", "pescaderia", "taberna", "pesca")),
+           (tr("Negocios del crimen: nave, almacén y taller"), ("exportacion", "contrabando", "taller_armas"))]
 
 
 def _salida_txt(app):
@@ -1419,6 +1420,8 @@ def movil(p):
         for b in j.barcos:
             e = p.lug(b.get("en"))
             ops.append(Opcion(tr('Barco {get}, amarrado en {v}').format(get=(b.get('nombre', b['modelo'])), v=(p.nombre_lugar(e) if e else tr('puerto'))), ayuda=tr("Uno de tus barcos y el sitio donde está amarrado.")))
+        for t in p.imperio_resumen():                            # los negocios del crimen (imperio.py)
+            ops.append(Opcion(t, ayuda=tr("Un negocio del crimen tuyo y cómo va. Para gestionarlo, ve allí.")))
         ops.append(Opcion(tr('Cuenta del banco: {banco} euros').format(banco=(j.banco)), ayuda=tr("El dinero que tienes en el banco, aparte del que llevas encima. Se ingresa y se saca en los bancos.")))
         if p.negocios_tuyos():
             ops.insert(0, Opcion(lambda: tr('Cómo cobras tus negocios: {cobro_txt}').format(cobro_txt=(p.cobro_txt())), p.cambiar_cobro,
@@ -1657,7 +1660,8 @@ def lugar(p, l):
     from .combustible import tiene_surtidor
     if en_coche and tiene_surtidor(l) and p.gasta(j.veh):
         pass                                                     # en una gasolinera se reposta sin bajarse
-    elif en_coche and l.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren"):
+    elif en_coche and l.tipo not in ("taller", "desguace", "casa", "carrera", "salida", "muelle", "estacion", "embarcadero", "pesca", "monumento", "helipuerto", "tesoro", "aeropuerto", "tranvia", "tren",
+                                     "exportacion", "escondite"):
         app.decir(tr('{nombre}. Bájate del vehículo con F para entrar.').format(nombre=(l.nombre)), True)
         return
     if en_coche and abs(j.veh.vel) > 3:
@@ -1682,6 +1686,9 @@ def lugar(p, l):
     if l.tipo in ("empleo", "academia", "ong"):
         from . import menus_vida as mv
         f = {"empleo": mv.empleo, "academia": mv.academia, "ong": mv.ong}[l.tipo]
+    if l.tipo in ("exportacion", "contrabando", "taller_armas", "escondite"):          # los negocios del crimen (imperio.py)
+        from . import menus_imperio as mi
+        f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
     if f is None and p.vida_realista() and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
@@ -1692,7 +1699,7 @@ def lugar(p, l):
     if p.acompanante and l.tipo == "casa":                   # llegar juntos a casa: antes de que te reciba nadie (issue 29)
         from . import sistemas
         sistemas.visita_con_acompanante(p, l)
-    if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto"):
+    if not en_coche and l.tipo not in ("salida", "muelle", "embarcadero", "estacion", "pesca", "tesoro", "helipuerto", "carrera", "taxi", "tranvia", "tren", "aeropuerto", "escondite"):
         p.entrar_interior(l)
     f(p, l)
     if app.pila and app.pila[-1] is p:
@@ -1706,6 +1713,8 @@ def lugar(p, l):
                                          Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True), ayuda=tr("Gratis. Quita la sed, con la vida realista.")))
         from . import menus_capo
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)
+        from . import menus_imperio
+        menus_imperio.opciones_lugar(p, l, app.pila[-1])         # sabotear los camiones o el local de una empresa de la bolsa (imperio.py)
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
     menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
@@ -2442,6 +2451,7 @@ def _negocio(p, l):
         ] + ([Opcion(lambda: tr('Recoger la caja: {int} euros').format(int=(int(j.cajas.get(l.id, 0)))), lambda: (p.recoger_caja(l), mm.refrescar(False)),
                      ayuda=tr("Te llevas lo que hay en la caja, con un diez por ciento más por venir en persona. En la caja caben siete días."))] if j.cobro_negocios == "recoger" else [])
             + __import__("juego.menus_honrado", fromlist=["x"]).opciones_negocio(p, l, lambda: mm.refrescar(False))
+            + __import__("juego.menus_imperio", fromlist=["x"]).opciones_discoteca(p, l, lambda: mm.refrescar(False))
             + __import__("juego.menus_enlinea", fromlist=["x"]).opciones_propiedad(p, l))
         return
 

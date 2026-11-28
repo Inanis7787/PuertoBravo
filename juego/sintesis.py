@@ -950,12 +950,51 @@ def generar(semilla=7):
     _poner(pa, _nota(493.9, 0.5, 0.22, (1, 0.3, 0.1)), 0.22, 0.7)
     _poner(pa, _filtro(rpa.standard_normal(int(SR * 0.5)), 300, 2500) * np.sin(np.pi * _t(0.5) / 0.5) ** 2, 0.45, 0.25)
     S["noche_para"] = _norm(pa, 0.45)
+    # ----------------------------------------------- los negocios del crimen (versión 1.8.0): guardacostas, carga de cajas, sabotaje y redada.
+    # Cada uno con su propia semilla: no cambian los sonidos de antes.
+    rg = np.random.default_rng(5901)                             # guardacostas: el motor grave de una patrullera y una sirena de dos tonos, en bucle
+    tg = _t(2.4)
+    motor = _sierra(62.5, 2.4) * 0.5 + _sierra(125.0, 2.4) * 0.25 + _filtro(rg.standard_normal(len(tg)), 40, 380) * 0.6
+    motor *= 0.8 + 0.2 * np.sin(PI2 * 12.5 * tg)                 # el traqueteo del motor, con un número entero de vueltas en el bucle
+    tono = np.where((tg * 2.5) % 1.0 < 0.5, 760.0, 1010.0)       # dos tonos, cinco cambios en el bucle
+    sir = np.sin(PI2 * np.cumsum(tono) / SR)
+    sir = _filtro(sir + 0.3 * np.sign(sir), hi=3200) * 0.35
+    S["guardacostas"] = _norm(_bucle(np.tanh(1.4 * _filtro(motor, hi=1800)) + sir, 80), 0.6)
+    rc = np.random.default_rng(5902)                             # carga de cajas: tres golpes de madera sobre una cubierta y un arrastre
+    cj = np.zeros(int(SR * 1.3))
+    for t0, g in ((0.0, 1.0), (0.34, 0.85), (0.7, 0.95)):
+        _poner(cj, _barrido(150, 62, 0.16) * _decae(0.16, 0.05), t0, g)
+        _poner(cj, _filtro(rc.standard_normal(int(SR * 0.09)), 220, 1600) * _decae(0.09, 0.022), t0, 0.7 * g)
+        _poner(cj, _filtro(rc.standard_normal(int(SR * 0.03)), 1500, 4500) * _decae(0.03, 0.008), t0 + 0.005, 0.25 * g)
+    ta = _t(0.3)
+    _poner(cj, _filtro(rc.standard_normal(len(ta)), 500, 2600) * np.sin(np.pi * ta / 0.3) ** 2 * (0.6 + 0.4 * np.sin(PI2 * 23 * ta)), 0.95, 0.35)
+    S["carga_cajas"] = _norm(cj, 0.55)
+    rs = np.random.default_rng(5903)                             # sabotaje: dos tijeretazos en metal, el silbido del líquido de frenos y un goteo
+    sb = np.zeros(int(SR * 1.35))
+    for t0 in (0.0, 0.2):
+        _poner(sb, _filtro(rs.standard_normal(int(SR * 0.025)), 3000, 9000) * _decae(0.025, 0.006), t0, 0.9)
+        _poner(sb, _seno(2400, 0.06) * _decae(0.06, 0.015), t0, 0.35)
+    th = _t(0.6)
+    _poner(sb, _filtro(rs.standard_normal(len(th)), 2200, 8000) * np.exp(-th / 0.25) * np.minimum(1.0, th / 0.02), 0.36, 0.6)
+    for t0 in (0.95, 1.15):
+        _poner(sb, _barrido(1300, 700, 0.05) * _decae(0.05, 0.012), t0, 0.4)
+    S["sabotaje"] = _norm(sb, 0.5)
+    rr = np.random.default_rng(5904)                             # redada: tres golpes de ariete contra una puerta, la madera que salta y un aullido de sirena
+    rd = np.zeros(int(SR * 1.9))
+    for k, t0 in enumerate((0.0, 0.38, 0.76)):
+        _poner(rd, _barrido(95, 38, 0.24) * _decae(0.24, 0.07), t0, 1.0)
+        _poner(rd, _filtro(rr.standard_normal(int(SR * 0.14)), 120, 1300) * _decae(0.14, 0.035), t0, 0.8)
+        if k == 2:
+            _poner(rd, _filtro(rr.standard_normal(int(SR * 0.22)), 900, 5000) * _decae(0.22, 0.06), t0 + 0.02, 0.6)
+    _poner(rd, _filtro(_barrido(600, 1350, 0.6, "cuadrada"), hi=3000) * np.sin(np.pi * _t(0.6) / 0.6) ** 0.7, 1.15, 0.3)
+    S["redada"] = _norm(rd, 0.55)
     return S
 
 
 # Sonidos que el juego reproduce en bucle: si los sustituyes, el final debe empalmar con el principio.
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
-BUCLES = {"amb_pabellon", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia"}
+BUCLES = {"amb_pabellon", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia",
+          "guardacostas"}
 
 
 def es_bucle(nombre):

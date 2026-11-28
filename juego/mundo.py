@@ -83,7 +83,8 @@ def _es_dato(nombre):
 SECCIONES_VIDA = ("sucesos", "prendas", "complementos", "protecciones", "jornadas", "combates", "combustible", "muebles", "mejoras", "realismo", "ambiente", "tarifas", "vehiculos_propios", "calle", "guerra_barrios",
                   "carta_domicilio", "cartas", "domicilio", "atracos", "pactos", "reconquista", "contratos", "reacciones", "planes_pareja", "convivencia", "alquiler", "desguace", "mochila", "objetos_valor", "encuentros", "horarios_locales", "calzado", "vestuario", "bolsa", "bolsa_empresas", "necesidades", "capo", "policia_oficio", "avisos_policia",
                   "pasillos", "productos", "tipos_tienda", "recetas", "cocina", "escolta_misiones", "persecuciones", "golpes", "papeles_golpe", "vuelo", "aeronaves", "mapa_aire",
-                  "vida_honrada", "titulos", "empleos_fijos", "mejoras_negocio", "incidencias_trabajo", "buenas_acciones")
+                  "vida_honrada", "titulos", "empleos_fijos", "mejoras_negocio", "incidencias_trabajo", "buenas_acciones",
+                  "exportacion", "encargos_exportacion", "contrabando", "rutas_contrabando", "taller_armas", "pedidos_armas", "discoteca", "discoteca_opciones")
 # Contenido para adultos de la noche con alguien: cada archivo y sus secciones. Los mods las suman o las sustituyen por id.
 ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_privados", "momentos_privados")),
                      ("relatos_privados.json", ("relatos_privados",)),
@@ -223,8 +224,9 @@ def cargar_datos(con_mods=True, traducir=True):
     realismo.configurar(d)
     gente.configurar(d)
     misvehiculos.configurar(d)
-    from . import bolsa, encuentros, mochila
+    from . import bolsa, encuentros, imperio, mochila
     mochila.configurar(d)
+    imperio.configurar(d)                                      # los negocios del crimen: pedidos, rutas, bandas y discoteca (1.8.0)
     bolsa.configurar(d)
     encuentros.configurar(d)
     calle.configurar(d)
@@ -308,6 +310,7 @@ class Lugar:
             "protectora": "lugar_protectora", "feria": "lugar_casino", "tesoro": "lugar_boya", "club": "lugar_club", "proveedor": "lugar_proveedor",
             "empleo": "lugar_empleo", "academia": "lugar_academia", "ong": "lugar_ong",
             "tranvia": "lugar_tranvia", "tren": "lugar_tren", "aeropuerto": "lugar_aeropuerto",
+            "exportacion": "lugar_taller", "taller_armas": "lugar_taller",
         }.get(self.tipo, "lugar_generico")
 
     def get(self, k, defecto=None):

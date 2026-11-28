@@ -223,6 +223,8 @@ SONIDOS = {
         ("celda", tr("Puerta del calabozo"), tr("Te han detenido y te encierran: la puerta del calabozo.")),
         ("multa", tr("Multa"), tr("Te han puesto una multa: el silbato del agente.")),
         ("emisora", tr("Emisora de la policía"), tr("Cuando trabajas de agente: el chasquido del canal y dos pitidos. Entras de servicio, llega un aviso o termina el turno.")),
+        ("guardacostas", tr("Patrullera de los guardacostas"), tr("Llevas contrabando por mar y te han visto: el motor de la patrullera y su sirena, en el sitio por donde viene. Aléjate hasta dejar de oírla.")),
+        ("redada", tr("Redada"), tr("La policía ha entrado en uno de tus negocios del crimen: golpes de ariete contra la puerta y una sirena.")),
     ],
     "gente": [
         ("paso_npc", tr("Pasos de otra persona"), tr("Alguien camina cerca de ti.")),
@@ -248,6 +250,8 @@ SONIDOS = {
     "dinero": [
         ("dinero", tr("Dinero"), tr("Has ganado dinero.")),
         ("caja", tr("Caja registradora"), tr("Pagas una compra o haces una operación en el banco.")),
+        ("carga_cajas", tr("Carga de cajas"), tr("Se cargan o se descargan cajas: las del contrabando al llegar al almacén, o lo que tu gente baja al sótano de la discoteca. Tres golpes de madera y un arrastre.")),
+        ("sabotaje", tr("Sabotaje"), tr("Has saboteado un camión de una empresa de la bolsa: dos tijeretazos en el metal y el silbido del líquido de frenos.")),
         ("cesta", tr("Cesta de la compra"), tr("Echas un producto a la cesta: un golpe sordo y el alambre que tiembla. Más grave, lo devuelves al estante.")),
         ("bolsa", tr("Bolsa"), tr("Has comprado acciones en la bolsa.")),
         ("recoger", tr("Objeto recogido"), tr("Recoges un objeto del suelo.")),
