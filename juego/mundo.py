@@ -86,7 +86,9 @@ SECCIONES_VIDA = ("sucesos", "prendas", "complementos", "protecciones", "jornada
                   "vida_honrada", "titulos", "empleos_fijos", "mejoras_negocio", "incidencias_trabajo", "buenas_acciones")
 # Contenido para adultos de la noche con alguien: cada archivo y sus secciones. Los mods las suman o las sustituyen por id.
 ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_privados", "momentos_privados")),
-                     ("relatos_privados.json", ("relatos_privados",)))
+                     ("relatos_privados.json", ("relatos_privados",)),
+                     # las noches con alguien (issue 53, noches.py): tipos de noche, tienda íntima, fantasías, ambientes y ajustes
+                     ("noches.json", ("tipos_noche", "articulos_intimos", "fantasias", "ambientes_noche", "ajustes_noches")))
 SECCIONES_PRIVADAS = tuple(clave for _, claves in ARCHIVOS_PRIVADOS for clave in claves)
 
 
@@ -229,6 +231,8 @@ def cargar_datos(con_mods=True, traducir=True):
     guerra.configurar(d)
     golpes.configurar(d)
     vuelo.configurar(d)
+    from . import noches
+    noches.configurar(d)
     from . import agente, ajustes, alquiler, atracos, compra, bolsa, capo, contratos, convivencia, desguace, domicilio, encuentros, mochila, necesidades, vestuario, escolta, honrado, pactos, reacciones, reconquista      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     ajustes.configurar_todos(d)
     return d
