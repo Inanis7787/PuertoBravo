@@ -40,7 +40,7 @@ AJ = Ajustes("ajustes_noches", {
     "frases_para": [tr("A mitad, {n} te pone una mano en el pecho. «Para. Esto no es lo mío.»")],
     "frases_parar_preguntando": [tr("Paras en seco y le preguntas si está bien. {n} respira, te sonríe y te da las gracias. Acabáis la noche abrazados, sin más.")],
     "frases_parar_callando": [tr("Paras. {n} se da la vuelta y tarda un rato en volver a buscarte. Al final os dormís cerca, pero no tanto.")],
-    "frases_deseo_limite": [tr("«Y ya que hablamos de esto: {f}, eso no. Prefiero decírtelo.»")],
+    "frases_deseo_limite": [tr("{n} te lo dice claro: «Y ya que hablamos de esto: {f}, eso no. Prefiero decírtelo.»")],
     "frases_deseo_nada": [tr("«Ya sabes todo lo que me gusta», dice {n}. «Y lo que no, también.»")],
     "frases_propone_pareja": [tr("{n} se te acerca al oído: «¿Y si esta noche probamos {f}?»")],
     "frases_propone_no": [tr("«Hoy no», le dices. {n} sonríe. «Vale. Me lo guardo para otro día.»")],
@@ -301,7 +301,7 @@ def contar_deseo(p, pid, pers):
         if f["id"] not in it["sabe"]:
             saber(r, f["id"], "no")
             p.son("susurro", cat="interfaz", vol=0.6)
-            return p.decir(f"{n}: " + AJ.frase("frases_deseo_limite", n=n, f=str(f.get("propuesta", nombre_de(f)))), True)
+            return p.decir(AJ.frase("frases_deseo_limite", n=n, f=str(f.get("propuesta", nombre_de(f)))), True)
     return p.decir(AJ.frase("frases_deseo_nada", n=n), True)
 
 

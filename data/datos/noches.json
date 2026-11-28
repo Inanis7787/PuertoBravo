@@ -454,7 +454,7 @@
         "Lo dejáis. Ninguno de los dos dice nada durante un rato. Luego {n} te coge la mano, sin muchas ganas de hablar."
       ],
       "frases_deseo_limite": [
-        "«Y ya que hablamos de esto: {f}, eso no. Prefiero decírtelo.»",
+        "{n} te lo dice claro: «Y ya que hablamos de esto: {f}, eso no. Prefiero decírtelo.»",
         "{n} baja la voz un momento. «Una cosa que no me apetece nada: {f}. Lo demás, lo hablamos.»"
       ],
       "frases_deseo_nada": [
