@@ -5640,7 +5640,11 @@
   "Volumen de vehículos": "Głośność pojazdów",
   "Blanda, de goma": "Miękka, gumowa",
   "Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": "Jak brzmi przy chodzeniu: warstwa, która towarzyszy każdemu krokowi. Bez wartości: miękka.",
-  "De bota, grave y pesada": "Buta z cholewką, niska i ciężka",
+  "De bota, grave y pesada": "Jak w butach z cholewką, głucha i ciężka",
   "Dura, de tacón o de cuero": "Twarda, obcas albo skóra",
-  "Suela": "Podeszwa"
+  "Suela": "Podeszwa",
+  "Abrocharse el cinturón": "Zapinanie pasa",
+  "Quitarse el cinturón": "Odpinanie pasa",
+  "Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": "Osoba, która ci towarzyszy, wsiada z tobą do samochodu i zapina pas: szelest taśmy i kliknięcie zamka z jej fotela.",
+  "Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.": "Osoba, która ci towarzyszy, odpina pas przed wyjściem: przycisk, kliknięcie i taśma, która się zwija."
 }

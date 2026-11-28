@@ -5218,5 +5218,9 @@
  "Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": "How it sounds when walking: a layer that goes with each step. With no value, soft.",
  "De bota, grave y pesada": "Boot, deep and heavy",
  "Dura, de tacón o de cuero": "Hard, heel or leather",
- "Suela": "Sole"
+ "Suela": "Sole",
+ "Abrocharse el cinturón": "Fastening a seatbelt",
+ "Quitarse el cinturón": "Unfastening a seatbelt",
+ "Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": "Your companion gets into a car with you and fastens their seatbelt: the strap and the click of the buckle, from their seat.",
+ "Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.": "Your companion unfastens their seatbelt before getting out: the button, the click and the strap winding back."
 }

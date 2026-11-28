@@ -1085,6 +1085,44 @@ def terminar_paseo(p, motivo=""):
     p.decir((motivo + " " if motivo else "") + (tr('{nombre} se despide. Lo ha pasado bien contigo.').format(nombre=(a['nombre'])) if a["puntos"] >= 4 else tr('{nombre} se despide.').format(nombre=(a['nombre']))))
 
 
+def _lado_acompanante(v):
+    """El asiento de al lado: casi un metro a la derecha del centro del vehículo, mirando hacia donde va."""
+    import math
+    rad = math.radians(v.rumbo + 90)
+    return v.x + math.sin(rad) * .9, v.y + math.cos(rad) * .9
+
+
+def _con_cinturon(v):
+    m = v.modelo
+    return not (m.get("barco") or m.get("motor", "") in ("motor_moto", "motor_bici"))
+
+
+def sonidos_viaje_acompanante(p, a):
+    """Tu acompañante sube y baja por su lado: su puerta suena un poco después de la tuya y, en un coche, se abrocha
+    el cinturón al subir y se lo quita antes de abrir para bajar. Una moto, una bici o un barco no tienen cinturón."""
+    v = p.j.veh
+    if v is not a.get("veh"):
+        antes, a["veh"] = a.get("veh"), v
+        cola = a.setdefault("cola_sonidos", [])
+        cola.clear()
+        if v is not None:
+            cola.append((p.t + .45, "puerta", v))
+            if _con_cinturon(v):
+                cola.append((p.t + 1.35, "cinturon_abrochar", v))
+        elif antes is not None:
+            if _con_cinturon(antes):
+                cola.append((p.t, "cinturon_quitar", antes))
+            cola.append((p.t + (.5 if _con_cinturon(antes) else .25), "puerta", antes))
+    cola = a.get("cola_sonidos")
+    while cola and cola[0][0] <= p.t:
+        _t, que, veh = cola.pop(0)
+        xy = _lado_acompanante(veh)
+        if que == "puerta":
+            p.son_puerta(veh, xy=xy)
+        else:
+            p.son(que, xy=xy, ref=2, maxd=15, vol=.6)
+
+
 def paso_acompanante(p, dt):
     """Cada fotograma: te sigue, cuenta el paseo y reacciona a los sitios a los que le llevas."""
     import math
@@ -1092,6 +1130,7 @@ def paso_acompanante(p, dt):
     j = p.j
     x, y = p.pos()
     d = math.hypot(a["x"] - x, a["y"] - y)
+    sonidos_viaje_acompanante(p, a)
     if j.veh:
         a["x"], a["y"] = x, y
     elif d > 3.0:

@@ -139,6 +139,8 @@ SONIDOS = {
         ("arranque", tr("Arrancar el motor"), tr("Arrancas el motor de un vehículo.")),
         ("motor_apagar", tr("Apagar el motor"), tr("Giras la llave y el motor baja de vueltas hasta pararse: lo has apagado con Mayúsculas E.")),
         ("puerta_coche", tr("Puerta de un vehículo"), tr("Subes a un vehículo o te bajas de él.")),
+        ("cinturon_abrochar", tr("Abrocharse el cinturón"), tr("Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.")),
+        ("cinturon_quitar", tr("Quitarse el cinturón"), tr("Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.")),
         ("claxon", tr("Claxon de coche"), tr("Tocas el claxon, o te lo toca otro conductor. Tu chófer lo toca dos veces al llegar, y tu mecánico cuando te deja un vehículo.")),
         ("claxon_camion", tr("Bocina de camión"), tr("La bocina de un camión o de un autobús.")),
         ("claxon_bici", tr("Timbre de bicicleta"), tr("El timbre de una bicicleta.")),
