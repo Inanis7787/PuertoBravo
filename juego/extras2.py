@@ -61,7 +61,27 @@ LOGROS = [
     ("titulado", tr("Con todas las letras"), tr("Consigue tres títulos."), lambda p: len(p.hon_titulos()) >= 3),
     ("buen_camino", tr("El buen camino"), tr("Termina la historia del buen camino con el final honrado."), lambda p: (p.decisiones.get("_final_honrado") or {}).get("clase") == "honrado"),
     ("samaritano", tr("Buen[|a] samaritan[o|a]"), tr("Haz diez buenas acciones por la calle."), lambda p: p.j.stats.get("buenas_acciones", 0) >= 10),
+    # más para los vehículos (issue 58, versión 1.8.0)
+    ("acrobata", tr("Especialista de cine"), tr("Haz limpios todos los saltos con rampa."), lambda p: _todos(p.j.saltos, "acrobacias", "RAMPAS")),
+    ("paracaidista", tr("Justo en el centro"), tr("Toma tierra en el centro de una diana con el paracaídas."), lambda p: any(int(n) >= _puntos_max() for n in p.j.paracaidismo.values())),
+    ("medallista", tr("Alumn[o|a] de oro"), tr("Saca la medalla de oro en todos los retos de las escuelas de vuelo y de navegación."),
+     lambda p: _todos([k for k, e in p.j.retos.items() if (e or {}).get("m") == 3], "escuelas", "RETOS")),
+    ("as_del_aire", tr("As del aire"), tr("Gana todas las carreras aéreas."), lambda p: bool([c for c in p.datos["carreras"] if c.get("tipo") == "aire"])
+     and all(c["id"] in p.j.stats["carreras"] for c in p.datos["carreras"] if c.get("tipo") == "aire")),
+    ("pecios", tr("Buzo de los pecios"), tr("Saca todo lo que guardan los pecios del fondo del mar."),
+     lambda p: bool(__import__("juego.pecios", fromlist=["x"]).PECIOS) and all(pe["id"] + ":" + c["id"] in p.j.pecios for pe in __import__("juego.pecios", fromlist=["x"]).PECIOS for c in pe["cosas"])),
 ]
+
+
+def _todos(hechos, modulo, lista):
+    """¿Están hechos todos los de esa lista de los datos? Con la lista vacía, no."""
+    todos = getattr(__import__("juego." + modulo, fromlist=["x"]), lista)
+    return bool(todos) and all(x["id"] in hechos for x in todos)
+
+
+def _puntos_max():
+    from .acrobacias import AJP
+    return AJP.entero("puntos_1")
 
 
 # Las clases de suceso callejero que sabe llevar el juego; cada suceso de los datos (sección sucesos) es de una.

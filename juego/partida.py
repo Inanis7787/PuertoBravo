@@ -48,6 +48,10 @@ from .online import Online
 from .enlinea import EnLinea
 from .trabajos import Trabajos
 from .vida import Vida
+from .tuneo import Tuneo
+from .acrobacias import Acrobacias
+from .escuelas import Escuelas
+from .pecios import Pecios
 
 UMBRAL_ESTRELLAS = [1, 4, 8, 13, 20]
 
@@ -91,7 +95,8 @@ def migrar(d):
 
 
 class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
-              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo):
+              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo,
+              Tuneo, Acrobacias, Escuelas, Pecios):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -201,6 +206,10 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.honrado_iniciar()           # la vida y sus consecuencias: prestigio, antecedentes, carrera, empresa y banco (honrado.py)
         self.golpes_iniciar()            # los golpes preparados con tu banda (golpes.py)
         self.vuelo_iniciar()             # volar de verdad: secuestros, vuelos comerciales y hangares (vuelo.py)
+        self.tuneo_iniciar()             # nitro, turbo, escape, claxon, detector y compartimento oculto (tuneo.py)
+        self.acrobacias_iniciar()        # saltos con rampa y paracaídas (acrobacias.py)
+        self.escuelas_iniciar()          # retos de las escuelas de vuelo y de navegación (escuelas.py)
+        self.pecios_iniciar()            # buceo con propulsor y pecios (pecios.py)
         if guardado:
             self.cargar_dict(guardado)
         else:
@@ -824,6 +833,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         j = self.j
         if self.transicion:
             return
+        if self.caida and self.tecla_caida(ev):                  # en el aire, con el paracaídas (acrobacias.py)
+            return
         if k == pygame.K_ESCAPE:
             mj.pausa(self)
         elif k == pygame.K_F1:
@@ -990,6 +1001,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
 
     def _fin_agua(self):
         self.nadando = self.buceando = False
+        self.propulsor_sonido(False)
         if self.agua_canal is not None:
             self.agua_canal.parar()
             self.agua_canal = None
@@ -1010,7 +1022,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.t_fondo = 5.0
             self.son("salpicadura", vol=0.6, tono=0.7)
             self.agua_canal = self.son("bajo_agua", bucle=True, vol=0.6, cat="ambiente")
-            self.decir(tr("Te sumerges. Aguantas la respiración una media hora de reloj de arena: unos treinta segundos. Con la X vuelves a subir."), True)
+            if self.j.equipo_buceo:                              # con el equipo de buceo con propulsor (pecios.py)
+                from . import pecios
+                self.decir(tr("Te sumerges con las botellas y el propulsor. Tienes aire para unos {s} segundos, y el sonar te lleva a los pecios. Con la X vuelves a subir.").format(s=pecios.AJ.entero("aire_segundos")), True)
+            else:
+                self.decir(tr("Te sumerges. Aguantas la respiración una media hora de reloj de arena: unos treinta segundos. Con la X vuelves a subir."), True)
 
     def nadar(self, dt):
         """Un fotograma en el agua sin barco. Devuelve True si ha cambiado el mapa (te has ahogado o has llegado a tierra)."""
@@ -1023,7 +1039,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         se_mueve = bool(dx or dy)
         if se_mueve:
             n = math.hypot(dx, dy)
-            vel = 1.1 if self.buceando else 1.7
+            from . import pecios
+            vel = (pecios.AJ("vel_propulsor") if self.con_propulsor() else 1.1) if self.buceando else 1.7
             nx, ny = j.x + dx / n * vel * dt, j.y + dy / n * vel * dt
             if self.mundo.transitable(nx, ny):
                 j.x, j.y = nx, ny
@@ -1034,9 +1051,17 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
                 self.t_brazada = 0.85
                 self.son("brazada", vol=0.3 if self.buceando else 0.7, tono=(0.6 if self.buceando else 1.0) * random.uniform(0.93, 1.07),
                          pan=-0.3 if int(self.t / 0.85) % 2 else 0.3)
-        self.aguante -= (1.1 if se_mueve else 0.35) * dt
+        self.propulsor_sonido(se_mueve)                          # el zumbido del propulsor, buceando con el equipo (pecios.py)
+        if self.con_propulsor():
+            from . import pecios
+            self.aguante -= (1.1 if se_mueve else 0.35) * dt * pecios.AJ("cansancio") / 100.0
+            self.aire -= dt * 100.0 / max(30.0, pecios.AJ("aire_segundos"))
+            self.pecios_paso(dt)
+        else:
+            self.aguante -= (1.1 if se_mueve else 0.35) * dt
         if self.buceando:
-            self.aire -= dt * 100.0 / 30.0
+            if not self.con_propulsor():
+                self.aire -= dt * 100.0 / 30.0
             self.t_fondo -= dt
             if self.t_fondo <= 0:                                # mirando el fondo, a veces aparece algo
                 self.t_fondo = 5.0
@@ -2022,7 +2047,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             transporte.paso(self, dt)                           # tranvías por las vías, y los trenes y aviones que se oyen de lejos
         j.stats["tiempo"] += dt
         self._tiempo(dt)
-        if j.veh:
+        if self.caida:
+            self.paso_caida(dt)                                 # en el aire, con el paracaídas (acrobacias.py)
+        elif j.veh:
             self.conducir(dt)
         elif self.mundo.tipo == "mar":
             if self.nadar(dt):
@@ -2049,6 +2076,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_atracos(dt)
         self.actualizar_golpe(dt)
         self.actualizar_vuelo(dt)
+        self.actualizar_tuneo(dt)
+        self.actualizar_acrobacias(dt)
+        self.actualizar_reto(dt)
         self.actualizar_reacciones(dt)
         self.actualizar_convivencia(dt)
         self.actualizar_agente(dt)
@@ -2070,6 +2100,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.mez.entorno = entorno_de(self.mundo.barrio(x, y).get("ambiente", ""))
         alt = self.vuelo_alt()
         self.mez.altura = 0.0 if alt <= 0 else (35.0 if not self.vuelo_real() else min(110.0, 20.0 + alt * 0.15))
+        if self.caida:                                           # cayendo en paracaídas, la calle también se aleja con la altura
+            self.mez.altura = min(110.0, 20.0 + self.caida["alt"] * 0.15)
 
     def _tiempo(self, dt):
         minuto_antes = int(self.reloj)

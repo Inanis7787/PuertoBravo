@@ -110,6 +110,12 @@ class Jugador:
         self.proveedores = {}        # lo que te guarda cada proveedor que has asaltado: {lugar: {"asaltado", "veto", "caro"}}
         self.represalias = []        # gente que viene a por ti: [{"cuando", "lugar", "n"}]
         self.banda_gente = []        # la gente de tu banda, uno por uno: [{"id", "n", "g", "punteria", "conduccion", "nervios", "lealtad", "exp", "baja"}] (golpes.py)
+        self.saltos = []             # las rampas que has saltado limpio (acrobacias.py)
+        self.paracaidas = 0          # los paracaídas que llevas
+        self.paracaidismo = {}       # tu mejor puntuación en cada diana: {diana: puntos}
+        self.retos = {}              # los retos de las escuelas: {reto: {"m": medalla de 1 a 3, "s": mejor nota}} (escuelas.py)
+        self.pecios = []             # lo que has sacado de los pecios: ["pecio:cosa"] (pecios.py)
+        self.equipo_buceo = False    # el equipo de buceo con propulsor
         self.hangares = {}           # tus plazas de hangar: {campo: {"propia", "naves": [fichas], "pagado": día, "debe": euros}} (vuelo.py)
         self.tributos = {}           # bandas que te pagan por dejarles estar: {banda: {"euros", "hasta"}}
         self.tratos = {}             # último día que negociaste cada cosa con cada banda: {"banda:asunto": día}

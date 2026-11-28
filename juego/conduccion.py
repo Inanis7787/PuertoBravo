@@ -610,8 +610,12 @@ class Conduccion:
             else:
                 v.rumbo = (v.rumbo + 180) % 360
                 self.decir(tr('Media vuelta. Vas hacia el {cardinal}.').format(cardinal=(M.cardinal(v.rumbo))), True)
+        elif k == pygame.K_s and mayus:
+            self.saltar_del_aparato()                            # saltar en paracaídas del helicóptero o la avioneta (acrobacias.py)
+        elif k == pygame.K_s:
+            self.usar_nitro()                                    # el nitro del taller (tuneo.py)
         elif k == pygame.K_h:
-            self.son(v.modelo.get("claxon", "claxon"), vol=0.8)
+            self.son(self.claxon_de(v), vol=0.8)                 # el claxon que elegiste en el taller, o el suyo
             self.enviar_evento("claxon")
             for p in self.personas:
                 if p.tipo == "civil" and not p.muerto and p.dist(v.x, v.y) < 18 and p.estado == "pasea":
@@ -760,7 +764,7 @@ class Conduccion:
         Es el tope al conducir tú y el objetivo del piloto cuando va a toda velocidad."""
         from . import sistemas
         return (v.modelo["vel_max"] * self.factor_averia_velocidad(v) * sistemas.factor_velocidad(v)
-                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion")))
+                * (0.55 + 0.45 * min(1.0, v.salud / (0.5 * v.salud_max))) * (1 + 0.01 * self.nivel("conduccion")) * self.factor_nitro(v))
 
     # --------------------------------------------------------- conducir
     def conducir(self, dt):
@@ -772,6 +776,8 @@ class Conduccion:
         mo = v.modelo
         if mo.get("vuela") and self.vuelo_real():       # volar de verdad: despegue, altura, combustible y aterrizaje (vuelo.py)
             t = self.vuelo_controles(v, dt, t)
+        if self.salto_en_el_aire(v, dt):                # en el aire tras una rampa: sin mandos hasta caer (acrobacias.py)
+            return
         from . import sistemas                          # las mejoras del taller cambian cómo va el vehículo
         freno = mo["freno"] * (sistemas.factor_lluvia(v) if self.lluvia else 1.0) * sistemas.factor_frenada(v) * self.factor_averia_frenos(v)
         apagado = bool(getattr(v, "motor_apagado", False))     # apagado con la llave: ni gasta ni anda (issue 48)
@@ -810,6 +816,7 @@ class Conduccion:
                 self.t_frenazo = self.t
                 self.son("frenazo", vol=0.5)
             v.vel -= math.copysign(min(abs(v.vel), freno * 1.7 * dt), v.vel)
+        self.tuneo_paso(v, dt, t)                       # nitro, turbo, escape deportivo y detector (tuneo.py)
         v.vel = min(v.vel, self.velocidad_maxima(v))
         x0, y0 = v.x, v.y
         if self.modo_asistido():
@@ -825,6 +832,7 @@ class Conduccion:
         else:
             self._conducir_libre(v, dt, t)
             self._aviso_semaforo(v)
+        self.saltos_paso(v, x0, y0, dt)                 # las rampas escondidas (acrobacias.py)
         j.stats["metros_coche"] += math.hypot(v.x - x0, v.y - y0)
         self.ganar_xp("conduccion", math.hypot(v.x - x0, v.y - y0) / 60.0)
         if v.canal:
