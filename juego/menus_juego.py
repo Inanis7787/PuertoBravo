@@ -516,6 +516,9 @@ def ayuda_teclas(app, contexto):
             if k is not None and teclado.tecla_de(app.cfg, k) != k:
                 tecla = teclado.nombre(teclado.tecla_de(app.cfg, k)).capitalize()        # la ayuda dice la tecla que has puesto tú
             ops.append(Opcion(f"{titulos[g]}. {tecla}: {que}.", ayuda=tr("Solo informa: Intro lo vuelve a leer. Las teclas se cambian en Opciones, Teclado: cambiar las teclas.")))
+    if contexto == "todo":                                   # la cabina del tren y del tranvía tiene sus propias teclas
+        ops += [Opcion(tr("En la cabina de un tren o de un tranvía. {tecla}: {que}.").format(tecla=tecla, que=que), ayuda=tr("Solo informa. Estas teclas valen dentro de la cabina y no se cambian."))
+                for tecla, que in ayuda.TECLAS_CABINA]
     md = app.mando
     if md.conectado or contexto == "todo":
         lineas = [Opcion(t, ayuda=tr("Lo que hace este botón del mando. Los botones se reasignan en Opciones, Mando.")) for t in md.lineas_ayuda({"pie": ("pie", "menu"), "coche": ("coche", "menu"), "todo": ("pie", "coche", "menu")}[contexto])]

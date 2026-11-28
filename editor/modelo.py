@@ -232,7 +232,7 @@ class Catalogo:
             return sorted(out.items(), key=lambda e: e[1].lower())
         tabla = {"modelo": ("vehiculos", b["vehiculos"]), "arma": ("armas", b["armas"]), "mision": ("misiones", b["misiones"]),
                  "tipo_enemigo": ("tipos_enemigo", b.get("tipos_enemigo", [])),
-                 "titulo_estudios": ("titulos", b.get("titulos", [])), "objeto": ("objetos", b.get("objetos", [])),
+                 "titulo_estudios": ("titulos", b.get("titulos", [])), "modelo_tren": ("trenes", b.get("trenes", [])), "objeto": ("objetos", b.get("objetos", [])),
                  "producto": ("productos", b.get("productos", [])), "pasillo": ("pasillos", b.get("pasillos", [])), "tipo_tienda": ("tipos_tienda", b.get("tipos_tienda", [])),
                  "carta": ("cartas", b.get("cartas", [])), "suceso": ("sucesos", b.get("sucesos", [])),
                  "sustancia": ("sustancias", b["adultos"].get("sustancias", [])), "persona": ("personas", b["adultos"].get("personas", [])),

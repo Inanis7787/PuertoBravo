@@ -33,7 +33,7 @@ TECLAS = {
         ("M", tr("abre el móvil: misiones, lugares, explorador de mapa, marcadores, servicios, habilidades, logros, propiedades y estadísticas. En Vida, reputación y consecuencias "
               "está cómo te ve la ciudad, cómo te ve la calle y qué ganas o pierdes por ello, con tus antecedentes, tu contrato, tus estudios, tus negocios y lo que te van a cobrar")),
         (tr("Intro"), tr("interactuar: entrar en un lugar, empezar una misión, recoger un objeto o hablar")),
-        ("F", tr("subir a un vehículo o bajarte")),
+        ("F", tr("subir a un vehículo o bajarte. También a un tranvía parado en su parada o al tren parado en la estación, para llevártelo")),
         (tr("Mayúsculas F"), tr("en un servidor, sacar a otro jugador de su vehículo y quedártelo: tiene que ir despacio y estar a tu lado")),
         ("Q", tr("fija al enemigo más cercano; púlsala otra vez para pasar al siguiente. Mayúsculas Q fija a cualquiera")),
         (tr("Números del 1 al 9"), tr("eligen arma. La coma pasa a la siguiente y Mayúsculas coma a la anterior")),
@@ -126,6 +126,23 @@ TECLAS_RECORRIDO = [
     ("C", tr("en una tienda de comida, qué llevas en la cesta y cuánto suma. Con mando, X o Cuadrado")),
     ("F1", tr("dónde estás, qué hace Intro ahí y adónde hay que ir para que te atiendan")),
     (tr("Escape"), tr("salir. En una tienda de comida, con algo en la cesta, pregunta antes qué haces con ella: pagar, dejarla, llevártela sin pagar o seguir comprando")),
+]
+
+# Las teclas de la cabina de un tren o de un tranvía (ferrocarril.py). Van aparte de las del juego, como las de recorrer un local.
+TECLAS_CABINA = [
+    (tr("Flecha arriba"), tr("un punto más de tracción en el manipulador, o un punto menos de freno. Con las puertas abiertas no hay tracción")),
+    (tr("Flecha abajo"), tr("un punto menos de tracción y, pasado el neutro, un punto más de freno")),
+    (tr("Espacio"), tr("freno de emergencia. Con el vehículo parado, otra pulsación lo quita")),
+    ("H", tr("la bocina del tren, o la campana del tranvía. Tócala antes de cada paso a nivel y si hay algo en la vía")),
+    ("P", tr("abre y cierra las puertas, con el vehículo parado en el andén")),
+    ("A", tr("da por megafonía el aviso de la próxima parada")),
+    (tr("Intro"), tr("la velocidad, el límite, el manipulador, la próxima parada y cómo vas de horario")),
+    ("W", tr("solo la velocidad y el límite")),
+    (tr("Tabulador"), tr("lo que viene por delante: señales, curvas, pasos a nivel y el andén, con su distancia")),
+    ("T", tr("la hora y el horario: cuándo llegas a la próxima parada y si vas adelantado o retrasado")),
+    (tr("Inicio"), tr("llama al puesto de mando: para pedir paso ante una señal averiada, avisar de un viajero que se encuentra mal o repetir el último aviso")),
+    ("F1", tr("cómo se conduce")),
+    (tr("Escape"), tr("el menú de la cabina, para bajarte con el vehículo parado")),
 ]
 
 INTRO = [
