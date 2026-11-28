@@ -1,15 +1,3 @@
 {
- "_leeme": "Lo que trae la próxima versión de cada componente, por su identificador (publicar_componentes.py lista los que hay), en español y, si se quiere, en cada idioma. Al publicar de verdad, lo de cada componente que cambia pasa a su historial y se quita de aquí. Lo que no está aquí sale de pack.json, del componente.json o de Datos del mod; y si no, una frase según su tipo.",
- "sonidos-alternativo": {
-  "es": "66 sonidos nuevos para la versión 1.8.0 del juego: el tren y el tranvía, las persecuciones de la policía y su radio, el tiempo libre, el nitro y los saltos, el paracaídas, el buceo y los negocios del crimen.",
-  "en": "66 new sounds for version 1.8.0 of the game: the train and the tram, police chases and their radio, free time, nitro and jumps, the parachute, diving and the criminal businesses.",
-  "pt": "66 sons novos para a versão 1.8.0 do jogo: o trem e o bonde, as perseguições da polícia e o rádio dela, o tempo livre, o nitro e os saltos, o paraquedas, o mergulho e os negócios do crime.",
-  "ru": "66 новых звуков для версии игры 1.8.0: поезд и трамвай, полицейские погони и их рация, свободное время, нитро и прыжки, парашют, дайвинг и криминальный бизнес.",
-  "vi": "66 âm thanh mới cho phiên bản 1.8.0 của trò chơi: tàu hỏa và tàu điện, các cuộc truy đuổi của cảnh sát và bộ đàm của họ, thời gian rảnh, nitro và nhảy dốc, dù lượn, lặn biển và các phi vụ làm ăn tội phạm.",
-  "pl": "66 nowych dźwięków do wersji 1.8.0 gry: pociąg i tramwaj, policyjne pościgi i ich radio, czas wolny, nitro i skoki, spadochron, nurkowanie i przestępcze interesy."
- },
- "sonidos-envolvente": "=sonidos-alternativo",
- "sonidos-realista": "=sonidos-alternativo",
- "sonidos-retro": "=sonidos-alternativo",
- "sonidos-genny": "=sonidos-alternativo"
+ "_leeme": "Lo que trae la próxima versión de cada componente, por su identificador (publicar_componentes.py lista los que hay), en español y, si se quiere, en cada idioma. Al publicar de verdad, lo de cada componente que cambia pasa a su historial y se quita de aquí. Lo que no está aquí sale de pack.json, del componente.json o de Datos del mod; y si no, una frase según su tipo."
 }
