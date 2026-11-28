@@ -1543,6 +1543,8 @@ from . import esquema_noches       # noqa: E402  (las noches con alguien: tipos,
 esquema_noches.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_imperio      # noqa: E402  (los negocios del crimen y lo que añaden a la bolsa, al desguace y a los lugares)
 esquema_imperio.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_policia      # noqa: E402  (persecuciones más listas y cazarrecompensas, issue 56: sus formularios y la gente buscada)
+esquema_policia.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

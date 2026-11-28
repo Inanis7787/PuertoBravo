@@ -988,12 +988,41 @@ def generar(semilla=7):
             _poner(rd, _filtro(rr.standard_normal(int(SR * 0.22)), 900, 5000) * _decae(0.22, 0.06), t0 + 0.02, 0.6)
     _poner(rd, _filtro(_barrido(600, 1350, 0.6, "cuadrada"), hi=3000) * np.sin(np.pi * _t(0.6) / 0.6) ** 0.7, 1.15, 0.3)
     S["redada"] = _norm(rd, 0.55)
+    # ----------------------------------------------- persecuciones más listas (versión 1.8.0, issue 56): el control de carretera,
+    # los pinchos y el mordisco del perro policía. Cada uno con su propia semilla, para no cambiar los sonidos que vienen antes.
+    rc = np.random.default_rng(5602)                             # el control de carretera: motores al ralentí, un intermitente de emergencia y la emisora de fondo
+    dc = 3.0
+    tc_ = _t(dc)
+    ral = (_sierra(31.0, dc) * 0.5 + _sierra(46.5, dc) * 0.3) * (0.8 + 0.2 * np.sin(PI2 * 5.0 * tc_))
+    ral = _filtro(ral + 0.4 * _filtro(rc.standard_normal(int(SR * dc)), 60, 400), 40, 900)
+    ctl = ral * 0.5
+    for t0 in np.arange(0.0, dc, 0.5):                           # el aviso luminoso: un pitido doble cada medio segundo
+        _poner(ctl, (_seno(980.0, 0.06) + 0.4 * _seno(1960.0, 0.06)) * np.sin(np.pi * _t(0.06) / 0.06), float(t0), 0.22)
+    for t0 in (0.7, 2.1):                                        # retazos de la emisora de la patrulla
+        _poner(ctl, _filtro(rc.standard_normal(int(SR * 0.35)), 700, 3000) * np.sin(np.pi * _t(0.35) / 0.35) ** 2, t0, 0.18)
+    S["control_policia"] = _norm(_bucle(ctl, 120), 0.45)
+    rpi = np.random.default_rng(5603)                            # la banda de pinchos: cadenas y púas de metal que se despliegan por el asfalto
+    pi_ = np.zeros(int(SR * 0.9))
+    for k in range(14):
+        t0 = 0.05 * k + rpi.uniform(0, 0.02)
+        f0 = rpi.uniform(2600, 4200)
+        _poner(pi_, (_seno(f0, 0.05) + 0.5 * _seno(f0 * 1.47, 0.05)) * _decae(0.05, 0.012), t0, 0.5 * (1 - k / 18))
+        _poner(pi_, _filtro(rpi.standard_normal(int(SR * 0.03)), 1800, 7000) * _decae(0.03, 0.008), t0, 0.4)
+    _poner(pi_, _filtro(rpi.standard_normal(int(SR * 0.2)), 200, 1500) * _decae(0.2, 0.06), 0.72, 0.5)      # cae y queda tendida
+    S["pinchos"] = _norm(pi_, 0.55)
+    rmo = np.random.default_rng(5604)                            # el mordisco del perro policía: un gruñido grave y el chasquido de los dientes
+    dmo = 0.7
+    gr = _filtro(rmo.standard_normal(int(SR * dmo)), 90, 700) * (0.6 + 0.4 * np.sin(PI2 * 27.0 * _t(dmo))) * np.sin(np.pi * _t(dmo) / dmo) ** 0.7
+    mo_ = gr * 0.8
+    _poner(mo_, _filtro(rmo.standard_normal(int(SR * 0.03)), 1200, 6000) * _decae(0.03, 0.006), 0.32, 1.4)
+    _poner(mo_, _barrido(220, 90, 0.12) * _decae(0.12, 0.04), 0.33, 0.6)
+    S["mordisco"] = _norm(np.tanh(1.8 * mo_), 0.6)
     return S
 
 
 # Sonidos que el juego reproduce en bucle: si los sustituyes, el final debe empalmar con el principio.
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
-BUCLES = {"amb_pabellon", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia",
+BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia",
           "guardacostas"}
 
 

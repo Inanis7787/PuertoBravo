@@ -39,6 +39,8 @@ from .contratos import Contratos
 from .reacciones import Reacciones
 from .convivencia import Convivencia
 from .agente import Agente
+from .persecucion import Persecucion
+from .recompensas import Recompensas
 from .alquiler import Alquiler
 from . import desguace
 from .mochila import Mochila
@@ -92,7 +94,8 @@ def migrar(d):
 
 
 class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
-              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo, Imperio):
+              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo, Imperio,
+              Persecucion, Recompensas):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -195,6 +198,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.ultimo_veh = None           # el vehículo del que te acabas de bajar: no desaparece aunque te alejes
         self.mis_iniciar()               # tus vehículos: no desaparecen nunca (misvehiculos.py)
         self.calle_iniciar()             # patrullas, ambulancias, rendición y helicóptero (calle.py)
+        self.pol_iniciar()               # controles, pinchos, perros, unidades especiales y la radio de la policía (persecucion.py)
+        self.caza_iniciar()              # el trabajo de cazarrecompensas (recompensas.py)
         self.guerra_iniciar()            # la guerra de barrios en la calle, si el modo está encendido (guerra.py)
         self.reconquista_iniciar()       # las bandas vencidas intentan recuperar tus barrios (reconquista.py)
         self.agente_iniciar()            # el oficio de policía, si el modo está encendido (agente.py)
@@ -748,10 +753,13 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.forzando = None
         self.gps = None
         self.guerra_retirada(callar=True)                       # una guerra de barrio no sigue desde otra localidad
+        por_mar = self.pol_por_mar(mapa_id)                     # huyendo por mar con el nivel más alto, la búsqueda sigue (persecucion.py)
         self._fin_persecucion()
         self.calle_cambio_mapa()
         self.mundo = self.mapas[mapa_id]
         j.mapa = mapa_id
+        if por_mar:
+            self.pol_seguir_por_mar(por_mar)
         if v:
             v.x, v.y = x, y
             v.vel = 0.0
@@ -1198,7 +1206,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         elif k == pygame.K_h:
             self.son("grito", vol=0.5)
             self.sv_ruido("grito")
-            if self.dar_alto():                                  # de servicio como policía, la H da el alto
+            if self.dar_alto() or self.caza_alto():              # de servicio como policía, la H da el alto; y a quien buscas por una recompensa
                 return
             for p in self.personas:
                 if p.tipo == "civil" and not p.muerto and p.dist(j.x, j.y) < 15:
@@ -1778,7 +1786,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             self.forzando = None
             self.decir(tr("Dejas de forzar la cerradura."))
         correr = self.corriendo_ahora()
-        vel = (1.3 if j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia")) if correr else 2.6) * self.mod_velocidad() * self.mod_necesidades()
+        vel = (1.3 if j.agachado else 6.0 * (1 + 0.015 * self.nivel("resistencia")) if correr else 2.6) * self.mod_velocidad() * self.mod_necesidades() * self.pol_factor_pie()
         n = math.hypot(dx, dy)
         if self.cfg["movimiento"] == "brujula" and not solo:
             j.rumbo = M.rumbo_a(dx, dy)
@@ -1840,7 +1848,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         from . import menus_juego as mj
         j = self.j
         x, y = self.pos()
-        if self.agente_intro():                                  # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado
+        if self.agente_intro() or self.caza_intro():             # de servicio: detener a quien se ha rendido, o tratar con el conductor que ha parado; o esposar a quien buscas por una recompensa (recompensas.py)
             return
         mar = self.mundo.tipo == "mar"
         if not j.veh or mar:
@@ -2036,6 +2044,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_chofer(dt)
         self.actualizar_personas(dt)
         self.actualizar_policia(dt)
+        self.actualizar_persecucion(dt)                          # controles, pinchos, perros, unidades especiales y la radio (persecucion.py)
         self.actualizar_combate(dt)
         if self.transicion:
             return
@@ -2055,6 +2064,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_agente(dt)
         self.actualizar_honrado(dt)
         self.actualizar_imperio(dt)                              # el viaje del contrabando y los pedidos de exportación (imperio.py)
+        self.actualizar_caza(dt)
         self.t_poblar -= dt
         if self.t_poblar <= 0:
             self.t_poblar = 0.6

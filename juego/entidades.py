@@ -144,6 +144,8 @@ class Jugador:
         self.imperio = {}            # los negocios del crimen (imperio.py): locales tuyos, exportación de coches, contrabando, taller de armas y discotecas
         self.cortos = {}             # ventas en corto en la bolsa: {empresa: {"n", "precio", "dia", "garantia"}} (bolsa.py)
         self.bolsa_golpes = {}       # lo que has hecho hoy contra cada empresa: {empresa: [día, veces]} (bolsa.py)
+        self.caza = None             # el encargo de cazarrecompensas en curso: a quién buscas, dónde y lo que pagan (recompensas.py)
+        self.caza_hechos = {}        # los buscados que ya has entregado: {id: día}, para que no vuelvan enseguida al tablón
         self.stats = {"muertes": 0, "detenciones": 0, "enemigos": 0, "vehiculos_robados": 0,
                       "metros_pie": 0.0, "metros_coche": 0.0, "dinero_ganado": 0, "misiones": 0,
                       "carreras_taxi": 0, "pizzas": 0, "carreras": [], "tiempo": 0.0, "vendidos": 0}

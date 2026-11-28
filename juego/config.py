@@ -107,6 +107,10 @@ POR_DEFECTO = {
     "patrullas_calle": True,       # coches patrulla que circulan aunque no te busquen
     "ambulancias": True,           # tras un tiroteo o un atropello acude una ambulancia
     "helicoptero_policia": False,  # con el nivel de búsqueda más alto, un helicóptero te localiza desde el aire
+    "controles_pinchos": True,     # con mucha búsqueda, la policía corta la calle por delante con un control y tira bandas de pinchos (persecucion.py)
+    "perros_policia": True,        # a pie y con búsqueda alta, la policía suelta un perro que te persigue
+    "unidades_especiales": True,   # con el nivel más alto: furgones blindados, lanchas en el mar y controles en las salidas de la localidad
+    "radio_policia": True,         # con un escáner o en una patrulla robada, se oye la radio de la policía cuando te buscan
     "guerra_calle": False,         # modo: las bandas se ven por la calle y los barrios se conquistan peleando allí
     "gente_actua": True,           # la gente con la que hablas puede seguirte un rato, pegarte tras una discusión, denunciarte o hacerte un favor
     "ia_acciones": False,          # con el modo IA: el modelo puede proponer una acción de una lista cerrada, y el juego decide si pasa
