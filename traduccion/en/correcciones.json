@@ -641,5 +641,10 @@
  "Oído amortiguado tras disparos y explosiones": "Muffled hearing after shots and explosions",
  "Volumen de combate": "Combat volume",
  "Volumen de diálogo grabado": "Recorded dialogue volume",
- "Volumen de vehículos": "Vehicle volume"
+ "Volumen de vehículos": "Vehicle volume",
+ "Blanda, de goma": "Soft, rubber",
+ "Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": "How it sounds when walking: a layer that goes with each step. With no value, soft.",
+ "De bota, grave y pesada": "Boot, deep and heavy",
+ "Dura, de tacón o de cuero": "Hard, heel or leather",
+ "Suela": "Sole"
 }

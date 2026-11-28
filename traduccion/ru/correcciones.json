@@ -747,5 +747,10 @@
   "Oído amortiguado tras disparos y explosiones": "Приглушённый слух после выстрелов и взрывов",
   "Volumen de combate": "Громкость боя",
   "Volumen de diálogo grabado": "Громкость записанных диалогов",
-  "Volumen de vehículos": "Громкость транспорта"
+  "Volumen de vehículos": "Громкость транспорта",
+  "Blanda, de goma": "Мягкая, резиновая",
+  "Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": "Как звучит при ходьбе: слой, который сопровождает каждый шаг. Без значения — мягкая.",
+  "De bota, grave y pesada": "Ботинок, низкий и тяжёлый звук",
+  "Dura, de tacón o de cuero": "Жёсткая, каблук или кожа",
+  "Suela": "Подошва"
 }

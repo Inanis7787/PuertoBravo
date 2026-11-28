@@ -6538,6 +6538,9 @@
 "Blancas, impecables y caras.": [
 "data/datos/vida.json"
 ],
+"Blanda, de goma": [
+"editor/esquema.py"
+],
 "Blanquear dinero en fichas": [
 "juego/menus_capo.py"
 ],
@@ -12060,6 +12063,9 @@
 "Cómo sigue": [
 "editor/esquema.py"
 ],
+"Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": [
+"editor/esquema.py"
+],
 "Cómo te habla": [
 "editor/esquema.py"
 ],
@@ -12372,6 +12378,9 @@
 ],
 "De armas no quiero saber nada.": [
 "juego/respuestas_datos2.py"
+],
+"De bota, grave y pesada": [
+"editor/esquema.py"
 ],
 "De cada cien asaltos, cuántos son de dos bandas aliadas": [
 "editor/esquema.py"
@@ -14344,6 +14353,9 @@
 ],
 "Dura {horas} horas. Si es uno de sus planes favoritos, os acerca mucho más y te sube más el ánimo. Una cita al día, y hace falta que ya os conozcáis un poco.": [
 "juego/menus_adultos.py"
+],
+"Dura, de tacón o de cuero": [
+"editor/esquema.py"
 ],
 "Duración del efecto en segundos": [
 "editor/esquema.py"
@@ -43811,6 +43823,9 @@
 ],
 "Sudadera grande, pantalón ancho y logotipos bien visibles.": [
 "data/datos/vida.json"
+],
+"Suela": [
+"editor/esquema.py"
 ],
 "Suela blanda": [
 "juego/catalogo_sonidos.py"

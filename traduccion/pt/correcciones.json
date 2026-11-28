@@ -817,5 +817,10 @@
  "Oído amortiguado tras disparos y explosiones": "Audição abafada após tiros e explosões",
  "Volumen de combate": "Volume de combate",
  "Volumen de diálogo grabado": "Volume dos diálogos gravados",
- "Volumen de vehículos": "Volume dos veículos"
+ "Volumen de vehículos": "Volume dos veículos",
+ "Blanda, de goma": "Macia, de borracha",
+ "Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": "Como soa ao andar: uma camada que acompanha cada passo. Sem valor, macia.",
+ "De bota, grave y pesada": "De bota, grave e pesada",
+ "Dura, de tacón o de cuero": "Dura, de salto ou de couro",
+ "Suela": "Sola"
 }
