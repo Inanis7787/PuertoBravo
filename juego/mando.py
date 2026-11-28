@@ -125,6 +125,9 @@ PALANCAS_AYUDA = {
              tr("En la pantalla de espera de un servidor: A o Equis repite cómo va, B o Círculo deja de esperar, e Y o Triángulo lo explica"),
              tr("En una travesía en vuelo: cruceta arriba y abajo, altitud; cruceta izquierda y derecha, rumbo; X o Cuadrado, piloto automático; A o Equis, cómo va el vuelo; Y o Triángulo, acelerar; "
              "LB o L1, repetir a la torre; RB o R1, o B o Círculo, el menú de vuelo; y el botón Vista, Crear o Share, la ayuda"),
+             tr("En la cabina de un tren o de un tranvía: gatillo derecho o cruceta arriba, más tracción; gatillo izquierdo o cruceta abajo, menos tracción y freno; pulsar la palanca izquierda, freno de emergencia; "
+             "X o Cuadrado, la bocina; Y o Triángulo, las puertas; RB o R1, la megafonía; LB o L1, el puesto de mando; A o Equis, cómo vas; cruceta izquierda, lo que viene; cruceta derecha, la velocidad; "
+             "pulsar la palanca derecha, el horario; B o Círculo, el menú de la cabina; y el botón Vista, Crear o Share, la ayuda"),
              tr("Recorriendo una tienda de comida por dentro: X o Cuadrado dice lo que llevas en la cesta. En cada pasillo, A o Equis, o cruceta derecha, echa el producto a la cesta, y cruceta izquierda lo devuelve"),
              tr("Para escribir un texto con el mando: cruceta arriba y abajo recorren las letras, cruceta derecha escribe la letra elegida y cruceta izquierda borra la última. "
              "LB o L1 pone un espacio. RB o R1 cambia entre minúsculas, mayúsculas, números y signos. X o Cuadrado pasa por las frases o los nombres propuestos, si los hay. "
@@ -338,7 +341,8 @@ class Mando:
         """Cómo se dice, en una pantalla del juego, la tecla que hace algo: su nombre o, jugando con mando, el botón
         que hace lo mismo allí, con el nombre de ese mando («el botón X», «el botón Cuadrado»)."""
         if self.habla_botones():
-            b = next((b for b in ORDEN_BOTONES if (tabla or PANTALLA).get(b) == key), None)
+            tabla = tabla or (getattr(self.app.pila[-1], "botones_mando", None) if self.app.pila else None) or PANTALLA
+            b = next((b for b in ORDEN_BOTONES if tabla.get(b) == key), None)
             if b is not None:
                 return _frase_boton(self.tipo, b)
         return tecla
@@ -469,7 +473,7 @@ class Mando:
                 self._tecla(k)
             return
         if ctx == "pantalla":
-            k = PANTALLA.get(b)
+            k = (getattr(self.app.pila[-1], "botones_mando", None) or PANTALLA).get(b)          # una pantalla puede traer sus propios botones, como la cabina del tren
             if k:
                 self._tecla(k)
             return

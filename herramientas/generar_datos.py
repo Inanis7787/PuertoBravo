@@ -235,6 +235,10 @@ def html_teclas(nivel=3):
     if recorrido:
         partes.append(f"<{h}>" + tr("Recorriendo una casa, un local o una tienda por dentro") + f"</{h}>")
         partes.append(_lista(recorrido))
+    cabina = getattr(ayuda, "TECLAS_CABINA", None)
+    if cabina:
+        partes.append(f"<{h}>" + tr("En la cabina de un tren o de un tranvía") + f"</{h}>")
+        partes.append(_lista(cabina))
     extra = getattr(ayuda, "TECLAS_ADULTOS", None)
     if extra:
         partes.append(f"<{h}>" + tr("Con el contenido para adultos activado") + f"</{h}>")

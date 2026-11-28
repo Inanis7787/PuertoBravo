@@ -307,6 +307,9 @@ class Conduccion:
             self.decir(tr("Dejas de forzar la cerradura."), True)
             return
         cerca = [v for v in self.vehiculos if not v.muerto and v.dist(j.x, j.y) <= 5.5 and not getattr(v, "volando", False)]
+        from . import ferrocarril                                # un tranvía parado en su parada o un tren parado en la estación: te lo llevas
+        if ferrocarril.robar_cercano(self, min((v.dist(j.x, j.y) for v in cerca), default=None)):
+            return
         if not cerca:
             self.decir(tr("No hay ningún vehículo a tu lado. Usa el radar con Tabulador para encontrar uno."), True)
             return

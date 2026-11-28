@@ -162,7 +162,9 @@ def tranvia(p, l):
     ops = [Opcion(tr('Ir a {corto}: {len} {v}, {precio} euros').format(corto=(corto(x)), len=(len(recorrido_tranvia(p, l, x))), v=(tr('parada') if len(recorrido_tranvia(p, l, x)) == 1 else tr('paradas')), precio=(p.precio('tranvia', PRECIO_TRANVIA))), ir(x),
                   ayuda=tr("El tranvía va parando en cada parada y la anuncia. Durante el viaje, con Intro te bajas en la próxima, aunque no sea la que habías elegido. ")
                         + p.mundo.describir(x.x, x.y) + ".") for x in otras]
-    m = _menu(p, l, ops or [Opcion(tr("Esta es la única parada de la línea"), ayuda=tr("El tranvía no tiene otra parada a la que llevarte desde aquí."))],
+    from . import ferrocarril                                    # conducir el tranvía: de conductor, o uno vacío de las cocheras
+    ops = (ops or [Opcion(tr("Esta es la única parada de la línea"), ayuda=tr("El tranvía no tiene otra parada a la que llevarte desde aquí."))]) + ferrocarril.opciones_parada(p, l)
+    m = _menu(p, l, ops,
               intro=tr('El tranvía recorre {nombre}. Hay {len} paradas. Elige en cuál quieres bajarte').format(nombre=(p.mundo.nombre), len=(len(linea))))
 
 
@@ -202,7 +204,9 @@ def tren(p, l):
     intro = tr("El tren llega a todas las localidades a las que se puede ir por tierra")
     if p.mundo.tren_donde():
         intro += tr('. La vía cruza {nombre} por {tren_donde}: cada minuto y medio, más o menos, pasa un tren, y se le oye venir').format(nombre=(p.mundo.nombre), tren_donde=(p.mundo.tren_donde()))
-    m = _menu(p, l, ops or [Opcion(tr("De esta estación no sale ningún tren"), ayuda=tr("Desde esta localidad no se llega por tierra a ninguna otra estación de tren."))], intro=intro)
+    from . import ferrocarril                                    # conducir el tren: de maquinista, mercancías o uno vacío del depósito
+    ops = (ops or [Opcion(tr("De esta estación no sale ningún tren"), ayuda=tr("Desde esta localidad no se llega por tierra a ninguna otra estación de tren."))]) + ferrocarril.opciones_estacion(p, l)
+    m = _menu(p, l, ops, intro=intro)
 
 
 # ------------------------------------------------------------------ aeropuerto: trayectos largos, avionetas y helicópteros

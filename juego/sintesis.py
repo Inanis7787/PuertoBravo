@@ -1017,13 +1017,66 @@ def generar(semilla=7):
     _poner(mo_, _filtro(rmo.standard_normal(int(SR * 0.03)), 1200, 6000) * _decae(0.03, 0.006), 0.32, 1.4)
     _poner(mo_, _barrido(220, 90, 0.12) * _decae(0.12, 0.04), 0.33, 0.6)
     S["mordisco"] = _norm(np.tanh(1.8 * mo_), 0.6)
+    # ----------------------------------------------- conducir el tren y el tranvía (versión 1.8.0): locomotora, frenos, puertas, megafonía, silbato, señal y paso a nivel.
+    # Cada uno con su propia semilla: no cambian los sonidos de antes.
+    rl = np.random.default_rng(5401)                             # locomotora diésel: un motor grande a golpes, con su rumor; empalma solo (2 s, ciclos enteros)
+    tl = _t(2.0)
+    cuerpo = np.tanh(1.8 * sum(np.sin(PI2 * 38.0 * k * tl + rl.uniform(0, PI2)) / k for k in range(1, 9)))
+    golpes = 0.6 + 0.4 * (0.5 + 0.5 * np.sin(PI2 * 9.5 * tl)) ** 2
+    rumor = _filtro(rl.standard_normal(len(tl)), 40, 600) * (0.7 + 0.3 * np.sin(PI2 * 9.5 * tl + 1.0))
+    S["motor_locomotora"] = _norm(cuerpo * golpes + 0.5 * rumor / (np.max(np.abs(rumor)) or 1.0), 0.55)
+    rf = np.random.default_rng(5402)                             # frenos del tren: el chirrido de las zapatas y el soplido del aire; bucle de 1,5 s
+    tf = _t(1.5)
+    chirrido = np.sin(PI2 * 2400.0 * tf + 3.0 * np.sin(PI2 * 2.0 * tf)) + 0.6 * np.sin(PI2 * 3150.0 * tf + 2.0 * np.sin(PI2 * 2.0 * tf + 1.3))
+    aire = _filtro(rf.standard_normal(len(tf)), 2000, 9000)
+    roce = _filtro(rf.standard_normal(len(tf)), 60, 400)
+    S["freno_tren"] = _norm(0.35 * chirrido * (0.7 + 0.3 * np.sin(PI2 * (2 / 1.5) * tf)) + 0.5 * aire / (np.max(np.abs(aire)) or 1.0) + 0.6 * roce / (np.max(np.abs(roce)) or 1.0), 0.45)
+    rp = np.random.default_rng(5403)                             # puertas que se abren: dos notas que suben, el soplido del aire, la hoja que corre y el tope
+    pa = np.zeros(int(SR * 1.4))
+    _poner(pa, _nota(660.0, 0.14, 0.06, (1, 0.3)), 0.0, 0.5)
+    _poner(pa, _nota(880.0, 0.2, 0.09, (1, 0.3)), 0.13, 0.5)
+    _poner(pa, _filtro(rp.standard_normal(int(SR * 0.5)), 2000, 6500) * _decae(0.5, 0.18, 0.01), 0.3, 0.7)
+    td = _t(0.7)
+    _poner(pa, _filtro(rp.standard_normal(len(td)), 150, 900) * np.sin(np.pi * td / 0.7) ** 2, 0.4, 0.8)
+    _poner(pa, _barrido(120, 60, 0.12) * _decae(0.12, 0.035), 1.1, 0.6)
+    S["puertas_abrir"] = _norm(pa, 0.5)
+    rc = np.random.default_rng(5404)                             # puertas que se cierran: cuatro pitidos de aviso, el aire, la hoja y un golpe firme
+    pc = np.zeros(int(SR * 2.2))
+    for k in range(4):
+        _poner(pc, _seno(1000.0, 0.12) * np.sin(np.pi * _t(0.12) / 0.12) ** 0.5, 0.25 * k, 0.45)
+    _poner(pc, _filtro(rc.standard_normal(int(SR * 0.45)), 2000, 6500) * _decae(0.45, 0.15, 0.01), 1.05, 0.6)
+    td = _t(0.6)
+    _poner(pc, _filtro(rc.standard_normal(len(td)), 150, 900) * np.sin(np.pi * td / 0.6) ** 2, 1.1, 0.8)
+    _poner(pc, _barrido(140, 55, 0.16) * _decae(0.16, 0.04), 1.7, 1.0)
+    _poner(pc, _filtro(rc.standard_normal(int(SR * 0.08)), 200, 2000) * _decae(0.08, 0.02), 1.7, 0.5)
+    S["puertas_cerrar"] = _norm(pc, 0.5)
+    mg = np.zeros(int(SR * 1.9))                                 # megafonía del tren: tres notas de campana que suben, antes de un aviso
+    for k, f0 in enumerate((523.3, 659.3, 784.0)):
+        _poner(mg, _nota(f0, 0.9, 0.38, (1, 0.5, 0.25, 0.1)), 0.33 * k, 0.8)
+    S["megafonia_tren"] = _norm(mg, 0.4)
+    rs = np.random.default_rng(5406)                             # silbato del jefe de estación: un toque corto y uno largo, con el trino de la bolita
+    sb = np.zeros(int(SR * 1.3))
+    for t0, d_ in ((0.0, 0.22), (0.38, 0.75)):
+        ts_ = _t(d_)
+        trino = np.sin(PI2 * 2900.0 * ts_ + 0.8 * np.sin(PI2 * 28.0 * ts_)) * (0.65 + 0.35 * np.sin(PI2 * 28.0 * ts_))
+        soplo = _filtro(rs.standard_normal(len(ts_)), 2000, 7000) * 0.25
+        _poner(sb, (trino + soplo) * np.minimum(1.0, ts_ / 0.02) * np.minimum(1.0, (d_ - ts_) / 0.05), t0)
+    S["silbato_anden"] = _norm(sb, 0.45)
+    sn = np.zeros(int(SR * 0.34))                                # aviso de señal en la cabina: dos tonos limpios; el juego lo sube o lo baja según el color
+    _poner(sn, _seno(1200.0, 0.12) * np.sin(np.pi * _t(0.12) / 0.12) ** 0.5, 0.0, 0.8)
+    _poner(sn, _seno(1500.0, 0.16) * np.sin(np.pi * _t(0.16) / 0.16) ** 0.5, 0.15, 0.8)
+    S["aviso_senal"] = _norm(sn, 0.4)
+    n_pn = int(SR * 1.2)                                         # paso a nivel: dos campanas electrónicas que se alternan; la cola se dobla al principio para que empalme
+    pn = np.zeros(2 * n_pn)
+    for t0, f0 in ((0.0, 880.0), (0.6, 740.0)):
+        _poner(pn, _nota(f0, 1.2, 0.22, (1, 0.45, 0.2, 0.08)), t0)
+    S["paso_nivel"] = _norm(pn[:n_pn] + pn[n_pn:], 0.4)
     return S
 
 
 # Sonidos que el juego reproduce en bucle: si los sustituyes, el final debe empalmar con el principio.
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
-BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia",
-          "guardacostas"}
+BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "guardacostas", "freno_tren", "paso_nivel"}
 
 
 def es_bucle(nombre):

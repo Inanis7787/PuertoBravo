@@ -439,6 +439,9 @@ PROPIAS = {
     "bajo_agua": ("FS162", "bajo_agua", {"bucle": 8.0, "desde": 5.0}), "brazada": ("FS162", "brazada", {"dur": 0.9}),
     "paso_via0": ("K", "impactMetal_light_000", {"dur": 0.25}), "paso_via1": ("K", "impactMetal_light_001", {"dur": 0.25}),
     "avion": ("FS162", "avion", {"bucle": 8.0, "desde": 6.0}), "avion_despegue": ("FS162", "avion_despegue", {"dur": 8.0}),
+    # conducir el tren y el tranvía (issue 54): la locomotora diésel es un motor grande como el del camión, y la megafonía, una campanilla.
+    # Para los frenos, las puertas, el silbato del andén, el aviso de señal y el paso a nivel no hay grabación que sirva: suenan los del juego.
+    "motor_locomotora": ("BSB", "motor_camion_1442", {"bucle": 1.5, "desde": 3.0}), "megafonia_tren": ("@bell-dingschimes", "bell_ding2", {"dur": 1.5}),
 }
 for _pack in PACKS.values():
     _pack["sonidos"].update(PROPIAS)

@@ -91,6 +91,8 @@ ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_pr
                      # las noches con alguien (issue 53, noches.py): tipos de noche, tienda íntima, fantasías, ambientes y ajustes
                      ("noches.json", ("tipos_noche", "articulos_intimos", "fantasias", "ambientes_noche", "ajustes_noches")))
 SECCIONES_PRIVADAS = tuple(clave for _, claves in ARCHIVOS_PRIVADOS for clave in claves)
+# Conducir el tren y el tranvía (ferrocarril.json): números y frases, los modelos, las líneas con sus paradas y horarios, y los sucesos
+SECCIONES_FERROCARRIL = ("ferrocarril", "trenes", "lineas_tren", "sucesos_tren")
 
 
 def cargar_datos(con_mods=True, traducir=True):
@@ -134,6 +136,13 @@ def cargar_datos(con_mods=True, traducir=True):
         vida = {}
     for clave in SECCIONES_VIDA:                               # ropa, complementos, protecciones, jornadas, combates, combustible, muebles, mejoras y tarifas
         d[clave] = list(vida.get(clave, []))
+    try:
+        ferro = _leer_json(os.path.join(rutas.DATOS, "ferrocarril.json"))
+    except (OSError, ValueError):
+        ferro = {}                                             # unos datos antiguos, sin ese archivo: vale lo de serie
+    for clave in SECCIONES_FERROCARRIL:
+        v = ferro.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     from . import gente
     try:
         gen = _leer_json(os.path.join(rutas.DATOS, "gente.json"))
@@ -173,7 +182,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 continue
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS:
+            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_FERROCARRIL:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -235,7 +244,9 @@ def cargar_datos(con_mods=True, traducir=True):
     vuelo.configurar(d)
     from . import noches
     noches.configurar(d)
-    from . import agente, ajustes, alquiler, atracos, compra, bolsa, capo, contratos, convivencia, desguace, domicilio, encuentros, mochila, necesidades, vestuario, escolta, honrado, pactos, persecucion, reacciones, reconquista, recompensas      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
+    from . import ferrocarril
+    ferrocarril.configurar(d)
+    from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, desguace, domicilio, encuentros, escolta, honrado, mochila, necesidades, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     ajustes.configurar_todos(d)
     return d
 
