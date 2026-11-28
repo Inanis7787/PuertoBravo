@@ -44,6 +44,7 @@ from . import desguace
 from .mochila import Mochila
 from .bolsa import Bolsa
 from .capo import Capo
+from .imperio import Imperio
 from .online import Online
 from .enlinea import EnLinea
 from .trabajos import Trabajos
@@ -91,7 +92,7 @@ def migrar(d):
 
 
 class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3, Adultos, Vida, Online, EnLinea, Charla, Intimidad, Necesidades, Azar, Combustible, Realismo, MisVehiculos, Calle, Guerra,
-              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo):
+              Domicilio, Atracos, Golpes, Vuelo, Pactos, Contratos, Reacciones, Convivencia, Agente, Compra, Reconquista, Escolta, Destinos, Honrado, Alquiler, Mochila, Bolsa, Capo, Imperio):
     pausa_mundo = False
 
     def __init__(self, app, guardado=None, personaje=None):
@@ -2053,6 +2054,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.actualizar_convivencia(dt)
         self.actualizar_agente(dt)
         self.actualizar_honrado(dt)
+        self.actualizar_imperio(dt)                              # el viaje del contrabando y los pedidos de exportación (imperio.py)
         self.t_poblar -= dt
         if self.t_poblar <= 0:
             self.t_poblar = 0.6
@@ -2131,6 +2133,7 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         self.dia_alquiler()
         self.dia_seguro()
         self.dia_capo()                                          # tu gente, tus laboratorios, tus casas y el gestor (capo.py)
+        self.dia_imperio()                                       # el taller, el almacén y las discotecas (imperio.py)
         self.dia_pactos()
         self.dia_reconquista()
         self.dia_honrado()

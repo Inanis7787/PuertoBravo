@@ -1539,6 +1539,8 @@ from . import esquema_golpes       # noqa: E402  (los golpes preparados con la b
 esquema_golpes.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_vuelo        # noqa: E402  (volar de verdad: números y frases, aeronaves, mapa del aire y el precio del hangar de un campo)
 esquema_vuelo.aplicar(ESQUEMAS, SECCIONES)
+from . import esquema_imperio      # noqa: E402  (los negocios del crimen y lo que añaden a la bolsa, al desguace y a los lugares)
+esquema_imperio.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

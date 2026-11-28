@@ -319,7 +319,8 @@ class Extras2:
                                           G.grupo("vigilante_armado", armados, tipo=tr("Vigilante de seguridad"), arma="subfusil", salud=85)) if g["n"] > 0]},
                 {"tipo": "recoger", "lugar": l.id, "objeto": tr("Botín de la cámara acorazada"), "texto": tr("La cámara acorazada está abierta. Recoge el botín.")},
                 {"tipo": "policia", "nivel": max(1, int(caja["busqueda"]) or 4), "texto": tr("¡Ha saltado la alarma silenciosa! Despista a la policía para quedarte el botín.")}],
-            "recompensa": {"dinero": int(caja["dinero"])}}
+            "recompensa": {"dinero": int(caja["dinero"])},
+            "al_completar": lambda: self.bolsa_golpe(l.id, "banco")}       # un buen golpe a un banco hunde las acciones de su dueña (bolsa.py)
         if golpe:
             self.golpe_adaptar(m, l, golpe)                      # preparado con la banda: la cámara tarda en abrirse y cada uno hace su papel
         self._empezar_repetible(m)
@@ -340,7 +341,8 @@ class Extras2:
         return c
 
     def empezar_encargo_coche(self, l):
-        ids = [i for i in MODELOS_ENCARGO if i in self.modelos]
+        from . import desguace
+        ids = [i for i in desguace.AJ.lista("modelos_encargo") if i in self.modelos] or [i for i in MODELOS_ENCARGO if i in self.modelos]
         mo = self.modelos[random.choice(ids)]
         donde = self._destino_azar(150, 800, l)
         self._empezar_repetible({
