@@ -355,6 +355,15 @@ EXTRA = {
     # persecuciones más listas (1.8.0, issue 56): la banda de pinchos y el mordisco del perro policía. El control de carretera no tiene
     # grabación que sirva (motores al ralentí con el aviso luminoso): los packs llevan el sintetizado
     "pinchos": ("R80", "chain_01", {"dur": 0.9}), "mordisco": ("@dog-snarl-grunt-grumble", "dog_0/dog/dog-snarl", {"dur": 0.8}),
+    # el tiempo libre (1.8.0): bolos, cartas y fichas, caballos, caza, dardos, pulsos y el silbato. Los tonos de la puntería,
+    # el billar, el golf y el tenis no tienen grabación que sirva: van con el sonido del juego.
+    "bolos_rodar": ("@bowling-ball-rolling", "qubodup-bowling-roll/qubodup-bowling-roll/qubodup-bowling_roll", {"dur": 1.3}),
+    "cartas": ("CAS", "card-place-1"), "fichas": ("CAS", "chips-stack-1"),
+    "caballos_galope": ("@horse-trotting", "Trot", {"bucle": 1.2, "desde": 0.1}), "hipodromo_salida": ("K", "impactBell_heavy_000"),
+    "caza_crujido": ("@20-rustles-dry-leaves", "qubodup-rustle/rustle/rustle10", {"dur": 0.6}),
+    "caza_huye": ("@20-rustles-dry-leaves", "qubodup-rustle/rustle/rustle05", {"dur": 1.1}),
+    "dardo": ("K", "impactWood_light_001"), "pulso_mesa": ("K", "impactWood_heavy_001"),
+    "silbato": ("@cugzilia-ii-prototype-sound-effects", "cugzilia_ii_prototype_sound_effects/whistle", {"dur": 0.8}),
 }
 # La calle (1.7.1): gritos y quejas con voz de hombre y de mujer, la munición que se recoge y el helicóptero de la policía.
 # El megáfono se queda en todos los packs con el sonido del juego: lo que dice lo lee el lector, y una grabación con palabras estorbaría.

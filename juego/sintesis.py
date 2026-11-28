@@ -1071,12 +1071,145 @@ def generar(semilla=7):
     for t0, f0 in ((0.0, 880.0), (0.6, 740.0)):
         _poner(pn, _nota(f0, 1.2, 0.22, (1, 0.45, 0.2, 0.08)), t0)
     S["paso_nivel"] = _norm(pn[:n_pn] + pn[n_pn:], 0.4)
+    S.update(_ocio())
+    return S
+
+
+def _ocio():
+    """El tiempo libre (versión 1.8.0): la puntería por tono, el billar, los dardos, los bolos, el golf, el tenis, los pulsos,
+    las cartas y las fichas, los caballos, la caza y el silbato de las carreras. Cada sonido con su propia semilla, para no
+    cambiar ninguno de los demás."""
+    S = {}
+
+    def rui(r, d):
+        return r.standard_normal(int(SR * d))
+    # la puntería: una nota corta y limpia, que el juego sube y baja, y el toque doble de cuando apuntas bien
+    S["punteria_tono"] = _norm((_seno(880, 0.07) + 0.15 * _seno(1760, 0.07)) * np.sin(np.pi * _t(0.07) / 0.07) ** 0.7, 0.45)
+    pc = np.zeros(int(SR * 0.14))
+    for t0, f0 in ((0.0, 1320.0), (0.07, 1760.0)):
+        _poner(pc, (_seno(f0, 0.05) + 0.3 * _seno(f0 * 2, 0.05)) * _decae(0.05, 0.015), t0)
+    S["punteria_centro"] = _norm(pc, 0.5)
+    r = np.random.default_rng(5701)                              # billar: la punta del taco y el choque seco de las bolas
+    bt = np.zeros(int(SR * 0.3))
+    _poner(bt, _filtro(rui(r, 0.02), 1500, 6000) * _decae(0.02, 0.004), 0.0, 0.6)
+    for t0, g in ((0.06, 1.0), (0.2, 0.5)):
+        _poner(bt, (_seno(2600, 0.03) + 0.5 * _seno(4100, 0.03)) * _decae(0.03, 0.006), t0, g)
+        _poner(bt, _filtro(rui(r, 0.015), 2000, 8000) * _decae(0.015, 0.003), t0, 0.4 * g)
+    S["billar_tacada"] = _norm(bt, 0.6)
+    r = np.random.default_rng(5702)                              # la bola rueda, cae en la tronera y baja por el canal
+    tb = np.zeros(int(SR * 0.75))
+    tt = _t(0.3)
+    _poner(tb, _filtro(rui(r, 0.3), 200, 900) * (0.6 + 0.4 * np.sin(PI2 * 22 * tt)) * np.sin(np.pi * tt / 0.3), 0.0, 0.5)
+    _poner(tb, _barrido(150, 90, 0.18) * _decae(0.18, 0.05), 0.3, 0.9)
+    for k in range(4):
+        _poner(tb, _seno(1900 - 200 * k, 0.02) * _decae(0.02, 0.005), 0.42 + 0.06 * k, 0.35 - 0.06 * k)
+    S["billar_tronera"] = _norm(tb, 0.6)
+    r = np.random.default_rng(5703)                              # dardos: el silbido en el aire y el golpe en el corcho
+    da = np.zeros(int(SR * 0.32))
+    td = _t(0.16)
+    _poner(da, _filtro(rui(r, 0.16), 1800, 6000) * np.sin(np.pi * td / 0.16) ** 2, 0.0, 0.35)
+    _poner(da, _barrido(380, 260, 0.08) * _decae(0.08, 0.02), 0.16, 1.0)
+    _poner(da, _filtro(rui(r, 0.02), 1200, 5000) * _decae(0.02, 0.004), 0.16, 0.6)
+    S["dardo"] = _norm(da, 0.6)
+    r = np.random.default_rng(5704)                              # bolos: la bola que rueda por la pista de madera
+    tr_ = _t(1.3)
+    ro = _filtro(rui(r, 1.3), 40, 420) * np.minimum(1.0, tr_ / 0.15) * (0.7 + 0.3 * tr_ / 1.3) * (0.85 + 0.15 * np.sin(PI2 * 9 * tr_))
+    S["bolos_rodar"] = _norm(_bordes(ro, 30), 0.6)
+    r = np.random.default_rng(5705)                              # el estruendo de los bolos al caer
+    bp = np.zeros(int(SR * 0.9))
+    _poner(bp, _filtro(rui(r, 0.25), 300, 3000) * _decae(0.25, 0.07), 0.0, 0.7)
+    for k in range(10):
+        f0 = r.uniform(650, 1400)
+        _poner(bp, (_seno(f0, 0.07) + 0.4 * _seno(f0 * 2.7, 0.07)) * _decae(0.07, 0.018), r.uniform(0.0, 0.55), r.uniform(0.4, 0.9))
+    S["bolos_pleno"] = _norm(bp, 0.7)
+    r = np.random.default_rng(5706)                              # golf: el palo cortando el aire y el golpe seco a la bola
+    gg = np.zeros(int(SR * 0.4))
+    tg = _t(0.22)
+    _poner(gg, _filtro(rui(r, 0.22), 900, 4500) * (tg / 0.22) ** 2, 0.0, 0.5)
+    _poner(gg, (_seno(3100, 0.03) + 0.4 * _seno(5200, 0.03)) * _decae(0.03, 0.005), 0.22, 1.0)
+    _poner(gg, _filtro(rui(r, 0.012), 3000, 9000) * _decae(0.012, 0.003), 0.22, 0.7)
+    S["golf_golpe"] = _norm(gg, 0.6)
+    gh = np.zeros(int(SR * 0.6))                                 # la bola que entra en el hoyo y da vueltas en el fondo
+    for k, t0 in enumerate((0.0, 0.12, 0.21, 0.27, 0.31)):
+        _poner(gh, (_seno(1500 + 120 * k, 0.03) + 0.3 * _seno(3300, 0.03)) * _decae(0.03, 0.007), t0, 0.9 - 0.12 * k)
+    _poner(gh, _barrido(200, 120, 0.12) * _decae(0.12, 0.035), 0.36, 0.7)
+    S["golf_hoyo"] = _norm(gh, 0.55)
+    r = np.random.default_rng(5707)                              # tenis: el golpe de la raqueta y el bote en la pista
+    tg2 = np.zeros(int(SR * 0.12))
+    _poner(tg2, _filtro(rui(r, 0.03), 700, 3200) * _decae(0.03, 0.008), 0.0, 0.8)
+    _poner(tg2, (_seno(540, 0.06) + 0.5 * _seno(1080, 0.06)) * _decae(0.06, 0.014), 0.0, 1.0)
+    S["tenis_golpe"] = _norm(tg2, 0.6)
+    tbo = np.zeros(int(SR * 0.12))
+    _poner(tbo, _barrido(190, 120, 0.07) * _decae(0.07, 0.02), 0.0, 1.0)
+    _poner(tbo, _filtro(rui(r, 0.03), 200, 1500) * _decae(0.03, 0.008), 0.0, 0.5)
+    S["tenis_bote"] = _norm(tbo, 0.55)
+    r = np.random.default_rng(5708)                              # pulsos: el golpe del ritmo en la mesa y el brazo que cae contra ella
+    pr_ = np.zeros(int(SR * 0.14))
+    _poner(pr_, _barrido(230, 170, 0.1) * _decae(0.1, 0.025), 0.0, 1.0)
+    _poner(pr_, _filtro(rui(r, 0.02), 300, 1600) * _decae(0.02, 0.005), 0.0, 0.5)
+    S["pulso_ritmo"] = _norm(pr_, 0.55)
+    pm = np.zeros(int(SR * 0.9))
+    _poner(pm, _barrido(95, 45, 0.35) * _decae(0.35, 0.09), 0.0, 1.0)
+    _poner(pm, _filtro(rui(r, 0.12), 150, 2500) * _decae(0.12, 0.03), 0.0, 0.8)
+    for k in range(5):
+        f0 = r.uniform(2400, 4200)
+        _poner(pm, _seno(f0, 0.08) * _decae(0.08, 0.02), 0.08 + r.uniform(0, 0.35), 0.25)
+    S["pulso_mesa"] = _norm(np.tanh(1.5 * pm), 0.65)
+    r = np.random.default_rng(5709)                              # póquer: las cartas que se reparten y las fichas que se apilan
+    ca = np.zeros(int(SR * 0.4))
+    for t0 in (0.0, 0.12, 0.24):
+        tt2 = _t(0.05)
+        _poner(ca, _filtro(rui(r, 0.05), 2500, 9000) * np.sin(np.pi * tt2 / 0.05) ** 2, t0, 0.8)
+        _poner(ca, _filtro(rui(r, 0.01), 800, 3000) * _decae(0.01, 0.003), t0 + 0.05, 0.4)
+    S["cartas"] = _norm(ca, 0.45)
+    fi = np.zeros(int(SR * 0.35))
+    for k in range(5):
+        f0 = r.uniform(3000, 4600)
+        _poner(fi, (_seno(f0, 0.025) + 0.5 * _seno(f0 * 1.5, 0.025)) * _decae(0.025, 0.005), 0.05 * k + r.uniform(0, 0.02), 0.9 - 0.1 * k)
+    S["fichas"] = _norm(fi, 0.45)
+    r = np.random.default_rng(5710)                              # caballos: el galope en bucle, cuatro tiempos y un respiro
+    gl = np.zeros(int(SR * 1.2))
+    for vuelta in (0.0, 0.6):
+        for k, t0 in enumerate((0.0, 0.09, 0.18, 0.28)):
+            _poner(gl, _filtro(rui(r, 0.06), 60, 700) * _decae(0.06, 0.015), vuelta + t0, 0.9 if k == 3 else 0.7)
+            _poner(gl, _barrido(110, 70, 0.05) * _decae(0.05, 0.013), vuelta + t0, 0.6)
+    S["caballos_galope"] = _norm(_bucle(gl, 20), 0.6)
+    hs = np.zeros(int(SR * 1.0))                                 # la campana de salida del hipódromo
+    for k in range(6):
+        tt3 = _t(0.16)
+        _poner(hs, (_seno(1050, 0.16) + 0.6 * _seno(2730, 0.16) + 0.3 * _seno(5300, 0.16)) * np.exp(-tt3 / 0.06), 0.14 * k, 0.8)
+    S["hipodromo_salida"] = _norm(hs, 0.5)
+    r = np.random.default_rng(5711)                              # caza: un crujido entre las hojas secas
+    tc = _t(0.5)
+    cr = _filtro(rui(r, 0.5), 1500, 6500) * (r.random(len(tc)) < 0.02).astype(float) * 1.0
+    cr = _filtro(cr, 1200, 7000) * 6 + _filtro(rui(r, 0.5), 1500, 5000) * 0.25 * np.sin(np.pi * tc / 0.5)
+    S["caza_crujido"] = _norm(cr, 0.55)
+    pa = np.zeros(int(SR * 0.9))                                 # pasos de un animal grande sobre la tierra, con alguna rama que se parte
+    for k, t0 in enumerate((0.0, 0.22, 0.47, 0.68)):
+        _poner(pa, _filtro(rui(r, 0.07), 80, 900) * _decae(0.07, 0.02), t0, 0.8)
+        if k in (1, 3):
+            _poner(pa, _filtro(rui(r, 0.015), 1500, 6000) * _decae(0.015, 0.004), t0 + 0.03, 0.6)
+    S["caza_pasos"] = _norm(pa, 0.55)
+    tr4 = _t(0.7)                                                # el reclamo: dos notas de caña que tiemblan
+    f = np.where(tr4 < 0.3, 1150, 1450) + 60 * np.sin(PI2 * 11 * tr4)
+    rc = np.sin(PI2 * np.cumsum(f) / SR) * (np.sin(np.pi * np.minimum(tr4, 0.3) / 0.3) * (tr4 < 0.3) + np.sin(np.pi * np.clip(tr4 - 0.33, 0, 0.37) / 0.37) * (tr4 >= 0.33))
+    S["caza_reclamo"] = _norm(rc + 0.15 * _filtro(rui(r, 0.7), 1000, 3000) * np.abs(rc), 0.45)
+    hu = np.zeros(int(SR * 1.1))                                 # el animal que huye a la carrera entre los matorrales
+    for k in range(9):
+        _poner(hu, _filtro(rui(r, 0.05), 100, 1200) * _decae(0.05, 0.015), 0.1 * k, 1.0 - 0.1 * k)
+    th = _t(1.1)
+    _poner(hu, _filtro(rui(r, 1.1), 1500, 6000) * np.exp(-th / 0.5) * 0.5, 0.0)
+    S["caza_huye"] = _norm(hu, 0.6)
+    r = np.random.default_rng(5712)                              # el silbato de salida de las carreras deportivas
+    ts = _t(0.6)
+    sl = np.sin(PI2 * np.cumsum(2900 + 140 * np.sign(np.sin(PI2 * 28 * ts))) / SR) * np.minimum(1, ts / 0.02) * np.minimum(1, (0.6 - ts) / 0.05)
+    S["silbato"] = _norm(sl + 0.12 * _filtro(rui(r, 0.6), 2000, 6000), 0.45)
     return S
 
 
 # Sonidos que el juego reproduce en bucle: si los sustituyes, el final debe empalmar con el principio.
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
-BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "guardacostas", "freno_tren", "paso_nivel"}
+BUCLES = {"amb_pabellon", "control_policia", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "guardacostas", "freno_tren", "paso_nivel", "caballos_galope"}
 
 
 def es_bucle(nombre):

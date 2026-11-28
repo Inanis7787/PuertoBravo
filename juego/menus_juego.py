@@ -519,6 +519,10 @@ def ayuda_teclas(app, contexto):
     if contexto == "todo":                                   # la cabina del tren y del tranvía tiene sus propias teclas
         ops += [Opcion(tr("En la cabina de un tren o de un tranvía. {tecla}: {que}.").format(tecla=tecla, que=que), ayuda=tr("Solo informa. Estas teclas valen dentro de la cabina y no se cambian."))
                 for tecla, que in ayuda.TECLAS_CABINA]
+    if contexto == "todo":                                       # los juegos del tiempo libre (1.8.0): dentro de cada uno, F1 las dice
+        for g, lista in ayuda.TECLAS_OCIO.items():
+            for tecla, que in lista:
+                ops.append(Opcion(f"{ayuda.TITULOS_OCIO.get(g, g)}. {tecla}: {que}.", ayuda=tr("Dentro de cada juego del tiempo libre, F1 dice sus teclas. Con el mando, la cruceta son las flechas, A o Equis es Intro y B o Círculo, Escape.")))
     md = app.mando
     if md.conectado or contexto == "todo":
         lineas = [Opcion(t, ayuda=tr("Lo que hace este botón del mando. Los botones se reasignan en Opciones, Mando.")) for t in md.lineas_ayuda({"pie": ("pie", "menu"), "coche": ("coche", "menu"), "todo": ("pie", "coche", "menu")}[contexto])]
@@ -1213,7 +1217,8 @@ GRUPOS = [(tr("Todos los lugares"), None), (tr("Mis casas y negocios"), "propio"
           (tr("Tiendas y comida"), ("tienda", "comida", "pizzeria", "farmacia", "bar")), (tr("Armerías"), ("armeria",)),
           (tr("Talleres y desguace"), ("taller", "desguace")), (tr("Casas y negocios en venta"), "venta"),
           (tr("Servicios: hospital, comisaría y taxi"), ("hospital", "comisaria", "taxi", "periodico")),
-          (tr("Ocio: casino y carreras"), ("casino", "carrera")), (tr("Monumentos y sitios de interés"), ("monumento",))]
+          (tr("Ocio: casino y carreras"), ("casino", "carrera")), (tr("Tiempo libre: bolera, deporte, apuestas y caza"), ("bolera", "club_deportivo", "apuestas", "coto")),
+          (tr("Monumentos y sitios de interés"), ("monumento",))]
 
 
 GRUPOS += [(tr("Viajes: carreteras, autobuses y embarcaderos"), ("salida", "estacion", "embarcadero", "muelle", "nautica")),
@@ -1714,6 +1719,9 @@ def lugar(p, l):
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
         return
     if f is None:
+        from . import ocio
+        if not en_coche and ocio.menu_lugar(p, l):              # la bolera, el club deportivo, el hipódromo, el coto o el campo de golf (1.8.0)
+            return
         app.decir(f"{l.nombre}. {l.desc}", True)
         return
     if p.acompanante and l.tipo == "casa":                   # llegar juntos a casa: antes de que te reciba nadie (issue 29)
@@ -1745,6 +1753,9 @@ def lugar(p, l):
     if l.tipo in ("bar", "taberna") and menu_local is not None and app.pila[-1] is menu_local:
         from . import sistemas
         sistemas.con_cartas(p, menu_local, Menu, Opcion)
+    if menu_local is not None and app.pila[-1] is menu_local:
+        from . import ocio
+        ocio.con_ocio(p, l, menu_local)                          # billar, dardos, pulsos, póquer, licencias y la venta de la caza (1.8.0)
 
 
 def _menu_lugar(p, l, ops, intro=None):

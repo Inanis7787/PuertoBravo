@@ -144,6 +144,62 @@ TECLAS_CABINA = [
     ("F1", tr("cómo se conduce")),
     (tr("Escape"), tr("el menú de la cabina, para bajarte con el vehículo parado")),
 ]
+# Las teclas de los juegos del tiempo libre (1.8.0): billar, dardos, bolos, golf, tenis, pulsos, caballos, caza y carreras
+# deportivas. Son las de las demás pantallas del juego, así que con el mando ya tienen botón (mando.PANTALLA). Dentro de
+# cada juego, F1 las dice. Las comunes valen en todos.
+TECLAS_OCIO = {
+    "comunes": [
+        (tr("Tabulador"), tr("cómo va la partida: el marcador, lo que queda y quién tira")),
+        ("N", tr("la situación: qué tienes delante, la distancia, el viento o lo último que has oído")),
+        ("F1", tr("estas teclas")),
+        (tr("Escape"), tr("dejarlo a medias: si había apuesta, la pierdes")),
+    ],
+    "billar": [
+        (tr("Flecha arriba y flecha abajo"), tr("elegir a qué bola tiras: el juego dice hacia qué tronera va y si el tiro es fácil o difícil")),
+        (tr("Flecha izquierda y flecha derecha"), tr("apuntar: el tono suena del lado hacia el que tienes que girar, más agudo cuanto más cerca, y da un toque doble cuando estás bien")),
+        (tr("Intro"), tr("empezar a apuntar, fijar la puntería y, con el barrido de la fuerza, golpear cuando suene el toque doble")),
+    ],
+    "dardos": [
+        (tr("Flecha arriba y flecha abajo"), tr("elegir a qué zona de la diana tiras: cuanto más vale, más pequeña")),
+        (tr("Flecha izquierda y flecha derecha"), tr("apuntar a un lado o a otro, con el tono")),
+        (tr("Intro"), tr("empezar a apuntar, fijar la puntería y lanzar cuando el barrido de la altura dé el toque doble")),
+    ],
+    "bolos": [
+        (tr("Flecha izquierda y flecha derecha"), tr("apuntar hacia los bolos, con el tono")),
+        (tr("Intro"), tr("coger la bola, fijar la puntería y lanzarla cuando el barrido de la fuerza dé el toque doble")),
+    ],
+    "golf": [
+        (tr("Flecha arriba y flecha abajo"), tr("elegir palo, con lo que alcanza cada uno. En el green, solo el putter")),
+        (tr("Flecha izquierda y flecha derecha"), tr("apuntar hacia la bandera, con el tono. Con viento, la N dice cuántos toques compensar")),
+        (tr("Intro"), tr("empezar a apuntar, fijar la puntería y golpear cuando el barrido de la fuerza dé el toque doble")),
+    ],
+    "tenis": [
+        (tr("Flecha izquierda, flecha arriba y flecha derecha"), tr("golpear justo después del bote: izquierda, de revés; arriba, una volea por el centro; derecha, de derecha. Hay que acertar el lado por el que llega")),
+        (tr("Intro"), tr("sacar, cuando te toca")),
+    ],
+    "pulsos": [
+        (tr("Intro"), tr("empujar, a la vez que el golpe del ritmo. A destiempo pierdes fuerza. El golpe suena más agudo cuanto más ganas")),
+    ],
+    "caballos": [
+        (tr("Intro"), tr("cómo van: los tres primeros y tu caballo")),
+    ],
+    "caza": [
+        (tr("Flecha izquierda y flecha derecha"), tr("girarte. Cuando miras hacia lo último que has oído, suena el toque doble")),
+        (tr("Flecha arriba"), tr("acercarte despacio a lo último que has oído. Si te oye, huye")),
+        (tr("Flecha abajo"), tr("agacharte o levantarte: agachado haces menos ruido")),
+        ("D", tr("el reclamo: lo que acude a él se acerca y se oye más")),
+        (tr("Intro"), tr("disparar hacia donde miras")),
+    ],
+    "pruebas": [
+        (tr("Flecha izquierda y flecha derecha"), tr("avanzar, una y otra a ritmo: zancadas, pedaladas o brazadas. Repetir la misma te hace perder el paso")),
+        (tr("Flecha arriba"), tr("apretar un rato, gastando fuerzas. Nadando, respirar")),
+        (tr("Flecha abajo"), tr("aflojar un rato para recuperar fuerzas")),
+        (tr("Intro"), tr("en un triatlón, cambiar de tramo en la transición")),
+    ],
+}
+# Cómo se llama cada juego en la ayuda y en la lista de teclas.
+TITULOS_OCIO = {"comunes": tr("En todos los juegos del tiempo libre"), "billar": tr("Billar"), "dardos": tr("Dardos"), "bolos": tr("Bolos"), "golf": tr("Golf"),
+                "tenis": tr("Tenis"), "pulsos": tr("Pulsos"), "caballos": tr("Carreras de caballos"), "caza": tr("Caza"), "pruebas": tr("Carreras deportivas")}
 
 INTRO = [
     (tr("Narrador"), tr("Puerto Bravo. Una ciudad de mar, con un puerto que nunca duerme y una playa que nunca descansa.")),
