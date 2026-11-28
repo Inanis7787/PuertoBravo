@@ -43,7 +43,7 @@
     {"id": "sl_piso", "nombre": "Piso de estudiantes", "tipo": "casa", "bloque": [3, 4], "lado": "S", "pos": 36, "precio": 14000, "garaje": 3, "desc": "Un piso compartido que ahora puede ser solo tuyo. Garaje para tres vehículos."},
     {"id": "sl_chalet", "nombre": "Casa del puerto deportivo", "tipo": "casa", "bloque": [0, 3], "lado": "E", "pos": 36, "precio": 26000, "garaje": 4, "desc": "Una casa con vistas a los veleros y garaje para cuatro vehículos."},
     {"id": "sl_libreria", "nombre": "Librería Cervantes", "tipo": "negocio", "bloque": [2, 3], "lado": "N", "pos": 36, "precio": 18000, "ingresos": 500, "sonido": "lugar_periodico", "desc": "Una librería con solera. Está en venta."},
-    {"id": "sl_discoteca", "nombre": "Discoteca Erasmus", "tipo": "negocio", "bloque": [4, 4], "lado": "S", "pos": 36, "precio": 45000, "ingresos": 1200, "desc": "La discoteca de los universitarios. Un negocio redondo."},
+    {"id": "sl_discoteca", "nombre": "Discoteca Erasmus", "tipo": "negocio", "bloque": [4, 4], "lado": "S", "pos": 36, "precio": 45000, "ingresos": 1200, "desc": "La discoteca de los universitarios. Un negocio redondo.", "discoteca": true},
     {"id": "sl_taxi", "nombre": "Parada de taxis de la Catedral", "tipo": "taxi", "bloque": [2, 1], "lado": "S", "pos": 36, "vehiculo": "taxi", "desc": "Parada de taxis de San Lucero."},
     {"id": "sl_loteria", "nombre": "Lotería El Gato Negro", "tipo": "loteria", "bloque": [0, 1], "lado": "N", "pos": 36, "desc": "Administración de lotería."},
     {"id": "sl_glorieta", "nombre": "Glorieta de la Universidad", "tipo": "carrera", "bloque": [3, 2], "lado": "E", "pos": 50, "desc": "De madrugada, los estudiantes con coche se retan aquí."},
