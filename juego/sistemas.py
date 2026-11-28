@@ -1100,8 +1100,12 @@ def paso_acompanante(p, dt):
         a["y"] += (y - a["y"]) / d * paso
         a["t_paso"] -= dt
         if a["t_paso"] <= 0:
-            a["t_paso"] = 0.45
-            p.son("paso_npc", xy=(a["x"], a["y"]), ref=4, maxd=40, vol=0.8)
+            if "andar" not in a:
+                a["andar"] = sum(map(ord, a["pid"])) % 9
+            andar = a["andar"]
+            a["t_paso"] = (.31 if d > 12 else .42) + .008 * andar
+            # un solo sonido por paso, el de los demás (paso_npc): con su ritmo y su tono, y distinto de tus propios pasos
+            p.son("paso_npc", xy=(a["x"], a["y"]), ref=4, maxd=40, vol=0.8, tono=.94 + .015 * andar)
     a["metros"] += math.hypot(x - a["px"], y - a["py"]) if math.hypot(x - a["px"], y - a["py"]) < 30 else 0.0
     a["px"], a["py"] = x, y
     if a["metros"] >= 400 and a["puntos"] < 8:                       # el paseo en sí también cuenta

@@ -77074,5 +77074,107 @@
 ],
 "áéíóúüñÁÉÍÓÚÜÑ¿¡": [
 "juego/actualizador.py"
+],
+"A buena velocidad, las ruedas pasan de un suelo a otro y los muelles lo notan. No es el bordillo: ese avisa de que te sales de la calzada.": [
+"juego/catalogo_sonidos.py"
+],
+"Acompaña a tus pasos con botas: un golpe grave y pesado.": [
+"juego/catalogo_sonidos.py"
+],
+"Acompaña a tus pasos con zapatillas, sandalias o chanclas: un roce suave de goma.": [
+"juego/catalogo_sonidos.py"
+],
+"Acompaña a tus pasos con zapatos de vestir, mocasines, tacones, botines o zuecos: un taconeo seco.": [
+"juego/catalogo_sonidos.py"
+],
+"Alguien se ríe entre la gente que tienes cerca.": [
+"juego/catalogo_sonidos.py"
+],
+"Blanda, de goma": [
+"editor/esquema.py"
+],
+"Cambio de marcha": [
+"juego/catalogo_sonidos.py"
+],
+"Charla de un local": [
+"juego/catalogo_sonidos.py"
+],
+"Cómo suena al andar: una capa que acompaña a cada paso. Sin valor, blanda.": [
+"editor/esquema.py"
+],
+"De bota, grave y pesada": [
+"editor/esquema.py"
+],
+"Dura, de tacón o de cuero": [
+"editor/esquema.py"
+],
+"Estás dentro de un local y fuera llueve: las gotas golpean el tejado.": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia en los charcos": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia sobre el asfalto": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia sobre el techo del coche": [
+"juego/catalogo_sonidos.py"
+],
+"Lluvia sobre el tejado": [
+"juego/catalogo_sonidos.py"
+],
+"Los impactos cercanos apagan brevemente los sonidos del mundo. Las voces y las señales de orientación siguen claras.": [
+"juego/menus_juego.py"
+],
+"Música de un local": [
+"juego/catalogo_sonidos.py"
+],
+"Oído amortiguado tras disparos y explosiones": [
+"juego/menus_juego.py"
+],
+"Pasas junto a la puerta de un bar, un restaurante o un casino abierto: se oye la gente de dentro.": [
+"juego/catalogo_sonidos.py"
+],
+"Pasas junto a la puerta de una discoteca o un club abierto: se oye su música, más clara cuanto más te acercas. No es la señal del lugar.": [
+"juego/catalogo_sonidos.py"
+],
+"Risa": [
+"juego/catalogo_sonidos.py"
+],
+"Suela": [
+"editor/esquema.py"
+],
+"Suela blanda": [
+"juego/catalogo_sonidos.py"
+],
+"Suela de bota": [
+"juego/catalogo_sonidos.py"
+],
+"Suela dura": [
+"juego/catalogo_sonidos.py"
+],
+"Suspensión": [
+"juego/catalogo_sonidos.py"
+],
+"Tu vehículo cambia de marcha al acelerar o al frenar: el golpe de la palanca.": [
+"juego/catalogo_sonidos.py"
+],
+"Una capa floja sobre la lluvia: llueve sobre la calzada, la acera o una plaza.": [
+"juego/catalogo_sonidos.py"
+],
+"Una capa floja sobre la lluvia: llueve sobre tierra, césped o arena y se forman charcos.": [
+"juego/catalogo_sonidos.py"
+],
+"Vas en un vehículo cerrado y llueve: las gotas tamborilean en el techo.": [
+"juego/catalogo_sonidos.py"
+],
+"Volumen de combate": [
+"juego/menus_juego.py"
+],
+"Volumen de diálogo grabado": [
+"juego/menus_juego.py"
+],
+"Volumen de vehículos": [
+"juego/menus_juego.py"
 ]
 }

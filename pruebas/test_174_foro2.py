@@ -57,6 +57,25 @@ def test_varias_misiones_en_un_sitio_se_elige_cual_y_la_marcada_empieza_sola(rob
 
 
 # ============================================================ el paseo con tu acompañante (issue 29)
+def test_pasos_del_acompanante_siguen_su_posicion_y_su_ritmo(robot, monkeypatch):
+    p, _, a = _paseo(robot)
+    x, y = p.pos()
+    pasos = []
+    monkeypatch.setattr(p, "son", lambda sonido, **kw: pasos.append((sonido, kw["xy"], kw["tono"])))
+    a["x"] = x + 20
+    sistemas.paso_acompanante(p, .03)
+    rapido = a["t_paso"]
+    # un solo sonido por paso, el de los demás, desde donde está: nunca dos pasos a la vez ni los tuyos
+    assert pasos == [("paso_npc", (a["x"], a["y"]), pasos[0][2])]
+    a.update(x=x + 5, t_paso=0)
+    sistemas.paso_acompanante(p, .03)
+    assert pasos[1][:2] == ("paso_npc", (a["x"], a["y"])) and pasos[1][2] == pasos[0][2]     # su tono es siempre el suyo
+    assert a["t_paso"] > rapido                                                                # cerca, el paso se calma
+    a.update(x=x, y=y, t_paso=0)
+    sistemas.paso_acompanante(p, .03)
+    assert len(pasos) == 2                                                                     # quieto, no suena
+
+
 def test_el_acompanante_no_se_baja_del_coche_en_marcha(robot):
     p, pers, a = _paseo(robot)
     x, y = p.pos()
