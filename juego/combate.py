@@ -416,7 +416,7 @@ class Combate:
             self.detener(sin_trato=True)
         self.son("esposas", cat="interfaz", vol=0.5)
         from . import mochila
-        lleva = self.moc_comprometido()                          # te cachea: con mercancía o algo robado encima no hay multa (mochila.py)
+        lleva = self.oculto_cacheo(self.moc_comprometido())      # te cachea: con mercancía o algo robado encima no hay multa (mochila.py); el compartimento oculto lo puede salvar (tuneo.py)
         if lleva:
             soborno = int(multa * 1.5)
             prob = max(0.15, prob - 0.2)
@@ -981,6 +981,7 @@ class Combate:
                 if j.veh:
                     self.son("bala_impacto", vol=0.6)
                     self.danar_vehiculo(j.veh, a["dano"] * 0.4)
+                    self.tiro_a_ruedas(j.veh)                    # a veces revienta una rueda, salvo con neumáticos a prueba de balas (tuneo.py)
                     if random.random() < 0.3:
                         self.danar_jugador(a["dano"] * 0.2, (p.x, p.y))
                 else:
@@ -1132,12 +1133,13 @@ class Combate:
         j.animo = max(0.0, j.animo - 15)
         j.reputacion = max(0.0, j.reputacion - 3)
         j.efectos = []
-        requisado = self.perder_mercancia()
+        a_salvo = self.oculto_esconde()                          # escondido en el compartimento oculto de tu vehículo, no te lo quitan (tuneo.py)
+        requisado = 0 if a_salvo else self.perder_mercancia()
         if requisado:
             multa_extra = min(j.dinero, requisado * self.precio("multa_mercancia", 20))
             j.dinero -= multa_extra
             multa += multa_extra
-        robados = self.moc_requisar()                            # lo robado de la mochila se queda en comisaría (mochila.py)
+        robados = 0 if a_salvo else self.moc_requisar()          # lo robado de la mochila se queda en comisaría (mochila.py)
         quitado = []
         if requisado:
             quitado.append(tr('las {requisado} unidades de mercancía que llevabas').format(requisado=(requisado)))

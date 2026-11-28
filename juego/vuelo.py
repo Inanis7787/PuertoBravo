@@ -415,6 +415,7 @@ class Vuelo:
         v.alt, v.fase, v.vel = 0.0, "tierra", 0.0
         self.son("aterrizaje", vol=0.8)
         self.app.vibrar(0.5, 0.3, 250)
+        v._toca_forzoso = bool(getattr(v, "forzoso", False))
         if getattr(v, "forzoso", False):
             v.forzoso = False
             dano = v.salud_max * random.uniform(*sorted((AJ("forzoso_min"), AJ("forzoso_max")))) / 100.0
@@ -453,6 +454,7 @@ class Vuelo:
         s = self.secuestro
         if s and s["veh"] is v:
             self._secuestro_al_posarse(v, campo)
+        self.reto_al_posarse(v, forzoso=getattr(v, "_toca_forzoso", False))      # un reto de la escuela que acaba aterrizando (escuelas.py)
         trab = self.vuelo_trabajo
         if trab and trab.get("veh") is v and campo is not None and campo.mapa == trab["destino_mapa"]:
             self._piloto_cobrar(campo)

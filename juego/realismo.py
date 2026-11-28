@@ -88,6 +88,11 @@ class Realismo:
 
     def factor_averia_frenos(self, v):
         from . import persecucion
+        return 0.45 if getattr(v, "pinchada", False) and (self._con_averias(v) or getattr(v, "reventada", False)) else 1.0
+
+    def factor_averia_frenos(self, v):
+        if getattr(v, "reventada", False) and getattr(v, "pinchada", False) and not self._con_averias(v):
+            return 0.7                                           # una rueda reventada a tiros se nota también sin averías (tuneo.py)
         if not self._con_averias(v):
             return persecucion.factor_pinchos_frenos(v)
         f = persecucion.factor_pinchos_frenos(v) if persecucion.pinchado_por_pinchos(v) else 0.7 if getattr(v, "pinchada", False) else 1.0
@@ -115,6 +120,7 @@ class Realismo:
             j.objetos["rueda"] -= 1
         v.pinchada = False
         v.pinchos = False
+        v.reventada = False
         self.pasar_horas(0.25)
         self.son("reparar", cat="interfaz")
         self.decir(tr('Un cuarto de hora de gato y llave: rueda cambiada. {nombre} vuelve a rodar bien.').format(nombre=(v.nombre)), True)
@@ -124,6 +130,7 @@ class Realismo:
         v.revision_debida = False
         v.pinchada = False
         v.pinchos = False
+        v.reventada = False
         v.km_revision = getattr(v, "km", 0.0)
 
     def averias_txt(self, v):

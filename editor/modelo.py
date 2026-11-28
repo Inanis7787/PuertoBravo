@@ -238,6 +238,7 @@ class Catalogo:
                  "titulo_estudios": ("titulos", b.get("titulos", [])), "modelo_tren": ("trenes", b.get("trenes", [])), "objeto": ("objetos", b.get("objetos", [])),
                  "producto": ("productos", b.get("productos", [])), "pasillo": ("pasillos", b.get("pasillos", [])), "tipo_tienda": ("tipos_tienda", b.get("tipos_tienda", [])),
                  "carta": ("cartas", b.get("cartas", [])), "suceso": ("sucesos", b.get("sucesos", [])),
+                 "diana": ("dianas", b.get("dianas", [])), "objeto_valor": ("objetos_valor", b.get("objetos_valor", [])),
                  "sustancia": ("sustancias", b["adultos"].get("sustancias", [])), "persona": ("personas", b["adultos"].get("personas", [])),
                  "actividad": ("actividades", b["adultos"].get("actividades", [])), "regalo": ("regalos", b["adultos"].get("regalos", [])),
                  "tipo_noche": ("tipos_noche", b.get("tipos_noche", [])), "articulo_intimo": ("articulos_intimos", b.get("articulos_intimos", [])),

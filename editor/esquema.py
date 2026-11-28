@@ -1549,6 +1549,8 @@ from . import esquema_tren         # noqa: E402  (conducir el tren y el tranvía
 esquema_tren.aplicar(ESQUEMAS, SECCIONES)
 from . import esquema_ocio         # noqa: E402  (el tiempo libre: juegos, rivales, golf, póquer, caballos, caza, licencias y carreras deportivas)
 esquema_ocio.aplicar(ESQUEMAS, SECCIONES, TIPOS_LUGAR)
+from . import esquema_vehiculos    # noqa: E402  (más para los vehículos, issue 58: tuneo, claxones, rampas, paracaídas, retos, buceo y pecios)
+esquema_vehiculos.aplicar(ESQUEMAS, SECCIONES)
 
 # Pestañas del formulario de lugar: así cada página tiene pocas letras de acceso y ninguna se repite.
 for _cp in ESQUEMAS["lugar"]["campos"]:

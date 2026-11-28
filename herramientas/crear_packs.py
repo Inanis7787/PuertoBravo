@@ -364,6 +364,24 @@ EXTRA = {
     "caza_huye": ("@20-rustles-dry-leaves", "qubodup-rustle/rustle/rustle05", {"dur": 1.1}),
     "dardo": ("K", "impactWood_light_001"), "pulso_mesa": ("K", "impactWood_heavy_001"),
     "silbato": ("@cugzilia-ii-prototype-sound-effects", "cugzilia_ii_prototype_sound_effects/whistle", {"dur": 0.8}),
+    # tuneo, saltos, paracaídas y buceo (issue 58, versión 1.8.0). Se quedan con el sonido del juego: claxon_doble (la única
+    # grabación es la del claxon normal, y no se distinguirían), claxon_musical, salto, paracaidas_planeo y pecio_sonar
+    "nitro": ("@thruster", "space_ship_0", {"dur": 2.0, "fundido": 0.4}),
+    "turbo": ("@steam-release-sounds", "steam_hisses/steam hisses - Marker #1", {"dur": 0.5, "fundido": 0.15}),
+    "motor_escape_deportivo": ("@racing-car-engine-sound-loops", "loop_1_0", {"bucle": 0.45, "desde": 0.02}),
+    "petardeo": ("BANG", "shot_03", {"dur": 0.12, "veces": (0.0, 0.14, 0.23, 0.37)}),
+    "claxon_trompeta": ("BSB", "claxon_camion_2721", {"dur": 1.0, "fundido": 0.2}),
+    "detector_radar": ("@beep-tone-sound-sfx", "beep", {"dur": 0.08, "veces": (0.0, 0.1)}),
+    "rampa_aviso": ("@100-cc0-metal-and-wood-sfx", "100-CC0-wood-metal-SFX/metal_sheet_05", {"dur": 0.15}),
+    "salto_aterriza": ("@metal-impact-sounds", "thud2"),
+    "viento_caida": ("@wind-whoosh-loop", "wind_woosh_loop", {"bucle": 2.0, "desde": 0.5}),
+    "paracaidas_abrir": ("@various-sound-effects-0", "snd_flap", {"dur": 1.0}),
+    "paracaidas_toma": ("@fantasy-weapons-and-apparel-sfx-library", "weapons-apparel/sfx/boots-leather-jump-02"),
+    "medalla": ("@win-jingle", "winjingle/WinBrass", {"dur": 1.6, "fundido": 0.3}),
+    "puente_eco": ("@wind-hit-time-morph", "qubodup-timehitwind/qubodup-megaswosh1"),
+    "propulsor": ("@underwater-or-space-engine-rumble", "underwater_or_space_engine_0", {"bucle": 1.0, "desde": 10.0}),
+    "pecio_cruje": ("@various-sound-effects", "sounds_8/floor_creak2", {"desde": 0.4, "dur": 1.5, "fundido": 0.3}),
+    "compartimento": ("@various-sound-effects", "sounds_8/drawer_close", {"dur": 0.5}),
 }
 # La calle (1.7.1): gritos y quejas con voz de hombre y de mujer, la munición que se recoge y el helicóptero de la policía.
 # El megáfono se queda en todos los packs con el sonido del juego: lo que dice lo lee el lector, y una grabación con palabras estorbaría.

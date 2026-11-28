@@ -1597,6 +1597,9 @@ def movil(p):
                   Opcion(tr("Inventario"), inventario, ayuda=tr("Tus armas con su munición, los botiquines, las ganzúas, el blindaje y la mochila.")),
                   Opcion(tr("Propiedades"), propiedades, ayuda=tr("Tus casas, tus negocios con lo que dan al día, tus barcos y lo que tienes en el banco.")),
                   Opcion(tr("Barrios"), barrios, ayuda=tr("Todos los barrios y localidades del juego, con cómo es cada uno y cuáles te faltan por visitar.")),
+                  Opcion(tr("Acrobacias, medallas y buceo"), lambda: menu_acrobacias(p),
+                         ayuda=tr("Los saltos con rampa que llevas hechos y los que te faltan, con una pista de dónde están; tus medallas de las escuelas, tus marcas con el paracaídas, "
+                               "las carreras aéreas y lo que has sacado de los pecios.")),
                   Opcion(tr("Estadísticas"), estadisticas, ayuda=tr("Las cifras de tu partida: misiones, dinero, tiempo jugado, lugares visitados, distancias y más."))]
         return lista
     def ops_y_llamada():
@@ -1714,6 +1717,9 @@ def lugar(p, l):
     if l.tipo in ("exportacion", "contrabando", "taller_armas", "escondite"):          # los negocios del crimen (imperio.py)
         from . import menus_imperio as mi
         f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
+    from . import acrobacias
+    if f is None and not en_coche and l.id in acrobacias.SALTOS_EDIFICIO:     # un sitio alto desde el que se salta en paracaídas (issue 58)
+        f = acrobacias.menu_edificio
     if f is None and p.vida_realista() and p.tiene_fuente(l):        # en un parque o una plaza hay una fuente (necesidades.py)
         _menu_lugar(p, l, [Opcion(l.desc or l.nombre, ayuda=tr("Cómo es este sitio. Intro lo vuelve a leer.")), Opcion(tr("Beber agua de la fuente"), lambda: app.decir(p.beber_en_fuente(), True),
                                                                 ayuda=tr("Gratis. Quita la sed, con la vida realista."))])
@@ -1743,6 +1749,8 @@ def lugar(p, l):
         menus_capo.opciones_lugar(p, l, app.pila[-1])            # cajero, fichas del casino y gestor (capo.py)
         from . import menus_imperio
         menus_imperio.opciones_lugar(p, l, app.pila[-1])         # sabotear los camiones o el local de una empresa de la bolsa (imperio.py)
+        if f is not acrobacias.menu_edificio:
+            acrobacias.con_salto(p, l, app.pila[-1], Opcion)     # desde lo alto de un hotel, por ejemplo, se salta en paracaídas
     # el menú del local: lo de abajo se le añade solo si sigue arriba (una cita interactiva abre el suyo encima)
     menu_local = app.pila[-1] if not en_coche and app.pila and isinstance(app.pila[-1], Menu) and app.pila[-1] is not p else None
     if p.acompanante:
@@ -1756,6 +1764,43 @@ def lugar(p, l):
     if menu_local is not None and app.pila[-1] is menu_local:
         from . import ocio
         ocio.con_ocio(p, l, menu_local)                          # billar, dardos, pulsos, póquer, licencias y la venta de la caza (1.8.0)
+
+
+def menu_acrobacias(p):
+    """El móvil: saltos con rampa, medallas de las escuelas, paracaidismo, carreras aéreas y pecios (issue 58)."""
+    from . import acrobacias, escuelas, pecios
+    app, j = p.app, p.j
+
+    def saltos():
+        ops = [Opcion(r["nombre"] + (tr(": hecho") if r["id"] in j.saltos else tr(". Pista: {pista}").format(pista=r["pista"]) if r["pista"] else tr(": sin hacer")),
+                      ayuda=tr("Un salto con rampa. Los que te faltan dicen dónde buscarlos.")) for r in acrobacias.RAMPAS]
+        app.abrir(Menu(app, p.saltos_txt(), ops or [Opcion(tr("No hay saltos"), ayuda=tr("En estos datos no hay rampas."))]))
+
+    def retos():
+        ops = [Opcion(tr("{nombre}: {m}").format(nombre=r["nombre"], m=escuelas.medalla_txt((j.retos.get(r["id"]) or {}).get("m"))),
+                      ayuda=tr("Un reto de la escuela de vuelo o de la de navegación. Se hacen en los aeropuertos y helipuertos, y en los embarcaderos.")) for r in escuelas.RETOS]
+        app.abrir(Menu(app, p.medallas_txt(), ops or [Opcion(tr("No hay retos"), ayuda=tr("En estos datos no hay retos."))]))
+
+    def dianas():
+        ops = [Opcion(tr("{nombre}: tu mejor marca, {n} puntos").format(nombre=d["nombre"], n=int(j.paracaidismo.get(d["id"], 0))),
+                      ayuda=tr("Una diana para tomar tierra con el paracaídas.")) for d in acrobacias.DIANAS]
+        app.abrir(Menu(app, tr("Paracaídas: llevas {n}").format(n=j.paracaidas), ops or [Opcion(tr("No hay dianas"), ayuda=tr("En estos datos no hay dianas."))]))
+
+    def hallazgos():
+        ops = []
+        for pe in pecios.PECIOS:
+            n = sum(1 for c in pe["cosas"] if pe["id"] + ":" + c["id"] in j.pecios)
+            ops.append(Opcion(tr("{nombre}: {n} de {t}").format(nombre=pe["nombre"], n=n, t=len(pe["cosas"])),
+                              ayuda=", ".join(c["nombre"] for c in pe["cosas"] if pe["id"] + ":" + c["id"] in j.pecios) or tr("Aún no has sacado nada de este pecio.")))
+        app.abrir(Menu(app, p.pecios_txt(), ops or [Opcion(tr("No hay pecios"), ayuda=tr("En estos datos no hay pecios."))]))
+    aire = [c for c in p.datos["carreras"] if c.get("tipo") == "aire"]
+    app.abrir(Menu(app, tr("Acrobacias, medallas y buceo"), [
+        Opcion(lambda: p.saltos_txt(), saltos, ayuda=tr("La lista de los saltos con rampa: los hechos y, de los que faltan, una pista.")),
+        Opcion(lambda: p.medallas_txt(), retos, ayuda=tr("Tu mejor medalla en cada reto de las escuelas.")),
+        Opcion(lambda: tr("Paracaídas: llevas {n}. Saltos hechos: {s}").format(n=j.paracaidas, s=j.stats.get("saltos_paracaidas", 0)), dianas, ayuda=tr("Tus mejores marcas en cada diana.")),
+        Opcion(lambda: tr("Carreras aéreas ganadas: {n} de {t}").format(n=sum(1 for c in aire if c["id"] in j.stats["carreras"]), t=len(aire)), ayuda=tr("Se corren desde los aeropuertos y los helipuertos.")),
+        Opcion(lambda: p.pecios_txt() + (tr(". Tienes el equipo de buceo con propulsor") if j.equipo_buceo else tr(". El equipo de buceo con propulsor se compra en las tiendas náuticas")), hallazgos,
+               ayuda=tr("Lo que has sacado de cada pecio del fondo del mar."))]))
 
 
 def _menu_lugar(p, l, ops, intro=None):
@@ -2363,9 +2408,12 @@ def _taller(p, l):
         return int(p.precio("reparacion_base", 40) + (1 - v.salud / v.salud_max) * max(300, v.modelo["valor"]) * 0.3)
 
     def reparar():
-        if v.salud >= v.salud_max:
+        reventada = getattr(v, "reventada", False) and getattr(v, "pinchada", False)
+        if v.salud >= v.salud_max and not reventada:
             app.decir(tr("El vehículo está perfecto."), True)
         elif p.pagar(coste()):
+            if reventada:                                        # una rueda reventada a tiros se cambia al reparar (tuneo.py)
+                v.pinchada = v.reventada = False
             v.salud = v.salud_max
             p.son("reparar", cat="interfaz")
             app.decir(tr("Vehículo reparado al 100 por ciento."), True)
@@ -2390,6 +2438,7 @@ def _taller(p, l):
         elif p.pagar(int(R.aj("precio_cambio_rueda"))):
             v.pinchada = False
             v.pinchos = False
+            v.reventada = False
             p.son("reparar", cat="interfaz")
             app.decir(tr("Rueda cambiada. Vuelve a rodar bien."), True)
 
@@ -2572,7 +2621,7 @@ def _carrera(p, l):
         return f
     ops = [Opcion(tr('{nombre}: premio de {premio} euros, {tiempo} segundos').format(nombre=(c['nombre']), premio=(c['premio']), tiempo=(c['tiempo'])) + (tr(", ya ganada") if c["id"] in p.j.stats["carreras"] else ""), correr(c),
                   ayuda=tr("Empieza al momento: pasa por los puntos de control antes de que se acabe el tiempo. La primera vez que la ganas cobras el premio entero; las siguientes, un tercio."))
-           for c in p.datos["carreras"] if c.get("mapa", "puerto_bravo") == p.mundo.id]
+           for c in p.datos["carreras"] if c.get("mapa", "puerto_bravo") == p.mundo.id and c.get("tipo") != "aire"]      # las aéreas, en los campos (escuelas.py)
     m = _menu_lugar(p, l, ops or [Opcion(tr("Hoy no hay carreras"), ayuda=tr("En esta localidad no se corre ninguna carrera."))])
 
 
