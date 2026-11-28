@@ -329,7 +329,7 @@ def test_lo_que_no_era_lo_suyo_pide_parar_y_se_para(robot):
         _elegir(robot, "Preguntarle primero")
         robot.tecla(pygame.K_ESCAPE)                                # el sí, y empieza
         m = robot.app.pila[-1]
-        assert isinstance(m, Menu) and not m.escapable and "Para" in m.titulo, robot.dicho()
+        assert isinstance(m, Menu) and not m.escapable and "para" in m.titulo.lower(), robot.dicho()
         assert all(o.texto.startswith("Parar") for o in m.opciones) and len(m.opciones) == 2      # no hay opción de seguir
         antes = r["afinidad"]
         _elegir(robot, "Parar en seco y preguntarle")
