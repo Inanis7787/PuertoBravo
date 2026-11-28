@@ -354,7 +354,7 @@ def test_lo_que_le_daba_curiosidad_puede_acabar_encantandole(robot):
 
 def test_los_objetos_abren_fantasias_y_los_duraderos_no_se_gastan(robot):
     with _adultos(robot) as p:
-        r = _lucia(robot, p)
+        _lucia(robot, p)
         noches.AJ.n["propone_pct"] = 0
         noches.AJ.n["curiosidad_gusta_pct"] = 100
         _noche(robot, p)
