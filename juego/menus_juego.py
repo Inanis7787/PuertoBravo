@@ -2207,7 +2207,7 @@ def _salud_intima(p):
     """Opciones de farmacias y hospitales del contenido para adultos."""
     if not p.modo_adulto():
         return []
-    art = p.articulos_intimos()[0]
+    art = p.articulo_intimo("preservativos") or p.articulos_intimos()[0]       # la tienda íntima está en los datos (noches.json)
     return [Opcion(lambda: tr('{nombre}: {precio} euros. Llevas {get}').format(nombre=(art['nombre']), precio=(art['precio']), get=(p.j.intimos.get('preservativos', 0))), lambda: p.comprar_articulo(art), ayuda=art["desc"]),
             Opcion(tr('Prueba de salud sexual, gratis. El tratamiento, si hace falta, {precio} euros').format(precio=(p.precio('tratamiento_its', 120))), p.prueba_y_tratamiento,
                    ayuda=tr("La prueba es gratis. Si da positivo, pagas el tratamiento en el acto y te curas en unos días."))]

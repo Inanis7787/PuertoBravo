@@ -934,6 +934,22 @@ def generar(semilla=7):
     tr2 = _t(0.95)
     _poner(at, _filtro(ruido(0.95), 60, 700) * np.exp(-tr2 / 0.35) * (0.8 + 0.2 * np.sin(2 * np.pi * 11 * tr2)), 0.28, 0.7)
     S["aterrizaje"] = _norm(at, 0.55)
+    # ----------------------------------------------- las noches en pareja (issue 53), cada uno con su propia semilla
+    rs = np.random.default_rng(5301)                             # susurro: aire filtrado en sílabas que suben y bajan, muy cerca
+    ds = 1.1
+    su = _filtro(rs.standard_normal(int(SR * ds)), 1400, 6500)
+    ts = _t(ds)
+    silabas = np.zeros(len(ts))
+    for t0, largo in ((0.05, 0.16), (0.25, 0.12), (0.42, 0.2), (0.7, 0.14), (0.88, 0.16)):
+        dentro = (ts >= t0) & (ts < t0 + largo)
+        silabas[dentro] = np.sin(np.pi * (ts[dentro] - t0) / largo) ** 2 * rs.uniform(0.6, 1.0)
+    S["susurro"] = _norm(su * silabas * (0.85 + 0.15 * np.sin(PI2 * 5.0 * ts)), 0.35)
+    rpa = np.random.default_rng(5302)                            # parar: dos notas suaves que bajan y un suspiro
+    pa = np.zeros(int(SR * 1.0))
+    _poner(pa, _nota(659.3, 0.35, 0.16, (1, 0.3, 0.1)), 0.0, 0.7)
+    _poner(pa, _nota(493.9, 0.5, 0.22, (1, 0.3, 0.1)), 0.22, 0.7)
+    _poner(pa, _filtro(rpa.standard_normal(int(SR * 0.5)), 300, 2500) * np.sin(np.pi * _t(0.5) / 0.5) ** 2, 0.45, 0.25)
+    S["noche_para"] = _norm(pa, 0.45)
     return S
 
 

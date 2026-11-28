@@ -204,6 +204,9 @@ class Catalogo:
         if ref == "agua":
             from juego.extras import AGUAS
             return list(AGUAS)
+        if ref == "sitio_noche":
+            from .esquema_noches import SITIOS
+            return list(SITIOS)
         if ref == "habilidad":
             return [("conduccion", tr("Conducción")), ("punteria", tr("Puntería")), ("resistencia", tr("Resistencia")), ("pesca", tr("Pesca"))]
         if ref == "vendible":                                    # lo que una tienda puede vender además de comida
@@ -236,7 +239,9 @@ class Catalogo:
                  "producto": ("productos", b.get("productos", [])), "pasillo": ("pasillos", b.get("pasillos", [])), "tipo_tienda": ("tipos_tienda", b.get("tipos_tienda", [])),
                  "carta": ("cartas", b.get("cartas", [])), "suceso": ("sucesos", b.get("sucesos", [])),
                  "sustancia": ("sustancias", b["adultos"].get("sustancias", [])), "persona": ("personas", b["adultos"].get("personas", [])),
-                 "actividad": ("actividades", b["adultos"].get("actividades", [])), "regalo": ("regalos", b["adultos"].get("regalos", []))}
+                 "actividad": ("actividades", b["adultos"].get("actividades", [])), "regalo": ("regalos", b["adultos"].get("regalos", [])),
+                 "tipo_noche": ("tipos_noche", b.get("tipos_noche", [])), "articulo_intimo": ("articulos_intimos", b.get("articulos_intimos", [])),
+                 "fantasia": ("fantasias", b.get("fantasias", []))}
         if ref in tabla:
             clave, lista = tabla[ref]
             campo = "titulo" if ref == "mision" else "nombre"

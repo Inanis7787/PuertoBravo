@@ -240,32 +240,49 @@ def vida_social(p, directo=None):
                 app.son("error")
                 app.decir(tr("Con la policía detrás, mejor otro día."), True)
                 return
-            casa = next((l for l in p.mundo.lugares.values() if l.tipo == "casa" and l.id in j.propiedades), None)
-            if casa is None:
-                if not p.pagar(p.precio("hotel_cita", 70)):
-                    return
-                donde = tr("un hotel")
-            else:
-                donde = casa.nombre
-            if p._hecho_hoy(r, "noche"):
+            from . import noches
+            if r.get("hoy", {}).get("noche") == p.dia:
                 app.decir(tr("Hoy ya habéis estado juntos."), True)
                 return
+            sitio, donde, coste = noches.sitio_noche(p)          # dónde estáis de verdad: casa, hotel, tu barco o la playa (issue 53)
+            if coste and not p.pagar(coste):
+                return
+            p._hecho_hoy(r, "noche")
             from .intimidad import ENCUENTROS
 
             def elegir(tipo):
                 def f():
                     gusta = tipo == pers.get("noche", "romantico")
-                    p.sumar_afinidad(pid, 9 if gusta else 5)
-                    p.encuentro(pers["nombre"], tipo, donde, pid=pid)
+                    p.sumar_afinidad(pid, noches.AJ.entero("afinidad_preferida") if gusta else noches.AJ.entero("afinidad_noche"))
+                    p.encuentro(pers["nombre"], tipo, donde, pid=pid, sitio=sitio)
                     if gusta:
                         p.decir(tr('Era justo lo que le apetecía a {nombre}.').format(nombre=(pers['nombre'])))
                     p.celos(pid)
                 return f
-            mm = Menu(app, tr('La noche con {nombre}').format(nombre=(pers['nombre'])),
-                      [Opcion(ENCUENTROS[t][0], elegir(t), ayuda=tr("Pasáis la noche y pasan unas horas. Si es la manera que prefiere, os acerca más. Lo que compraste para la ocasión se gasta y se nota."))
-                       for t in ENCUENTROS]
-                      + [Opcion(tr("Mejor otro día"), lambda: (r["hoy"].pop("noche", None), app.cerrar(mm)),
-                                ayuda=tr("Esta noche no pasa nada y no cuenta como hecho hoy. El hotel, si lo has pagado, no se devuelve."))],
+
+            def fantasia(fid, preguntado):
+                f = noches.fantasia(p, fid)
+                if f is None:
+                    return
+                p.sumar_afinidad(pid, noches.AJ.entero("afinidad_noche"))
+                p.encuentro(pers["nombre"], f.get("tipo") or "romantico", donde, pid=pid, fantasia=fid, sitio=sitio)
+                p.celos(pid)
+
+            def ops_noche():
+                lista = []
+                propuesta = noches.propuesta_de_hoy(p, pid, pers)          # a veces es tu pareja quien propone
+                if propuesta:
+                    lista.append(noches.opcion_propuesta(p, pid, pers, propuesta, fantasia))
+                lista += [Opcion(ENCUENTROS[t][0], elegir(t), ayuda=tr("Pasáis la noche y pasan unas horas. Si es la manera que prefiere, os acerca más. Lo que compraste para la ocasión se gasta y se nota."))
+                          for t in ENCUENTROS]
+                if noches.fantasias(p):
+                    lista.append(Opcion(tr("Proponerle una fantasía"), lambda: noches.menu_fantasias(p, pid, pers, fantasia),
+                                        ayuda=tr("Juegos con los pies, una venda, unas esposas forradas, un juego de rol, un masaje que va a más... Algunas piden algo de la tienda discreta del club. "
+                                              "Se lo puedes preguntar antes o proponérselo sin más; si no quiere, es que no, y la noche sigue libre. Lo que le encanta os acerca mucho.")))
+                lista.append(Opcion(tr("Mejor otro día"), lambda: (r["hoy"].pop("noche", None), app.cerrar(mm)),
+                                    ayuda=tr("Esta noche no pasa nada y no cuenta como hecho hoy. El hotel, si lo has pagado, no se devuelve.")))
+                return lista
+            mm = Menu(app, tr('La noche con {nombre}').format(nombre=(pers['nombre'])) + tr(", en {donde}").format(donde=donde), ops_noche,
                       intro=tr("Cada persona tiene su manera preferida. Lo que hayas comprado para la ocasión se nota"))
             app.abrir(mm)
 
@@ -373,8 +390,16 @@ def vida_social(p, directo=None):
             lista += [Opcion(GESTOS[g][0], exige(lambda g=g: p.gesto(pid, pers, g)), ayuda=tr("Un gesto de cariño, cara a cara. Hace falta cierta confianza, y cada uno se puede repetir una vez al día."))
                       for g in GESTOS if atrae and (adulto or g in ("beso", "baile"))]
             if adulto and atrae:
+                from . import noches
                 lista += [
-                      Opcion(tr("Pasar la noche juntos"), noche, ayuda=tr('Necesitáis mucha confianza. Vais a una de tus casas en esta localidad o, si no tienes, a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70))))]
+                      Opcion(tr("Pasar la noche juntos"), noche, ayuda=tr('Necesitáis mucha confianza. Vais a una de tus casas en esta localidad o, si no tienes, a un hotel por {precio} euros.').format(precio=(p.precio('hotel_cita', 70)))
+                             + tr(" Si estás en tu barco, en la puerta de un hotel o de una casa tuya, o de noche en la playa, la noche es allí, y el ambiente cambia con el sitio, la hora y el tiempo."))]
+                if noches.fantasias(p) and pers.get("edad", 18) >= 18:
+                    lista += [Opcion(tr("Preguntarle qué le gustaría probar"), lambda: noches.contar_deseo(p, pid, pers),
+                                     ayuda=tr("En persona o por teléfono, una vez al día, cuando ya hay confianza. Te cuenta una fantasía, que luego le puedes proponer una noche; "
+                                           "cuando ya te lo ha contado todo, te dice lo que no quiere.")),
+                              Opcion(lambda: noches.gustos_txt(p, pid, pers),
+                                     ayuda=tr("Lo que has descubierto de sus gustos preguntando o probando. La partida lo recuerda."))]
             if j.pareja == pid:
                 from . import convivencia
                 lista.append(Opcion(tr("Hacer un plan juntos"), exige(lambda: convivencia.menu_planes(p, pers), mision=True),
@@ -622,7 +647,7 @@ def club(p, l):
         Opcion(tr('Bailar en la pista: {precio} euros').format(precio=(p.precio('club_baile', 5))), bailar, ayuda=tr("Sube el ánimo, y es buen sitio para conocer a alguien.")),
         Opcion(tr('Ver el espectáculo: {precio} euros').format(precio=(p.precio('club_espectaculo', 20))), espectaculo, ayuda=tr("Lo ves desde la barra: pasa una hora y te sube un poco el ánimo.")),
         Opcion(tr('Pase privado: {precio} euros').format(precio=(p.precio('club_privado', 60))), privado, ayuda=tr("Un baile sensual solo para ti. Sube el ánimo.")),
-        Opcion(tr("Tienda discreta: preservativos, lencería y más"), tienda, ayuda=tr("Lo que compres aquí mejora tus noches y sirve de regalo.")),
+        Opcion(tr("Tienda discreta: preservativos, lencería y más"), tienda, ayuda=tr("Lo que compres aquí mejora tus noches y sirve de regalo. La venda, las esposas forradas, los disfraces, el aceite y el juguete abren fantasías nuevas para una noche en pareja.")),
         Opcion(tr('Pagar por compañía: {precio} euros').format(precio=(p.precio('club_compania', 150))), compania, ayuda=tr("Sube el ánimo. Puede haber redada, pueden robarte y, si tienes pareja, puede enterarse. Sin preservativos hay riesgo para tu salud.")),
         Opcion(tr("Volver"), lambda: app.cerrar())])
     app.abrir(m)

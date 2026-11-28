@@ -348,6 +348,7 @@ EXTRA = {
     "rodadura": ("LOOPS", "rolling", {"bucle": 0.85, "desde": 0.02}),
     "amigo_entra": ("IF", "maximize_004"), "amigo_sale": ("IF", "minimize_004"), "chat": ("IF", "confirmation_002"),
     "gallo": ("BSB", "gallo_0283"), "frenazo": ("BSB", "frenazo_2370", {"dur": 1.2}),
+    "susurro": ("@dialog-vocal-samples", "vocal_samples/whisper_1"),       # tu pareja te cuenta lo que le gustaría probar (issue 53)
 }
 # La calle (1.7.1): gritos y quejas con voz de hombre y de mujer, la munición que se recoge y el helicóptero de la policía.
 # El megáfono se queda en todos los packs con el sonido del juego: lo que dice lo lee el lector, y una grabación con palabras estorbaría.
