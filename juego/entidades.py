@@ -143,6 +143,7 @@ class Jugador:
         self.antecedentes = []       # antecedentes penales: [{"d": día, "g": gravedad de 1 a 3, "t": texto, "c": día en que caduca}] (honrado.py)
         self.contrato = {}           # tu contrato fijo: empleo, puesto, jefe, turnos del periodo, avisos y méritos
         self.titulos = {}            # estudios: {título: {"s": sesiones hechas, "ok": día en que lo conseguiste o 0}}
+        self.locales = {}            # los locales que has tomado y lo de llevar en persona los tuyos: {lugar: {"modo", "como", "dueno", "rencor", ...}} (locales.py)
         self.empresa = {}            # cómo llevas cada negocio tuyo: {lugar: {"nivel", "emp", "rep", "precios", "horario", "tapadera", "visto"}}
         self.creditos = []           # créditos e hipotecas: [{"tipo", "lugar", "cuota", "quedan", "prox", "impagos", "atraso"}]
         self.honra = {}              # lo demás de la vida y sus consecuencias: cobros, deudas, fiado, rumores, asuntos pendientes, abogado

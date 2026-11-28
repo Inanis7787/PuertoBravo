@@ -86,7 +86,9 @@ SECCIONES_VIDA = ("sucesos", "prendas", "complementos", "protecciones", "jornada
                   "vida_honrada", "titulos", "empleos_fijos", "mejoras_negocio", "incidencias_trabajo", "buenas_acciones",
                   "exportacion", "encargos_exportacion", "contrabando", "rutas_contrabando", "taller_armas", "pedidos_armas", "discoteca", "discoteca_opciones",
                   # más para los vehículos (issue 58, 1.8.0): tuneo, saltos, paracaídas, escuelas y buceo
-                  "tuneo", "claxones", "saltos", "rampas", "paracaidas", "paracaidas_saltos", "dianas", "escuelas", "retos", "buceo", "pecios")
+                  "tuneo", "claxones", "saltos", "rampas", "paracaidas", "paracaidas_saltos", "dianas", "escuelas", "retos", "buceo", "pecios",
+                  # trabajar detrás del mostrador y los locales tuyos (issue 55, 1.8.0)
+                  "dependiente", "clientes_tienda", "mostradores", "locales_propios", "tomar_locales", "concesionario_propio", "compradores_coches")
 # El tiempo libre (1.8.0, ocio.json): billar, dardos, bolos, golf, tenis, pulsos, póquer, caballos, caza y carreras deportivas.
 SECCIONES_OCIO = ("ocio", "juegos_ocio", "rivales_ocio", "zonas_dardos", "palos_golf", "hoyos_golf", "mesas_poquer", "caballos", "presas_caza",
                   "licencias_ocio", "pruebas_deportivas")
@@ -263,7 +265,7 @@ def cargar_datos(con_mods=True, traducir=True):
     acrobacias.configurar(d)
     escuelas.configurar(d)
     pecios.configurar(d)
-    from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, desguace, domicilio, encuentros, escolta, honrado, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
+    from . import agente, ajustes, alquiler, atracos, bolsa, capo, compra, contratos, convivencia, dependiente, desguace, domicilio, encuentros, escolta, honrado, locales, mochila, necesidades, ocio, pactos, persecucion, reacciones, recompensas, reconquista, vestuario      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     ajustes.configurar_todos(d)
     return d
 

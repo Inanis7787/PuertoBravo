@@ -1392,6 +1392,7 @@ class Misiones:
             self.decir(tr('El barrio es tuyo. Te pagará {precio} euros cada medianoche.').format(precio=(self.precio('tributo_territorio', 300))))
             # quedarse con un barrio se sabe en toda la ciudad: el primero da mucha fama; los siguientes, cada vez menos
             self.cambiar_reputacion(max(3, 15 - 3 * (len(self.j.territorios) - 1)))
+            __import__("juego.locales", fromlist=["x"]).aviso_barrio(self, m["territorio"])      # y sus locales, que ahora puedes quedarte (issue 55)
         if callable(m.get("al_completar")):
             m["al_completar"]()
         if m.get("repetible"):

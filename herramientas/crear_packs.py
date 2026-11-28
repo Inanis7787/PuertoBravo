@@ -382,6 +382,8 @@ EXTRA = {
     "propulsor": ("@underwater-or-space-engine-rumble", "underwater_or_space_engine_0", {"bucle": 1.0, "desde": 10.0}),
     "pecio_cruje": ("@various-sound-effects", "sounds_8/floor_creak2", {"desde": 0.4, "dur": 1.5, "fundido": 0.3}),
     "compartimento": ("@various-sound-effects", "sounds_8/drawer_close", {"dur": 0.5}),
+    # detrás del mostrador y los locales que tomas (issue 55): la campanilla de la puerta y las llaves del local
+    "campanilla_tienda": ("C100", "bell_01", {"dur": 0.9}), "llaves_local": ("@100-cc0-metal-and-wood-sfx", "100-CC0-wood-metal-SFX/keys_01", {"dur": 1.0}),
 }
 # La calle (1.7.1): gritos y quejas con voz de hombre y de mujer, la munición que se recoge y el helicóptero de la policía.
 # El megáfono se queda en todos los packs con el sonido del juego: lo que dice lo lee el lector, y una grabación con palabras estorbaría.

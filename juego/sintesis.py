@@ -1366,6 +1366,39 @@ def _ocio():
     _poner(co, _filtro(r.standard_normal(len(tv)), 800, 4000) * np.sin(np.pi * tv / 0.26) ** 1.5 * (0.8 + 0.2 * np.sin(PI2 * 40 * tv)), 0.04, 0.35)
     _poner(co, _seno(300, 0.06) * _decae(0.06, 0.018) + 0.5 * _filtro(r.standard_normal(int(SR * 0.06)), 500, 2000) * _decae(0.06, 0.012), 0.31, 0.7)
     S["compartimento"] = _norm(_bordes(co, 4), 0.5)
+    # ----------------------------------------------- detrás del mostrador y los locales que tomas (issue 55). Cada uno con su semilla
+    ct = np.zeros(int(SR * 0.9))                                 # campanilla de la puerta de la tienda: dos golpes de campanita, con sus parciales inarmónicos
+    for t0, g in ((0.0, 1.0), (0.16, 0.75)):
+        golpe = sum(a * _seno(f, 0.7) * _decae(0.7, tau, 0.001) for f, a, tau in ((1568.0, 1.0, 0.28), (2350.0, 0.55, 0.18), (3720.0, 0.3, 0.1), (5100.0, 0.15, 0.06)))
+        _poner(ct, golpe, t0, g)
+    _poner(ct, _filtro(np.random.default_rng(5501).standard_normal(int(SR * 0.01)), 4000, 9000) * _decae(0.01, 0.003), 0.0, 0.3)
+    S["campanilla_tienda"] = _norm(ct, 0.45)
+    S["escaner_caja"] = _norm(_bordes((_seno(2350, 0.085) + 0.2 * _seno(4700, 0.085)) * (0.6 + 0.4 * np.minimum(1.0, _t(0.085) / 0.01)), 3), 0.4)   # el pitido del lector de la caja
+    cc = np.zeros(int(SR * 0.55))                                # cliente contento: dos notas de marimba que suben
+    _poner(cc, _nota(523.3, 0.3, 0.1, (1, 0.25, 0.05)), 0.0)
+    _poner(cc, _nota(784.0, 0.4, 0.14, (1, 0.25, 0.05)), 0.11)
+    S["cliente_contento"] = _norm(cc, 0.4)
+    te = _t(0.45)                                                # cliente enfadado: un gruñido grave que baja, áspero
+    gr = _filtro(_barrido(210, 140, 0.45, "sierra"), 90, 1200) * (0.7 + 0.3 * np.sin(PI2 * 13 * te)) * np.sin(np.pi * te / 0.45) ** 0.7
+    gr += 0.25 * _filtro(np.random.default_rng(5502).standard_normal(len(te)), 200, 1500) * np.sin(np.pi * te / 0.45)
+    S["cliente_enfadado"] = _norm(np.tanh(1.5 * gr), 0.45)
+    rr = np.random.default_rng(5503)                             # reponer: cajas de cartón que se dejan en el estante y unas latas que tintinean
+    rp = np.zeros(int(SR * 0.85))
+    for t0 in (0.0, 0.24, 0.5):
+        _poner(rp, _filtro(rr.standard_normal(int(SR * 0.09)), 80, 900) * _decae(0.09, 0.025), t0, 0.9)
+        _poner(rp, _filtro(rr.standard_normal(int(SR * 0.05)), 1200, 3500) * _decae(0.05, 0.012), t0 + 0.005, 0.3)
+    for t0, f in ((0.32, 2900.0), (0.37, 3400.0), (0.6, 3100.0)):
+        _poner(rp, _seno(f, 0.08) * _decae(0.08, 0.02), t0, 0.25)
+    S["reponer"] = _norm(rp, 0.5)
+    rl = np.random.default_rng(5504)                             # las llaves de un local que pasa a ser tuyo: un manojo que tintinea y la cerradura que gira
+    ll = np.zeros(int(SR * 0.95))
+    for k in range(14):
+        t0 = 0.02 + rl.uniform(0.0, 0.5)
+        f = rl.uniform(3800.0, 7200.0)
+        _poner(ll, (_seno(f, 0.06) + 0.4 * _seno(f * 1.47, 0.06)) * _decae(0.06, rl.uniform(0.008, 0.02), 0.0005), t0, rl.uniform(0.2, 0.5))
+    _poner(ll, _filtro(rl.standard_normal(int(SR * 0.05)), 300, 2500) * _decae(0.05, 0.012), 0.66, 0.9)
+    _poner(ll, _filtro(rl.standard_normal(int(SR * 0.04)), 500, 3000) * _decae(0.04, 0.01), 0.78, 0.8)
+    S["llaves_local"] = _norm(ll, 0.5)
     return S
 
 

@@ -129,10 +129,12 @@ TUTORIAL = [
 TECLAS_RECORRIDO = [
     (tr("Flecha izquierda y flecha derecha"), tr("ir a la habitación, la sala o el pasillo de al lado. Se oyen tus pasos hacia ese lado y el juego dice adónde llegas")),
     (tr("Intro"), tr("usar el sitio donde estás. En la cocina de casa, guardar la compra, abrir la nevera o la despensa y cocinar. En un pasillo de una tienda de comida, ver sus productos: "
-              "Intro o flecha derecha echa uno a la cesta y flecha izquierda lo devuelve. En la caja, pagar la cesta")),
-    ("C", tr("en una tienda de comida, qué llevas en la cesta y cuánto suma. Con mando, X o Cuadrado")),
+              "Intro o flecha derecha echa uno a la cesta y flecha izquierda lo devuelve. En la caja, pagar la cesta. Trabajando detrás del mostrador, en el mostrador atiendes al cliente "
+              "y en cada sección coges lo que pide: Intro o flecha derecha coge uno y flecha izquierda lo devuelve")),
+    ("C", tr("en una tienda de comida, qué llevas en la cesta y cuánto suma. Trabajando detrás del mostrador, qué pide el cliente, qué llevas y las tareas pendientes. Con mando, X o Cuadrado")),
     ("F1", tr("dónde estás, qué hace Intro ahí y adónde hay que ir para que te atiendan")),
-    (tr("Escape"), tr("salir. En una tienda de comida, con algo en la cesta, pregunta antes qué haces con ella: pagar, dejarla, llevártela sin pagar o seguir comprando")),
+    (tr("Escape"), tr("salir. En una tienda de comida, con algo en la cesta, pregunta antes qué haces con ella: pagar, dejarla, llevártela sin pagar o seguir comprando. "
+                      "Trabajando detrás del mostrador, primero avisa, y otro Escape seguido termina la jornada")),
 ]
 
 # Las teclas de la cabina de un tren o de un tranvía (ferrocarril.py). Van aparte de las del juego, como las de recorrer un local.
