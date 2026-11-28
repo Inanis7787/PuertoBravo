@@ -84,19 +84,18 @@ class Realismo:
         from . import persecucion
         if persecucion.pinchado_por_pinchos(v):                  # una rueda reventada por los pinchos de la policía: también sin averías
             return persecucion.factor_pinchos_velocidad(v)
-        return 0.45 if self._con_averias(v) and getattr(v, "pinchada", False) else 1.0
-
-    def factor_averia_frenos(self, v):
-        from . import persecucion
+        # una rueda reventada a tiros (tuneo.py) se nota también sin averías
         return 0.45 if getattr(v, "pinchada", False) and (self._con_averias(v) or getattr(v, "reventada", False)) else 1.0
 
     def factor_averia_frenos(self, v):
-        if getattr(v, "reventada", False) and getattr(v, "pinchada", False) and not self._con_averias(v):
-            return 0.7                                           # una rueda reventada a tiros se nota también sin averías (tuneo.py)
-        if not self._con_averias(v):
-            return persecucion.factor_pinchos_frenos(v)
-        f = persecucion.factor_pinchos_frenos(v) if persecucion.pinchado_por_pinchos(v) else 0.7 if getattr(v, "pinchada", False) else 1.0
-        if getattr(v, "revision_debida", False):
+        from . import persecucion
+        if persecucion.pinchado_por_pinchos(v):                  # los pinchos de la policía (persecucion.py), con o sin averías
+            f = persecucion.factor_pinchos_frenos(v)
+        elif getattr(v, "pinchada", False) and (self._con_averias(v) or getattr(v, "reventada", False)):
+            f = 0.7                                              # un pinchazo, o una rueda reventada a tiros aunque no haya averías
+        else:
+            f = 1.0
+        if self._con_averias(v) and getattr(v, "revision_debida", False):
             pasado = getattr(v, "km", 0.0) % aj("revision_km")
             f *= max(0.6, 1.0 - 0.4 * pasado / aj("revision_km"))
         return f
