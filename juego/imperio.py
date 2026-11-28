@@ -68,6 +68,7 @@ AJ_CON = Ajustes("contrabando", {
     "frases_gc_atrapa": [tr("La patrullera se te pega al costado. Te requisan las cajas y te ponen una multa de {multa} euros.")],
     "frases_radar": [tr("El radar te ha pillado volando alto con la carga. En tierra ya te están esperando.")],
     "frases_control": [tr("¡Control de carretera! La Guardia ha visto algo raro en tu carga. Te siguen.")],
+    "frases_control_oculto": [tr("Te paran en un control de carretera. Registran el maletero y los asientos, pero el compartimento oculto aguanta: no encuentran la carga y te dejan seguir.")],
     "frases_descarga": [tr("Descargas {n} cajas en el almacén. Ya tienes {total}.")],
     "frases_venta": [tr("Vendes {n} cajas a un comprador de confianza: {euros} euros.")],
     "frases_redada": [tr("Redada en {lugar}: la policía se lleva {n} cajas y te pone una multa de {multa} euros.")],
@@ -600,6 +601,10 @@ class Imperio:
             return
         self._t_radar = 0.0
         if antes is not None and antes != mapa and not (v is not None and v.modelo.get("vuela")) and _prob(AJ_CON("control_prob")):
+            if self.oculto_esconde():                            # la carga va en el compartimento oculto del taller (tuneo.py, issue 58)
+                self.son("compartimento", cat="interfaz", vol=0.6)
+                self.decir(AJ_CON.frase("frases_control_oculto"))
+                return
             self.son("sirena", cat="interfaz", vol=0.6)
             self._con_detectado(ms, AJ_CON.entero("control_nivel"), AJ_CON.frase("frases_control"))
 

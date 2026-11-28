@@ -117,7 +117,7 @@ FRASES = {
                     "frases_inspeccion": (tr("Inspección de aduanas"), ""), "frases_soborno": (tr("Untas al inspector"), ""), "frases_precinto": (tr("La nave está precintada"), "{dias}")},
     "contrabando": {"frases_carga": (tr("Te pasan la carga"), "{n}, {mercancia}"), "frases_guardacostas": (tr("Te ven los guardacostas"), ""),
                     "frases_gc_cerca": (tr("La patrullera se acerca"), "{metros}"), "frases_gc_pierde": (tr("La patrullera te pierde"), ""),
-                    "frases_gc_atrapa": (tr("La patrullera te alcanza"), "{multa}"), "frases_radar": (tr("Te ve el radar"), ""), "frases_control": (tr("Un control de carretera"), ""),
+                    "frases_gc_atrapa": (tr("La patrullera te alcanza"), "{multa}"), "frases_radar": (tr("Te ve el radar"), ""), "frases_control": (tr("Un control de carretera"), ""), "frases_control_oculto": (tr("Un control de carretera que no encuentra la carga, por el compartimento oculto"), ""),
                     "frases_descarga": (tr("Descargas en el almacén"), "{n}, {total}"), "frases_venta": (tr("Vendes cajas"), "{n}, {euros}"),
                     "frases_redada": (tr("Redada en el almacén"), "{lugar}, {n}, {multa}")},
     "taller_armas": {"frases_produccion": (tr("El taller fabrica"), "{n}, {total}"), "frases_sin_material": (tr("El taller se queda sin material"), ""),
