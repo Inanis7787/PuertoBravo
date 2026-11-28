@@ -29,6 +29,7 @@ POR_DEFECTO = {
     "piloto_estilo": "normal",     # normal | prisa | mucha_prisa | temerario: cómo conduce el piloto del GPS
     "semaforos_coche": True,       # al conducir tú, el semáforo del próximo cruce: si está en rojo o en verde
     "frenada_auto": True,
+    "motor_al_subir": True,        # al subir a un vehículo, el motor arranca solo; con no, se arranca con Mayúsculas E (issue 61)
     "sucesos": True,
     "sucesos_apagados": [],        # los sucesos callejeros que no quieres que salgan, por su id (Opciones, La calle)
     "servidores": [],

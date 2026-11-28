@@ -261,6 +261,7 @@
      "motor_parado": 1.0,
      "motor_danado_pct": 15,
      "motor_fallo_pct": 50,
+     "motor_puente_segundos": 3.0,
      "seguro_cuota": 12,
      "seguro_franquicia_pct": 10,
      "seguro_franquicia_min": 150,

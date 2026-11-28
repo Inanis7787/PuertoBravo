@@ -1407,6 +1407,8 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         antes = (self.gps or {}).get("anterior")
         if antes is None:
             return False
+        if self.piloto_completo() and self._llegado_a(self.gps):
+            self.pausar_piloto(antes["nombre"])                   # llegado al desvío: el piloto no se va solo a lo de antes (issue 62)
         self.gps = antes
         antes["clave"] = None
         self.t_gps = 0.0
@@ -1474,6 +1476,11 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
             if base is not None and math.hypot(base["dest"][0] - x, base["dest"][1] - y) >= 3:      # si es el mismo sitio, no hay desvío que valga
                 g["anterior"] = base
                 g["sobre_auto"] = bool(base["auto"] or base.get("sobre_auto"))      # un desvío de lo que marca la misión o el trabajo
+        if auto and viejo is not None and self.piloto_completo() and self._llegado_a(viejo) and \
+                math.hypot(viejo["dest"][0] - x, viejo["dest"][1] - y) > 30:
+            self.pausar_piloto(nombre)                           # el paso siguiente de una misión o un trabajo: el piloto espera (issue 62)
+        elif not auto:
+            self.piloto_en_pausa = False                         # lo has marcado tú: el piloto va adonde le dices
         self.gps = g
         self.t_gps = 0.0
         self._recalcular_gps()
@@ -1647,8 +1654,9 @@ class Partida(Conduccion, Combate, Misiones, Trabajos, Extras, Extras2, Extras3,
         clave = (int(p1[0]), int(p1[1]), len(ruta))
         total = d1 + sum(math.hypot(ruta[k + 1][0] - ruta[k][0], ruta[k + 1][1] - ruta[k][1]) for k in range(len(ruta) - 1))
         pre = ""
-        if v and abs(M.norm180(r1 - v.rumbo)) > 120 and d1 > 8:
-            pre = tr("Da media vuelta: frena y pulsa U. ")
+        if v and self.hace_falta_vuelta(v, g["ruta"]):          # la misma cuenta que usa el piloto (issue 62)
+            # si conduce el piloto, la media vuelta la da él y lo dice: nada de pedirte que frenes y pulses U
+            pre = "" if self.piloto_completo() else tr("Da media vuelta: frena y pulsa U. ")
         elif not relativo:
             pre = tr('Ve hacia el {cardinal}. ').format(cardinal=(M.cardinal(r1)))
         if ultimo:

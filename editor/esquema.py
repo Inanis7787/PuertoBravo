@@ -565,6 +565,9 @@ ESQUEMAS = {
           tr("Un vehículo muy dañado tose y a veces no arranca. Con cero, arranca siempre."), minimo=0, maximo=100, defecto=15, grupo=tr("Motor")),
         c("motor_fallo_pct", tr("Probabilidad de que no arranque, en por ciento"), "entero",
           tr("Cada intento con el vehículo por debajo del estado de arriba falla con esta probabilidad."), minimo=0, maximo=100, defecto=50, grupo=tr("Motor")),
+        c("motor_puente_segundos", tr("Segundos que cuesta arrancar un coche forzado, haciéndole el puente"), "decimal",
+          tr("Con la opción Arrancar el motor al subir quitada, un coche cuya cerradura has forzado no tiene llave: al arrancarlo con Mayúsculas E tarda estos segundos. Con cero, arranca al momento."),
+          minimo=0, maximo=30, defecto=3.0, grupo=tr("Motor")),
         c("seguro_cuota", tr("Cuota diaria del seguro por cada vehículo en la calle, en euros"), "entero",
           tr("El seguro de los vehículos se contrata en el móvil, en Mis vehículos. Cada medianoche cobra esto por cada vehículo de tierra del jugador que esté en la calle; "
           "los del garaje no pagan. Con cero, el seguro sale gratis."), minimo=0, maximo=5000, defecto=12, grupo=tr("Seguro")),
