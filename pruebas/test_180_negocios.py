@@ -469,3 +469,40 @@ def test_el_viaje_por_mar_se_juega_fotograma_a_fotograma(robot, monkeypatch):
     assert p._gc is not None and "guardacostas" in robot.dicho().lower()
     robot.frames(30)                                             # la patrullera se acerca, sonando donde está
     assert p._gc is None or p._gc["t"] > 0
+
+
+def test_todos_los_menus_se_abren_con_el_teclado(robot, monkeypatch):
+    """Cada opción de los menús nuevos se elige con Intro sin romper nada, y cada una tiene su ayuda."""
+    p = _partida(robot)
+    monkeypatch.setattr(I, "_prob", lambda pct: False)
+    p.reloj = 23 * 60
+    for ident in ("nave_exportacion", "almacen_contrabando", "taller_armas"):
+        p.imp_comprar(p.lugares[ident])
+    p.j.propiedades.append("club_neon")
+    p.arm()["material"] = 10
+    for ident in ("nave_exportacion", "almacen_contrabando", "taller_armas", "club_neon", "mar_cita_pesquero"):
+        l = p.lugares[ident]
+        menus_juego.lugar(p, l)
+        if robot.app.pila[-1] is p:                              # un escondite solo se describe
+            assert l.nombre in robot.dicho()
+            continue
+        menu = robot.app.pila[-1]
+        for k in range(len(menu.opciones)):
+            if p.mision is not None:
+                p.abandonar_mision()
+            menus_juego.lugar(p, l)
+            m = robot.app.pila[-1]
+            if k >= len(m.opciones) or m.opciones[k].texto.startswith(("Volver", "Vender todas", "Embarcar")):
+                _cerrar(robot)
+                continue
+            assert m.opciones[k].ayuda, (ident, m.opciones[k].texto)
+            m.i = k
+            robot.tecla(pygame.K_RETURN)
+            cima = robot.app.pila[-1]
+            if isinstance(cima, Menu) and cima is not m and cima.opciones:              # un submenú: también su primera opción
+                assert all(o.ayuda for o in cima.opciones), (ident, [o.texto for o in cima.opciones if not o.ayuda])
+                cima.i = 0
+                robot.tecla(pygame.K_RETURN)
+            _cerrar(robot)
+    if p.mision is not None:
+        p.abandonar_mision()

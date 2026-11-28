@@ -12,7 +12,8 @@ def _volver_al_juego(p):
 
 
 def _hacer(p, f, menu=None, cerrar=False):
-    """Una opción que hace algo y devuelve (hecho, texto): lo dice, con su sonido de error si no se ha podido."""
+    """Una opción que hace algo y devuelve (hecho, texto): lo dice, con su sonido de error si no se ha podido. `menu` es
+    una función que devuelve el menú que hay que volver a leer después (el menú aún no existe cuando se crean sus opciones)."""
     def g():
         r = f()
         ok, texto = r if isinstance(r, tuple) else (bool(r), r)
@@ -22,8 +23,9 @@ def _hacer(p, f, menu=None, cerrar=False):
             _volver_al_juego(p)
         if texto:
             p.app.decir(texto, True)
-        if menu is not None and not cerrar and menu in p.app.pila:
-            menu.refrescar(False)
+        m = menu() if callable(menu) else menu
+        if m is not None and not cerrar and m in p.app.pila:
+            m.refrescar(False)
     return g
 
 
@@ -240,8 +242,8 @@ def taller_armas(p, l):
             Opcion(lambda: tr('Armas hechas: {n} de {tope}. Material para {m} más. Riesgo de redada: {riesgo}').format(
                 n=a["armas"], tope=I.AJ_ARM.entero("armas_tope"), m=int(a["material"]) // max(1, I.AJ_ARM.entero("material_por_arma")), riesgo=riesgo_txt()),
                 ayuda=tr('Cada noche el taller fabrica hasta {n} armas, si tiene material. Cuanto más vendes, más se habla, y más fácil es una redada.').format(n=I.AJ_ARM.entero("produccion_dia"))),
-            Opcion(tr('Comprar 5 lotes de material: {euros} euros').format(euros=5 * precio), _hacer(p, lambda: p.arm_material(5), mm), ayuda=tr("Acero, muelles y cañones sin marcar.")),
-            Opcion(tr('Comprar 20 lotes de material: {euros} euros').format(euros=20 * precio), _hacer(p, lambda: p.arm_material(20), mm), ayuda=tr("Para muchos días de trabajo.")),
+            Opcion(tr('Comprar 5 lotes de material: {euros} euros').format(euros=5 * precio), _hacer(p, lambda: p.arm_material(5), lambda: mm), ayuda=tr("Acero, muelles y cañones sin marcar.")),
+            Opcion(tr('Comprar 20 lotes de material: {euros} euros').format(euros=20 * precio), _hacer(p, lambda: p.arm_material(20), lambda: mm), ayuda=tr("Para muchos días de trabajo.")),
             Opcion(lambda: tr('Pedidos de las bandas: {n}').format(n=len(p.arm_pedidos())), pedidos, ayuda=tr("Lo que piden las bandas de la comarca, cuántas, a qué precio y hasta cuándo.")),
             Opcion(tr('Vender {n} sueltas a {precio} euros cada una').format(n=I.AJ_ARM.entero("suelto_lote"), precio=p.arm_precio_suelto()),
                    lambda: (lambda r: (app.son("error") if not r[0] else p.son("dinero", cat="interfaz"), app.decir(r[1], True), mm.refrescar(False)))(p.arm_vender_suelto()),
@@ -325,9 +327,12 @@ def opciones_discoteca(p, l, refrescar):
         Opcion(lambda: tr('Discoteca. Fama: {fama} sobre 100{moda}. {noche}').format(fama=int(d["fama"]), moda=tr('. Esta semana se lleva {m}').format(m=moda["nombre"]) if moda else "",
                                                                                       noche=d["noche"] or tr("Aún no ha abierto contigo")),
                ayuda=tr("Cuánta gente viene depende de su fama. Cada noche baja un poco si no la cuidas: un buen DJ, la música de moda y las promociones la suben, y las peleas la hunden.")),
-        Opcion(lambda: tr('DJ: {nombre}').format(nombre=nombre("dj")), elegir("dj", tr("Contratar un DJ"), tr("Cobra cada noche. Sube la fama, y más si pincha la música que tienes puesta."))),
-        Opcion(lambda: tr('Seguridad: {nombre}').format(nombre=nombre("seg")), elegir("seguridad", tr("Contratar seguridad"), tr("Cobra cada noche. Para las peleas, y hace menos probable una redada."))),
-        Opcion(lambda: tr('Música: {nombre}').format(nombre=nombre("musica")), elegir("musica", tr("Elegir la música"), tr("Cada música trae su público. La de moda, más."), con_nadie=False)),
+        Opcion(lambda: tr('DJ: {nombre}').format(nombre=nombre("dj")), elegir("dj", tr("Contratar un DJ"), tr("Cobra cada noche. Sube la fama, y más si pincha la música que tienes puesta.")),
+               ayuda=tr("Intro elige el DJ entre los que hay, con lo que cobra cada noche, o te quedas sin ninguno.")),
+        Opcion(lambda: tr('Seguridad: {nombre}').format(nombre=nombre("seg")), elegir("seguridad", tr("Contratar seguridad"), tr("Cobra cada noche. Para las peleas, y hace menos probable una redada.")),
+               ayuda=tr("Intro elige quién lleva la puerta, con lo que cobra cada noche, o te quedas sin nadie.")),
+        Opcion(lambda: tr('Música: {nombre}').format(nombre=nombre("musica")), elegir("musica", tr("Elegir la música"), tr("Cada música trae su público. La de moda, más."), con_nadie=False),
+               ayuda=tr("Intro elige lo que suena. Cada música trae su público, y la que se lleva esta semana trae más.")),
         Opcion(promo_txt, promo, ayuda=tr("Carteles, anuncios o un famoso invitado: sube la fama unos días.")),
         Opcion(tr("El sótano"), sotano, ayuda=tr("Un sitio donde guardar cajas del contrabando y armas del taller, a salvo de las redadas de allí. Aquí solo puede haber redada si hay redada en la discoteca."))] \
         + _blanquear(p, l, I.AJ_DIS, factor=lambda: p.disco_blanqueo_factor(l), como=tr("Haces pasar por la caja de la noche"))
