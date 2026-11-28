@@ -5608,5 +5608,9 @@
   "En este estante no queda nada que caduque hoy. Intro vuelve.": "Na tej półce nie ma już nic, czemu dziś kończy się termin. Enter wraca.",
   "Intro coloca la caja en esta sección. Si no es la suya, cuenta como error.": "Enter odkłada skrzynkę do tego działu. Jeśli to nie jej dział, liczy się jako błąd.",
   "Lo que trajo esta versión del componente. Intro lo repite.": "Co przyniosła ta wersja komponentu. Enter powtarza.",
-  "Todas las cajas del pedido están en su sección. Intro vuelve.": "Wszystkie skrzynki z zamówienia są w swoich działach. Enter wraca."
+  "Todas las cajas del pedido están en su sección. Intro vuelve.": "Wszystkie skrzynki z zamówienia są w swoich działach. Enter wraca.",
+  "Abrocharse el cinturón": "Zapinanie pasa",
+  "Quitarse el cinturón": "Odpinanie pasa",
+  "Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": "Osoba, która ci towarzyszy, wsiada z tobą do samochodu i zapina pas: szelest taśmy i kliknięcie zamka z jej fotela.",
+  "Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.": "Osoba, która ci towarzyszy, odpina pas przed wyjściem: przycisk, kliknięcie i taśma, która się zwija."
 }

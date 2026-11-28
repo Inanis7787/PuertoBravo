@@ -10,7 +10,7 @@ import os
 import numpy as np
 
 SR = 44100
-VERSION_CACHE = 28
+VERSION_CACHE = 29
 PI2 = 2 * np.pi
 
 
@@ -1399,6 +1399,24 @@ def _ocio():
     _poner(ll, _filtro(rl.standard_normal(int(SR * 0.05)), 300, 2500) * _decae(0.05, 0.012), 0.66, 0.9)
     _poner(ll, _filtro(rl.standard_normal(int(SR * 0.04)), 500, 3000) * _decae(0.04, 0.01), 0.78, 0.8)
     S["llaves_local"] = _norm(ll, 0.5)
+    # ----------------------------------------------- el cinturón de tu acompañante, cada uno con su propia semilla
+    rc = np.random.default_rng(6101)                             # abrocharse: la cinta que se estira, la lengüeta que entra y el clic del cierre
+    ca = np.zeros(int(SR * 0.55))
+    tc = _t(0.3)
+    _poner(ca, _filtro(rc.standard_normal(len(tc)), 900, 5000) * np.sin(np.pi * tc / 0.3) ** 2 * 0.25, 0.0)
+    _poner(ca, _filtro(rc.standard_normal(int(SR * 0.03)), 1500, 6000) * _decae(0.03, 0.006, 0.0005), 0.3, 0.5)
+    _poner(ca, (_seno(3400, 0.05) + 0.5 * _seno(5150, 0.05)) * _decae(0.05, 0.007, 0.0003), 0.335, 0.9)
+    _poner(ca, _filtro(rc.standard_normal(int(SR * 0.04)), 2500, 8000) * _decae(0.04, 0.005, 0.0003), 0.335, 0.6)
+    S["cinturon_abrochar"] = _norm(ca, 0.5)
+    rq = np.random.default_rng(6102)                             # quitárselo: el botón que suelta, el metal que salta y la cinta que se recoge
+    cq = np.zeros(int(SR * 0.85))
+    _poner(cq, (_seno(2900, 0.04) + 0.4 * _seno(4600, 0.04)) * _decae(0.04, 0.006, 0.0003), 0.0, 0.8)
+    _poner(cq, _filtro(rq.standard_normal(int(SR * 0.03)), 2000, 7000) * _decae(0.03, 0.005, 0.0003), 0.0, 0.5)
+    _poner(cq, (_seno(2300, 0.06) + 0.3 * _seno(3900, 0.06)) * _decae(0.06, 0.012, 0.0005), 0.09, 0.45)
+    tr3 = _t(0.6)
+    _poner(cq, _filtro(rq.standard_normal(len(tr3)), 700, 4000) * np.exp(-tr3 / 0.22) * np.minimum(1.0, tr3 / 0.03) * 0.3, 0.14)
+    _poner(cq, _filtro(rq.standard_normal(int(SR * 0.04)), 300, 2500) * _decae(0.04, 0.01), 0.7, 0.35)
+    S["cinturon_quitar"] = _norm(cq, 0.5)
     return S
 
 

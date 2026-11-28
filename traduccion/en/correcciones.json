@@ -5184,5 +5184,9 @@
  "En este estante no queda nada que caduque hoy. Intro vuelve.": "Nothing on this shelf expires today any more. Enter goes back.",
  "Intro coloca la caja en esta sección. Si no es la suya, cuenta como error.": "Enter puts the box in this section. If it isn't its section, it counts as a mistake.",
  "Lo que trajo esta versión del componente. Intro lo repite.": "What this version of the component brought. Enter repeats it.",
- "Todas las cajas del pedido están en su sección. Intro vuelve.": "Every box of the order is in its section. Enter goes back."
+ "Todas las cajas del pedido están en su sección. Intro vuelve.": "Every box of the order is in its section. Enter goes back.",
+ "Abrocharse el cinturón": "Fastening a seatbelt",
+ "Quitarse el cinturón": "Unfastening a seatbelt",
+ "Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": "Your companion gets into a car with you and fastens their seatbelt: the strap and the click of the buckle, from their seat.",
+ "Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.": "Your companion unfastens their seatbelt before getting out: the button, the click and the strap winding back."
 }

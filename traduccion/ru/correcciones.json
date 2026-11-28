@@ -5298,5 +5298,9 @@
   "En este estante no queda nada que caduque hoy. Intro vuelve.": "На этой полке больше нет товаров, у которых сегодня истекает срок. Enter — назад.",
   "Intro coloca la caja en esta sección. Si no es la suya, cuenta como error.": "Enter ставит коробку в этот отдел. Если отдел не тот, это считается ошибкой.",
   "Lo que trajo esta versión del componente. Intro lo repite.": "Что принесла эта версия компонента. Enter повторяет.",
-  "Todas las cajas del pedido están en su sección. Intro vuelve.": "Все коробки заказа стоят в своих отделах. Enter — назад."
+  "Todas las cajas del pedido están en su sección. Intro vuelve.": "Все коробки заказа стоят в своих отделах. Enter — назад.",
+  "Abrocharse el cinturón": "Пристегнуть ремень",
+  "Quitarse el cinturón": "Отстегнуть ремень",
+  "Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": "Ваш спутник садится с вами в машину и пристёгивается: шорох ремня и щелчок замка с его места.",
+  "Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.": "Ваш спутник отстёгивает ремень перед выходом: кнопка, щелчок и ремень, который сматывается обратно."
 }

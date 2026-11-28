@@ -3377,6 +3377,9 @@
 "Abrir mod": [
 "editor/ventana.py"
 ],
+"Abrocharse el cinturón": [
+"juego/catalogo_sonidos.py"
+],
 "Abrís la caja como dos críos con un regalo. Leer las instrucciones da mucha risa, y probarlo da mucho más que risa.": [
 "data/datos/noches.json"
 ],
@@ -47799,6 +47802,12 @@
 "Quien se queda sin ninguna, deja la banda.": [
 "editor/esquema_golpes.py"
 ],
+"Quien te acompaña se suelta el cinturón antes de bajar: el botón, el clic y la cinta que se recoge.": [
+"juego/catalogo_sonidos.py"
+],
+"Quien te acompaña sube contigo a un coche y se abrocha el cinturón: la cinta y el clic del cierre, desde su asiento.": [
+"juego/catalogo_sonidos.py"
+],
 "Quien vive contigo come de lo que cocinas": [
 "editor/esquema.py"
 ],
@@ -47863,6 +47872,9 @@
 ],
 "Quitar un servidor de la lista": [
 "juego/menus_enlinea.py"
+],
+"Quitarse el cinturón": [
+"juego/catalogo_sonidos.py"
 ],
 "Quitarte": [
 "juego/vestuario.py"
