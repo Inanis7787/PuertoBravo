@@ -84,6 +84,9 @@ SECCIONES_VIDA = ("sucesos", "prendas", "complementos", "protecciones", "jornada
                   "carta_domicilio", "cartas", "domicilio", "atracos", "pactos", "reconquista", "contratos", "reacciones", "planes_pareja", "convivencia", "alquiler", "desguace", "mochila", "objetos_valor", "encuentros", "horarios_locales", "calzado", "vestuario", "bolsa", "bolsa_empresas", "necesidades", "capo", "policia_oficio", "avisos_policia",
                   "pasillos", "productos", "tipos_tienda", "recetas", "cocina", "escolta_misiones", "persecuciones", "golpes", "papeles_golpe", "vuelo", "aeronaves", "mapa_aire",
                   "vida_honrada", "titulos", "empleos_fijos", "mejoras_negocio", "incidencias_trabajo", "buenas_acciones")
+# El tiempo libre (1.8.0, ocio.json): billar, dardos, bolos, golf, tenis, pulsos, póquer, caballos, caza y carreras deportivas.
+SECCIONES_OCIO = ("ocio", "juegos_ocio", "rivales_ocio", "zonas_dardos", "palos_golf", "hoyos_golf", "mesas_poquer", "caballos", "presas_caza",
+                  "licencias_ocio", "pruebas_deportivas")
 # Contenido para adultos de la noche con alguien: cada archivo y sus secciones. Los mods las suman o las sustituyen por id.
 ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_privados", "momentos_privados")),
                      ("relatos_privados.json", ("relatos_privados",)))
@@ -131,6 +134,13 @@ def cargar_datos(con_mods=True, traducir=True):
         vida = {}
     for clave in SECCIONES_VIDA:                               # ropa, complementos, protecciones, jornadas, combates, combustible, muebles, mejoras y tarifas
         d[clave] = list(vida.get(clave, []))
+    try:
+        ocio = _leer_json(os.path.join(rutas.DATOS, "ocio.json"))
+    except (OSError, ValueError):
+        ocio = {}                                              # unos datos antiguos, sin el archivo: el tiempo libre vale lo de serie
+    for clave in SECCIONES_OCIO:
+        v = ocio.get(clave, [])
+        d[clave] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
     from . import gente
     try:
         gen = _leer_json(os.path.join(rutas.DATOS, "gente.json"))
@@ -170,7 +180,7 @@ def cargar_datos(con_mods=True, traducir=True):
                 continue
             for nuevo in mod.get("gente", []) if isinstance(mod.get("gente", []), list) else []:      # las listas de la gente se suman, o se sustituyen si el mod lo pide
                 d["gente"] = [gente.fusionar_gente(d["gente"][0] if d["gente"] else {}, nuevo)]
-            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS:
+            for clave in ("armas", "objetos", "vehiculos", "carreras", "misiones", "comidas", "personajes") + SECCIONES_VIDA + gente.SECCIONES[1:] + SECCIONES_PRIVADAS + SECCIONES_OCIO:
                 for nuevo in mod.get(clave, []):
                     lista = d[clave]
                     ident = nuevo.get("id")
@@ -229,7 +239,7 @@ def cargar_datos(con_mods=True, traducir=True):
     guerra.configurar(d)
     golpes.configurar(d)
     vuelo.configurar(d)
-    from . import agente, ajustes, alquiler, atracos, compra, bolsa, capo, contratos, convivencia, desguace, domicilio, encuentros, mochila, necesidades, vestuario, escolta, honrado, pactos, reacciones, reconquista      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
+    from . import agente, ajustes, alquiler, atracos, compra, bolsa, capo, contratos, convivencia, desguace, domicilio, encuentros, mochila, necesidades, vestuario, escolta, honrado, ocio, pactos, reacciones, reconquista      # noqa: F401  (cada uno apunta sus ajustes al cargarse)
     ajustes.configurar_todos(d)
     return d
 

@@ -342,7 +342,14 @@ def plan_interactivo(act):
 
 def iniciar_cita(p, pers, act, lugar=None, al_confirmar=None):
     """Empieza una cita. Con la opción de las citas interactivas quitada (lo de serie) o en un servidor, es la de siempre:
-    vivir_cita. Con ella, primero eliges qué hacer y luego cómo pagáis; lo que pasa se aplica al pagar."""
+    vivir_cita. Con ella, primero eliges qué hacer y luego cómo pagáis; lo que pasa se aplica al pagar.
+    Un plan que es un juego del tiempo libre (su campo «ocio», como los bolos, 1.8.0) se juega primero, contra quien
+    tienes la cita, y después la cita sigue como siempre."""
+    if act.get("ocio"):
+        from . import ocio
+        extra = {"al_confirmar": al_confirmar} if al_confirmar else {}
+        if ocio.cita_con_juego(p, pers, act, lugar, lambda: vivir_cita(p, pers, act, lugar, **extra)):
+            return True
     if not p.cfg["citas_interactivas"] or p.en_servidor:
         if p.cfg["citas_interactivas"]:
             p.decir(tr("En un servidor en línea las citas son las de siempre, sin elegir."))
