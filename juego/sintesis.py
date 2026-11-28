@@ -934,12 +934,174 @@ def generar(semilla=7):
     tr2 = _t(0.95)
     _poner(at, _filtro(ruido(0.95), 60, 700) * np.exp(-tr2 / 0.35) * (0.8 + 0.2 * np.sin(2 * np.pi * 11 * tr2)), 0.28, 0.7)
     S["aterrizaje"] = _norm(at, 0.55)
+    # ----- más para los vehículos (issue 58, versión 1.8.0): tuneo, claxon, saltos, paracaídas y buceo.
+    # Cada sonido lleva su propia semilla (5801 a 5821): así no cambia ninguno de los de arriba ni de los que se pongan detrás.
+    r = np.random.default_rng(5801)                              # nitro: el golpe de gas a presión y un rugido que sube
+    tv = _t(2.0)
+    gas = _filtro(r.standard_normal(len(tv)), 1500, 9000) * _decae(2.0, 0.22, 0.004)
+    fase_n = PI2 * np.cumsum(70 + 95 * (tv / 2.0) ** 0.7) / SR
+    cola = np.minimum(1.0, tv / 0.5) * (1 - (tv / 2.0) ** 6)
+    rug = sum(np.sin(k * fase_n) / k for k in range(1, 10)) + 0.5 * _filtro(r.standard_normal(len(tv)), 150, 1600)
+    S["nitro"] = _norm(_bordes(1.2 * gas + 0.8 * np.tanh(1.3 * rug) * cola, 10), 0.6)
+    r = np.random.default_rng(5802)                              # turbo: el soplido de la válvula de descarga y su silbido que baja
+    tv = _t(0.5)
+    sop = _filtro(r.standard_normal(len(tv)), 700, 6500) * np.minimum(1.0, tv / 0.01) * np.exp(-tv / 0.13)
+    sil = _barrido(5200, 2300, 0.5) * np.minimum(1.0, tv / 0.02) * np.exp(-tv / 0.16)
+    S["turbo"] = _norm(_bordes(sop + 0.35 * sil, 6), 0.5)
+    r = np.random.default_rng(5803)                              # escape deportivo: un segundo exacto, con frecuencias enteras, para que empalme
+    tv = _t(1.0)
+    esc = sum(np.sin(PI2 * 62 * k * tv + r.uniform(0, PI2)) / k ** 0.9 for k in range(1, 15))
+    pulso = 0.6 + 0.4 * np.sin(PI2 * 31 * tv)
+    borb = 1 + 0.25 * np.sin(PI2 * 3 * tv + r.uniform(0, PI2)) + 0.2 * np.sin(PI2 * 7 * tv + r.uniform(0, PI2)) + 0.15 * np.sin(PI2 * 11 * tv + r.uniform(0, PI2))
+    ras = _filtro(r.standard_normal(len(tv)), 90, 1100)
+    esc = _filtro((esc / np.max(np.abs(esc)) * pulso + 0.6 * ras / np.max(np.abs(ras)) * pulso) * borb, hi=2200)
+    S["motor_escape_deportivo"] = _norm(np.tanh(1.6 * esc), 0.55)
+    r = np.random.default_rng(5804)                              # petardeo: cuatro estallidos secos y graves del escape
+    pe = np.zeros(int(SR * 0.5))
+    for t0, g in ((0.0, 1.0), (0.14, 0.75), (0.23, 0.9), (0.37, 0.55)):
+        est = _filtro(r.standard_normal(int(SR * 0.09)), 60, 2000) * _decae(0.09, 0.018, 0.0008) + 0.9 * _barrido(130, 45, 0.09) * _decae(0.09, 0.03, 0.001)
+        _poner(pe, est, t0 + r.uniform(0, 0.012), g)
+    S["petardeo"] = _norm(_bordes(np.tanh(3 * pe), 4), 0.7)
+    r = np.random.default_rng(5805)                              # claxon doble: dos tonos a la vez, de coche europeo, más grave que el claxon normal
+    cd = _filtro(_cuadrada(370, 0.7) + 0.9 * _cuadrada(466, 0.7) + 0.08 * r.standard_normal(int(SR * 0.7)), 250, 2800)
+    S["claxon_doble"] = _norm(_bordes(cd * (1 + 0.06 * np.sin(PI2 * 6 * _t(0.7))), 12), 0.6)
+    r = np.random.default_rng(5806)                              # claxon musical: seis notas de trompeta, una melodía inventada
+
+    def trompeta(f0, dn):
+        tn = _t(dn)
+        x = _filtro(_sierra(f0, dn) + 0.05 * r.standard_normal(len(tn)), 200, 3200)
+        return x * np.minimum(1.0, tn / 0.025) * np.clip((dn - tn) / 0.04, 0.0, 1.0) * (1 - 0.3 * tn / dn)
+    cm = np.zeros(int(SR * 1.3))
+    for f0, t0, dn in ((440.0, 0.0, 0.16), (554.4, 0.17, 0.16), (493.9, 0.34, 0.16), (659.3, 0.51, 0.16), (587.3, 0.68, 0.16), (880.0, 0.85, 0.42)):
+        _poner(cm, trompeta(f0, dn), t0)
+    S["claxon_musical"] = _norm(cm, 0.55)
+    r = np.random.default_rng(5807)                              # claxon de trompeta: la bocina de aire de un camión, tres tonos graves
+    tv = _t(1.0)
+    ct = np.zeros_like(tv)
+    for f0, g in ((138.0, 1.0), (174.0, 0.8), (207.0, 0.6)):
+        ff = f0 * (1 - 0.06 * np.exp(-tv / 0.04))               # el aire entra y el tono sube un poco al principio
+        ct += g * (2 * ((np.cumsum(ff) / SR) % 1.0) - 1)
+    ct = _filtro(ct + 0.15 * _filtro(r.standard_normal(len(tv)), 500, 3000), 90, 2200)
+    S["claxon_trompeta"] = _norm(_bordes(np.tanh(0.9 * ct), 40), 0.7)
+    r = np.random.default_rng(5808)                              # detector de radares: un pitido doble agudo; el juego lo repite más deprisa cuanto más cerca
+    dr = np.zeros(int(SR * 0.2))
+    for t0 in (0.0, 0.1):
+        _poner(dr, (_seno(2900, 0.07) + 0.3 * _seno(5800, 0.07) + 0.02 * r.standard_normal(int(SR * 0.07))) * np.sin(np.pi * _t(0.07) / 0.07) ** 0.5, t0)
+    S["detector_radar"] = _norm(dr, 0.45)
+    r = np.random.default_rng(5809)                              # aviso de rampa: un toque metálico hueco, de chapa
+    ra = 0.6 * _filtro(r.standard_normal(int(SR * 0.15)), 1500, 6000) * _decae(0.15, 0.004, 0.0005)
+    for f0, g, tau in ((410, 1.0, 0.05), (1090, 0.6, 0.035), (1830, 0.4, 0.025), (2710, 0.25, 0.018)):
+        ra += g * _seno(f0 * r.uniform(0.99, 1.01), 0.15) * _decae(0.15, tau, 0.001)
+    S["rampa_aviso"] = _norm(_bordes(ra, 3), 0.5)
+    r = np.random.default_rng(5810)                              # salto: el golpe de la suspensión, el motor que se queda al aire y el viento
+    sa = np.zeros(SR)
+    _poner(sa, _barrido(95, 40, 0.18) * _decae(0.18, 0.06), 0.0, 0.9)
+    _poner(sa, _filtro(r.standard_normal(int(SR * 0.12)), 300, 2500) * _decae(0.12, 0.03), 0.0, 0.5)
+    tv = _t(0.9)
+    mot = _filtro(2 * ((np.cumsum(85 + 70 * (1 - np.exp(-tv / 0.15))) / SR) % 1.0) - 1, hi=1200) * np.minimum(1.0, tv / 0.03) * np.exp(-tv / 0.5)
+    _poner(sa, mot, 0.05, 0.45)
+    sa += 0.35 * _filtro(r.standard_normal(SR), 1200, 5500) * np.sin(np.pi * _t(1.0)) ** 1.5
+    S["salto"] = _norm(_bordes(sa, 10), 0.6)
+    r = np.random.default_rng(5811)                              # el coche cae: golpe sordo de los amortiguadores y un chirrido corto de las ruedas
+    sz = np.zeros(int(SR * 0.8))
+    _poner(sz, _barrido(85, 35, 0.3) * _decae(0.3, 0.08), 0.0)
+    _poner(sz, _filtro(r.standard_normal(int(SR * 0.2)), 40, 450) * _decae(0.2, 0.05), 0.0, 0.8)
+    _poner(sz, _filtro(r.standard_normal(int(SR * 0.1)), 700, 3000) * _decae(0.1, 0.02), 0.11, 0.3)
+    tv = _t(0.22)
+    _poner(sz, (0.5 * _barrido(1750, 1350, 0.22) + 0.6 * _filtro(r.standard_normal(len(tv)), 1500, 4500)) * np.sin(np.pi * tv / 0.22) ** 1.5, 0.12, 0.4)
+    S["salto_aterriza"] = _norm(_bordes(sz, 8), 0.6)
+    r = np.random.default_rng(5812)                              # viento de caída libre: dos segundos que empalman (el filtro es circular y las ráfagas, ciclos enteros)
+    tv = _t(2.0)
+    gr = _filtro(r.standard_normal(len(tv)), 60, 900)
+    ag = _filtro(r.standard_normal(len(tv)), 900, 5000)
+    raf = 0.7 + 0.18 * np.sin(PI2 * 0.5 * tv + r.uniform(0, PI2)) + 0.12 * np.sin(PI2 * 1.5 * tv + r.uniform(0, PI2)) + 0.08 * np.sin(PI2 * 3.5 * tv + r.uniform(0, PI2))
+    vc = gr / np.std(gr) * raf + 0.5 * ag / np.std(ag) * (0.8 + 0.3 * np.sin(PI2 * 2.5 * tv + r.uniform(0, PI2)))
+    S["viento_caida"] = _norm(np.tanh(0.5 * vc), 0.6)
+    r = np.random.default_rng(5813)                              # el paracaídas se abre: siseo de la tela y el tirón seco cuando se llena
+    pa = np.zeros(SR)
+    tv = _t(0.6)
+    _poner(pa, _filtro(r.standard_normal(len(tv)), 1500, 7000) * (tv / 0.6) ** 2 * (0.7 + 0.3 * np.sin(PI2 * 23 * tv)) * np.minimum(1.0, (0.6 - tv) / 0.03), 0.0, 0.6)
+    _poner(pa, _barrido(120, 50, 0.22) * _decae(0.22, 0.06), 0.56)
+    _poner(pa, _filtro(r.standard_normal(int(SR * 0.12)), 250, 3500) * _decae(0.12, 0.03, 0.001), 0.56, 0.8)
+    tv = _t(0.4)
+    _poner(pa, _filtro(r.standard_normal(len(tv)), 400, 2500) * np.exp(-tv / 0.12) * (0.6 + 0.4 * np.sin(PI2 * 9 * tv)), 0.6, 0.3)
+    S["paracaidas_abrir"] = _norm(_bordes(pa, 10), 0.6)
+    r = np.random.default_rng(5814)                              # planeo: la tela que aletea con viento flojo, dos segundos que empalman
+    tv = _t(2.0)
+    suave = _filtro(r.standard_normal(len(tv)), 150, 1500)
+    tela = _filtro(r.standard_normal(len(tv)), 500, 3500)
+    alet = (0.5 + 0.5 * np.sin(PI2 * 6 * tv + r.uniform(0, PI2))) ** 4 * (0.55 + 0.3 * np.sin(PI2 * 1 * tv + r.uniform(0, PI2)) + 0.15 * np.sin(PI2 * 2.5 * tv + r.uniform(0, PI2)))
+    S["paracaidas_planeo"] = _norm(0.35 * suave / np.std(suave) + 0.8 * tela / np.std(tela) * alet, 0.45)
+    r = np.random.default_rng(5815)                              # tomar tierra: unos pasos rápidos y la tela que cae
+    pt = np.zeros(SR)
+    for t0, g in ((0.0, 1.0), (0.15, 0.8), (0.28, 0.65), (0.4, 0.45)):
+        _poner(pt, _filtro(r.standard_normal(int(SR * 0.1)), 200, 2400) * _decae(0.1, 0.025, 0.002), t0 + r.uniform(0, 0.015), g)
+    _poner(pt, _seno(70, 0.12) * _decae(0.12, 0.035), 0.0, 0.6)
+    tv = _t(0.55)
+    _poner(pt, _filtro(r.standard_normal(len(tv)), 700, 5000) * np.sin(np.pi * tv / 0.55) ** 2 * (0.6 + 0.4 * np.sin(PI2 * 13 * tv)), 0.42, 0.45)
+    S["paracaidas_toma"] = _norm(_bordes(pt, 8), 0.55)
+    r = np.random.default_rng(5816)                              # medalla: tres notas brillantes que suben; el juego le cambia el tono (oro, plata, bronce)
+    me = np.zeros(SR)
+    for f0, t0, dn, tau in ((784.0, 0.0, 0.2, 0.09), (1046.5, 0.12, 0.2, 0.09), (1318.5, 0.24, 0.76, 0.3)):
+        _poner(me, _nota(f0, dn, tau, (1, 0.55, 0.35, 0.2, 0.1)), t0, 0.8)
+    _poner(me, 0.4 * _nota(1568.0, 0.7, 0.25, (1, 0.3)), 0.26)
+    _poner(me, _filtro(r.standard_normal(int(SR * 0.5)), 5000, 12000) * _decae(0.5, 0.12), 0.24, 0.08)
+    S["medalla"] = _norm(_bordes(me, 15), 0.55)
+    r = np.random.default_rng(5817)                              # bajo un puente: el aire que crece y se corta de golpe, con su eco
+    tv = _t(0.5)
+    cierre = np.minimum(1.0, (0.5 - tv) / 0.04)
+    zum = _filtro(r.standard_normal(len(tv)), 250, 2600) * (tv / 0.5) ** 2.5 * cierre + 0.5 * _filtro(r.standard_normal(len(tv)), 60, 300) * (tv / 0.5) ** 3 * cierre
+    pu_ = np.zeros(SR)
+    _poner(pu_, zum, 0.0)
+    for k, g in enumerate((0.55, 0.35, 0.22, 0.13), start=1):
+        _poner(pu_, _filtro(zum, hi=2000 - 300 * k), 0.11 * k, g)
+    S["puente_eco"] = _norm(_bordes(pu_, 10), 0.5)
+    r = np.random.default_rng(5818)                              # propulsor de buceo: zumbido eléctrico apagado y burbujas, un segundo que empalma
+    tv = _t(1.0)
+    hum = sum(g * np.sin(PI2 * 110 * k * tv + r.uniform(0, PI2)) for k, g in ((1, 1.0), (2, 0.5), (3, 0.3), (5, 0.15)))
+    hum *= 0.75 + 0.25 * np.sin(PI2 * 22 * tv)                  # las palas de la hélice
+    agua = _filtro(r.standard_normal(len(tv)), 40, 500)
+    pr = 0.6 * _filtro(hum, hi=700) + 0.25 * agua / np.std(agua)
+    for _ in range(14):                                          # burbujas que suben de tono; las que no caben dan la vuelta al principio
+        db = r.uniform(0.02, 0.05)
+        f0 = r.uniform(500, 1400)
+        bur = _barrido(f0, f0 * 1.6, db) * _decae(db, db / 3, 0.002)
+        pr[(int(r.uniform(0, 1.0) * SR) + np.arange(len(bur))) % len(pr)] += bur * r.uniform(0.15, 0.4)
+    S["propulsor"] = _norm(pr, 0.5)
+    r = np.random.default_rng(5819)                              # sonar del pecio: una nota pura con una cola larga y tres ecos
+    ps = np.zeros(int(SR * 1.2))
+    _poner(ps, _seno(1046.5, 0.5) * _decae(0.5, 0.09, 0.004), 0.0)
+    _poner(ps, _seno(1046.5, 1.2) * _decae(1.2, 0.45, 0.03), 0.0, 0.25)
+    for k, g in ((1, 0.4), (2, 0.2), (3, 0.1)):
+        _poner(ps, _seno(1046.5 * r.uniform(0.996, 1.0), 0.5) * _decae(0.5, 0.11, 0.006), 0.33 * k, g)
+    S["pecio_sonar"] = _norm(_bordes(ps, 10), 0.5)
+    r = np.random.default_rng(5820)                              # el casco hundido cruje: madera que rechina a golpecitos, metal que gime, todo apagado por el agua
+    tv = _t(1.5)
+    cru = np.zeros(len(tv))
+    t0 = 0.08
+    while t0 < 1.42:
+        fuerza = np.sin(np.pi * min(1.0, (t0 - 0.08) / 0.6)) if t0 < 0.68 else 0.7 * np.sin(np.pi * min(1.0, max(0.0, (t0 - 0.78) / 0.6)))
+        cru[int(t0 * SR)] += fuerza * r.uniform(0.5, 1.0)
+        t0 += 1.0 / (40 + 35 * np.sin(PI2 * 1.3 * t0) ** 2 + r.uniform(-5, 5))
+    res = (_seno(520, 0.03) + 0.6 * _seno(1150, 0.03) + 0.3 * _seno(2300, 0.03)) * _decae(0.03, 0.006, 0.0005)
+    cru = np.convolve(cru, res)[:len(tv)]
+    gime = _filtro(_barrido(150, 105, 1.5, "sierra"), hi=600) * np.sin(np.pi * tv / 1.5) ** 2
+    fondo_ = _filtro(r.standard_normal(len(tv)), 30, 200)
+    pc = cru / (np.max(np.abs(cru)) or 1.0) + 0.35 * gime + 0.25 * fondo_ / np.std(fondo_)
+    S["pecio_cruje"] = _norm(_bordes(_filtro(pc, hi=2200), 15), 0.55)
+    r = np.random.default_rng(5821)                              # compartimento oculto: el chasquido del panel y su deslizamiento hasta que topa
+    co = np.zeros(int(SR * 0.4))
+    _poner(co, _filtro(r.standard_normal(int(SR * 0.02)), 2000, 7000) * _decae(0.02, 0.004, 0.0003) + 0.5 * _seno(2400, 0.02) * _decae(0.02, 0.005, 0.0003), 0.0)
+    tv = _t(0.26)
+    _poner(co, _filtro(r.standard_normal(len(tv)), 800, 4000) * np.sin(np.pi * tv / 0.26) ** 1.5 * (0.8 + 0.2 * np.sin(PI2 * 40 * tv)), 0.04, 0.35)
+    _poner(co, _seno(300, 0.06) * _decae(0.06, 0.018) + 0.5 * _filtro(r.standard_normal(int(SR * 0.06)), 500, 2000) * _decae(0.06, 0.012), 0.31, 0.7)
+    S["compartimento"] = _norm(_bordes(co, 4), 0.5)
     return S
 
 
 # Sonidos que el juego reproduce en bucle: si los sustituyes, el final debe empalmar con el principio.
 PREFIJOS_BUCLE = ("amb_", "motor_", "lugar_", "loc_")
-BUCLES = {"amb_pabellon", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia"}
+BUCLES = {"amb_pabellon", "avion", "tren", "tranvia", "bajo_agua", "rodadura", "alarma", "sirena", "sirena_ambulancia", "fuego", "ganzua", "intermitente", "lluvia", "latido", "multitud", "helicoptero_policia", "viento_caida", "paracaidas_planeo", "propulsor"}
 
 
 def es_bucle(nombre):
